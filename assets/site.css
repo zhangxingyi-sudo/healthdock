@@ -669,6 +669,14 @@ footer.site-footer {
 }
 .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
 .footer-links a { color: var(--ink2); }
+.footer-disclaimer {
+  flex: 1 0 100%;
+  order: 3;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink3);
+}
 
 .notice-error {
   margin-top: 14px;

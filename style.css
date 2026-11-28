@@ -18,3 +18,4 @@ p,li{color:var(--ink)}ul{padding-left:20px;margin:6px 0}
 .btn:hover{text-decoration:none;opacity:.92}
 code{font-size:14px;background:var(--bg);padding:1px 6px;border-radius:6px}
 footer{color:var(--ink2);font-size:13px;margin-top:28px}
+.footer-disclaimer{margin-top:8px;font-size:12px;line-height:1.5;color:var(--ink2);opacity:.85}
