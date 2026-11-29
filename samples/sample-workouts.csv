@@ -1,0 +1,49 @@
+date,start,activity_type,duration_min,active_kcal,avg_hr_bpm,distance_km,source
+2026-11-28,2026-11-28 09:00:00,Cycling,70.0,581,133,24.50,Sample Apple Watch
+2026-11-27,2026-11-27 07:15:00,Running,40.0,404,146,7.08,Sample Apple Watch
+2026-11-26,2026-11-26 18:15:00,Traditional Strength Training,43.0,245,115,,Sample Apple Watch
+2026-11-25,2026-11-25 07:15:00,Running,40.0,404,151,7.08,Sample Apple Watch
+2026-11-24,2026-11-24 18:15:00,Traditional Strength Training,48.0,274,121,,Sample Apple Watch
+2026-11-23,2026-11-23 07:15:00,Running,47.0,475,149,8.32,Sample Apple Watch
+2026-11-20,2026-11-20 07:15:00,Running,45.0,455,147,7.96,Sample Apple Watch
+2026-11-19,2026-11-19 18:15:00,Traditional Strength Training,51.0,291,116,,Sample Apple Watch
+2026-11-18,2026-11-18 07:15:00,Running,46.0,465,150,8.14,Sample Apple Watch
+2026-11-17,2026-11-17 18:15:00,Traditional Strength Training,52.0,296,117,,Sample Apple Watch
+2026-11-16,2026-11-16 07:15:00,Running,42.0,424,149,7.43,Sample Apple Watch
+2026-11-14,2026-11-14 09:00:00,Cycling,65.0,540,138,22.75,Sample Apple Watch
+2026-11-13,2026-11-13 07:15:00,Running,42.0,424,143,7.43,Sample Apple Watch
+2026-11-12,2026-11-12 18:15:00,Traditional Strength Training,46.0,262,118,,Sample Apple Watch
+2026-11-11,2026-11-11 07:15:00,Running,46.0,465,145,8.14,Sample Apple Watch
+2026-11-10,2026-11-10 18:15:00,Traditional Strength Training,42.0,239,119,,Sample Apple Watch
+2026-11-09,2026-11-09 07:15:00,Running,48.0,485,149,8.50,Sample Apple Watch
+2026-11-06,2026-11-06 07:15:00,Running,47.0,475,151,8.32,Sample Apple Watch
+2026-11-05,2026-11-05 18:15:00,Traditional Strength Training,47.0,268,119,,Sample Apple Watch
+2026-11-04,2026-11-04 07:15:00,Running,46.0,465,149,8.14,Sample Apple Watch
+2026-11-03,2026-11-03 18:15:00,Traditional Strength Training,46.0,262,118,,Sample Apple Watch
+2026-11-02,2026-11-02 07:15:00,Running,38.0,384,145,6.73,Sample Apple Watch
+2026-10-31,2026-10-31 09:00:00,Cycling,82.0,681,133,28.70,Sample Apple Watch
+2026-10-30,2026-10-30 07:15:00,Running,38.0,384,148,6.73,Sample Apple Watch
+2026-10-29,2026-10-29 18:15:00,Traditional Strength Training,48.0,274,118,,Sample Apple Watch
+2026-10-28,2026-10-28 07:15:00,Running,41.0,414,150,7.26,Sample Apple Watch
+2026-10-27,2026-10-27 18:15:00,Traditional Strength Training,51.0,291,114,,Sample Apple Watch
+2026-10-26,2026-10-26 07:15:00,Running,44.0,444,147,7.79,Sample Apple Watch
+2026-10-23,2026-10-23 07:15:00,Running,36.0,364,146,6.37,Sample Apple Watch
+2026-10-22,2026-10-22 18:15:00,Traditional Strength Training,49.0,279,115,,Sample Apple Watch
+2026-10-21,2026-10-21 07:15:00,Running,44.0,444,147,7.79,Sample Apple Watch
+2026-10-20,2026-10-20 18:15:00,Traditional Strength Training,46.0,262,117,,Sample Apple Watch
+2026-10-19,2026-10-19 07:15:00,Running,38.0,384,145,6.73,Sample Apple Watch
+2026-10-17,2026-10-17 09:00:00,Cycling,78.0,647,136,27.30,Sample Apple Watch
+2026-10-16,2026-10-16 07:15:00,Running,41.0,414,149,7.26,Sample Apple Watch
+2026-10-15,2026-10-15 18:15:00,Traditional Strength Training,46.0,262,116,,Sample Apple Watch
+2026-10-14,2026-10-14 07:15:00,Running,41.0,414,146,7.26,Sample Apple Watch
+2026-10-13,2026-10-13 18:15:00,Traditional Strength Training,44.0,251,117,,Sample Apple Watch
+2026-10-12,2026-10-12 07:15:00,Running,37.0,374,150,6.55,Sample Apple Watch
+2026-10-09,2026-10-09 07:15:00,Running,45.0,455,148,7.96,Sample Apple Watch
+2026-10-08,2026-10-08 18:15:00,Traditional Strength Training,44.0,251,114,,Sample Apple Watch
+2026-10-07,2026-10-07 07:15:00,Running,39.0,394,149,6.90,Sample Apple Watch
+2026-10-06,2026-10-06 18:15:00,Traditional Strength Training,48.0,274,116,,Sample Apple Watch
+2026-10-05,2026-10-05 07:15:00,Running,44.0,444,144,7.79,Sample Apple Watch
+2026-10-03,2026-10-03 09:00:00,Cycling,67.0,556,132,23.45,Sample Apple Watch
+2026-10-02,2026-10-02 07:15:00,Running,41.0,414,149,7.26,Sample Apple Watch
+2026-10-01,2026-10-01 18:15:00,Traditional Strength Training,47.0,268,122,,Sample Apple Watch
+2026-09-30,2026-09-30 07:15:00,Running,40.0,404,144,7.08,Sample Apple Watch

@@ -225,6 +225,60 @@
       </div>
     </section>
 
+    <section class="section-block card" id="sample-files">
+      <h2>Sample input and output</h2>
+      <p class="muted" style="margin:6px 0 12px">
+        These files contain 100% synthetic data (60 days across a simulated Apple Watch and iPhone, summarized with the default 90-day baseline window) produced by running <code>sample-apple-health-export.zip</code> through this exact browser converter (<code>assets/health-worker.js</code>).
+      </p>
+      <ul style="margin:0 0 16px;padding-left:20px;display:grid;gap:6px;font-size:14.5px;color:var(--ink2)">
+        <li><a href="../../../samples/sample-apple-health-export.zip">sample-apple-health-export.zip</a> — synthetic Apple Health input archive (<code>apple_health_export/export.xml</code>)</li>
+        <li><a href="../../../samples/sample-context.md">sample-context.md</a> — AI-ready Markdown summary (90-day baseline window over 60 synthetic days)</li>
+        <li><a href="../../../samples/sample-daily-summary.csv">sample-daily-summary.csv</a> — Daily Summary CSV output (60 rows)</li>
+        <li><a href="../../../samples/sample-workouts.csv">sample-workouts.csv</a> — Workouts CSV output (48 rows)</li>
+        <li><a href="../../../samples/sample-daily-summary.json">sample-daily-summary.json</a> — Daily Summary JSON output (60 days)</li>
+        <li><a href="../../../samples/README.txt">README.txt</a> — generation notes</li>
+      </ul>
+      <div class="code-window">
+        <div class="code-window-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>samples/sample-context.md (first 33 lines)</span>
+        </div>
+        <pre class="code-body" style="font-size:12px"># My Health Context (for AI)
+
+Below is personal health data summarized from Apple Health by HealthDock. Use it as background when answering my health questions.
+This is not a medical diagnosis. Point out what warrants seeing a doctor, and say directly when data is insufficient.
+
+Data through 2026-11-28 (up to date); 60 of the last 90 days have data. Generated at 2026-11-29 11:54.
+
+## Recent vs. Baseline
+
+| Metric | Last 7d | Last 30d | Last 90d | 7d vs. Baseline |
+|---|---|---|---|---|
+| Resting Heart Rate bpm | 59 | 59 | 58 | +2% |
+| HRV ms | 53 | 57 | 58 | -8% |
+| Walking Heart Rate bpm | 95 | 93 | 93 | +2% |
+| Sleep h | 7.0 | 7.3 | 7.3 | -4% |
+| Deep Sleep min | 73 | 78 | 78 | -8% |
+| REM Sleep min | 90 | 95 | 96 | -8% |
+| Steps | 9,125 | 9,355 | 9,213 | -1% |
+| Active Energy kcal | 603 | 597 | 593 | +2% |
+| Exercise min | 35 | 33 | 36 | -5% |
+| Blood Oxygen % | 97.4 | 97.5 | 97.5 | +0% |
+| Respiratory Rate /min | 14.0 | 14.0 | 14.1 | -1% |
+| VO₂max ml/kg·min | 45.8 | 45.7 | 45.5 | +1% |
+| Weight kg | 71.0 | 71.1 | 71.2 | +0% |
+
+Baseline = last 90 days excluding the most recent 7 days. Today's partial steps, active energy, and exercise are excluded.
+
+## Unusual Days (last 14 days, ≥2 SD from baseline)
+
+| Date | Metric | Value | Baseline (±1 SD) |
+|---|---|---|---|
+| 2026-11-25 | Walking Heart Rate bpm | 105 | 93 (±2) |
+| 2026-11-25 | Sleep h | 4.9 | 7.3 (±0.3) |</pre>
+      </div>
+    </section>
+
     <section class="section-block">
       <h2>ChatGPT &amp; Privacy FAQ</h2>
       <details class="faq-item">
@@ -264,6 +318,7 @@
         <a href="../apple-health-hrv-sleep-analyzer/">Sleep &amp; HRV</a>
         <a href="../apple-health-export-xml-too-large/">Large XML</a>
         <a href="../xml-to-csv/">XML → CSV</a>
+        <a href="../../methodology/">Methodology</a>
         <a href="../../privacy.html">Privacy</a>
       </div>
     </footer>

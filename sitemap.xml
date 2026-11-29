@@ -81,6 +81,11 @@
     <priority>0.70</priority>
   </url>
   <url>
+    <loc>https://gethealthdock.com/en/methodology/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://gethealthdock.com/privacy.html</loc>
     <lastmod>2026-11-21</lastmod>
     <priority>0.40</priority>

@@ -1,0 +1,1428 @@
+{
+  "generated_by": "HealthDock (local browser tool)",
+  "from": "2026-09-30",
+  "to": "2026-11-28",
+  "days": [
+    {
+      "date": "2026-09-30",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 61,
+        "walking_hr_avg": 96,
+        "sleep_min": 446,
+        "deep_min": 80,
+        "rem_min": 99,
+        "steps": 9140,
+        "active_kcal": 636,
+        "exercise_min": 50,
+        "spo2_pct": 97.8,
+        "resp_rate": 14.2,
+        "vo2max": 45.1
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 40,
+          "active_kcal": 404,
+          "hr_avg": 144,
+          "distance_km": 7.08
+        }
+      ]
+    },
+    {
+      "date": "2026-10-01",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 63,
+        "walking_hr_avg": 91,
+        "sleep_min": 411,
+        "deep_min": 74,
+        "rem_min": 90,
+        "steps": 7763,
+        "active_kcal": 543,
+        "exercise_min": 45,
+        "spo2_pct": 97.3,
+        "resp_rate": 14.4
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 47,
+          "active_kcal": 268,
+          "hr_avg": 122
+        }
+      ]
+    },
+    {
+      "date": "2026-10-02",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 54,
+        "walking_hr_avg": 92,
+        "sleep_min": 442,
+        "deep_min": 80,
+        "rem_min": 97,
+        "steps": 9396,
+        "active_kcal": 571,
+        "exercise_min": 51,
+        "spo2_pct": 97.2,
+        "resp_rate": 14.2,
+        "vo2max": 45.3,
+        "weight_kg": 71.4
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 41,
+          "active_kcal": 414,
+          "hr_avg": 149,
+          "distance_km": 7.26
+        }
+      ]
+    },
+    {
+      "date": "2026-10-03",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 61,
+        "walking_hr_avg": 95,
+        "sleep_min": 468,
+        "deep_min": 84,
+        "rem_min": 103,
+        "steps": 9373,
+        "active_kcal": 613,
+        "exercise_min": 32,
+        "spo2_pct": 97,
+        "resp_rate": 14.3
+      },
+      "workouts": [
+        {
+          "type": "Cycling",
+          "minutes": 67,
+          "active_kcal": 556,
+          "hr_avg": 132,
+          "distance_km": 23.45
+        }
+      ]
+    },
+    {
+      "date": "2026-10-04",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 54,
+        "walking_hr_avg": 95,
+        "sleep_min": 450,
+        "deep_min": 82,
+        "rem_min": 99,
+        "steps": 9313,
+        "active_kcal": 554,
+        "exercise_min": 37,
+        "spo2_pct": 97.7,
+        "resp_rate": 14.4
+      }
+    },
+    {
+      "date": "2026-10-05",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 58,
+        "walking_hr_avg": 92,
+        "sleep_min": 444,
+        "deep_min": 80,
+        "rem_min": 97,
+        "steps": 8891,
+        "active_kcal": 586,
+        "exercise_min": 33,
+        "spo2_pct": 97,
+        "resp_rate": 13.8,
+        "vo2max": 45.3,
+        "weight_kg": 71.4
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 44,
+          "active_kcal": 444,
+          "hr_avg": 144,
+          "distance_km": 7.79
+        }
+      ]
+    },
+    {
+      "date": "2026-10-06",
+      "values": {
+        "resting_hr_avg": 56,
+        "hrv_sdnn_ms": 54,
+        "walking_hr_avg": 93,
+        "sleep_min": 414,
+        "deep_min": 75,
+        "rem_min": 91,
+        "steps": 8358,
+        "active_kcal": 529,
+        "exercise_min": 49,
+        "spo2_pct": 97.4,
+        "resp_rate": 14.4
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 48,
+          "active_kcal": 274,
+          "hr_avg": 116
+        }
+      ]
+    },
+    {
+      "date": "2026-10-07",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 59,
+        "walking_hr_avg": 95,
+        "sleep_min": 417,
+        "deep_min": 75,
+        "rem_min": 92,
+        "steps": 8316,
+        "active_kcal": 520,
+        "exercise_min": 48,
+        "spo2_pct": 97.6,
+        "resp_rate": 14.3,
+        "vo2max": 45.1
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 39,
+          "active_kcal": 394,
+          "hr_avg": 149,
+          "distance_km": 6.9
+        }
+      ]
+    },
+    {
+      "date": "2026-10-08",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 58,
+        "walking_hr_avg": 92,
+        "sleep_min": 437,
+        "deep_min": 79,
+        "rem_min": 96,
+        "steps": 7444,
+        "active_kcal": 511,
+        "exercise_min": 44,
+        "spo2_pct": 97.2,
+        "resp_rate": 14.4,
+        "weight_kg": 71.5
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 44,
+          "active_kcal": 251,
+          "hr_avg": 114
+        }
+      ]
+    },
+    {
+      "date": "2026-10-09",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 54,
+        "walking_hr_avg": 93,
+        "sleep_min": 422,
+        "deep_min": 76,
+        "rem_min": 93,
+        "steps": 9749,
+        "active_kcal": 618,
+        "exercise_min": 48,
+        "spo2_pct": 97.7,
+        "resp_rate": 14.3,
+        "vo2max": 45.2
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 45,
+          "active_kcal": 455,
+          "hr_avg": 148,
+          "distance_km": 7.96
+        }
+      ]
+    },
+    {
+      "date": "2026-10-10",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 55,
+        "walking_hr_avg": 92,
+        "sleep_min": 447,
+        "deep_min": 80,
+        "rem_min": 99,
+        "steps": 9440,
+        "active_kcal": 556,
+        "exercise_min": 34,
+        "spo2_pct": 97.9,
+        "resp_rate": 14.1
+      }
+    },
+    {
+      "date": "2026-10-11",
+      "values": {
+        "resting_hr_avg": 60,
+        "hrv_sdnn_ms": 60,
+        "walking_hr_avg": 92,
+        "sleep_min": 463,
+        "deep_min": 83,
+        "rem_min": 102,
+        "steps": 9504,
+        "active_kcal": 617,
+        "exercise_min": 46,
+        "spo2_pct": 97.5,
+        "resp_rate": 13.8,
+        "weight_kg": 71.2
+      }
+    },
+    {
+      "date": "2026-10-12",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 57,
+        "walking_hr_avg": 94,
+        "sleep_min": 433,
+        "deep_min": 78,
+        "rem_min": 95,
+        "steps": 8224,
+        "active_kcal": 549,
+        "exercise_min": 25,
+        "spo2_pct": 97.4,
+        "resp_rate": 13.9,
+        "vo2max": 45.5
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 37,
+          "active_kcal": 374,
+          "hr_avg": 150,
+          "distance_km": 6.55
+        }
+      ]
+    },
+    {
+      "date": "2026-10-13",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 56,
+        "walking_hr_avg": 93,
+        "sleep_min": 436,
+        "deep_min": 79,
+        "rem_min": 96,
+        "steps": 7870,
+        "active_kcal": 530,
+        "exercise_min": 37,
+        "spo2_pct": 97.6,
+        "resp_rate": 14.1
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 44,
+          "active_kcal": 251,
+          "hr_avg": 117
+        }
+      ]
+    },
+    {
+      "date": "2026-10-14",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 59,
+        "walking_hr_avg": 94,
+        "sleep_min": 426,
+        "deep_min": 77,
+        "rem_min": 94,
+        "steps": 8550,
+        "active_kcal": 543,
+        "exercise_min": 25,
+        "spo2_pct": 97.2,
+        "resp_rate": 14.1,
+        "vo2max": 45.5,
+        "weight_kg": 71.3
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 41,
+          "active_kcal": 414,
+          "hr_avg": 146,
+          "distance_km": 7.26
+        }
+      ]
+    },
+    {
+      "date": "2026-10-15",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 61,
+        "walking_hr_avg": 94,
+        "sleep_min": 441,
+        "deep_min": 80,
+        "rem_min": 97,
+        "steps": 8600,
+        "active_kcal": 568,
+        "exercise_min": 50,
+        "spo2_pct": 97.2,
+        "resp_rate": 14.3
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 46,
+          "active_kcal": 262,
+          "hr_avg": 116
+        }
+      ]
+    },
+    {
+      "date": "2026-10-16",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 59,
+        "walking_hr_avg": 93,
+        "sleep_min": 447,
+        "deep_min": 80,
+        "rem_min": 99,
+        "steps": 9799,
+        "active_kcal": 643,
+        "exercise_min": 23,
+        "spo2_pct": 97.5,
+        "resp_rate": 13.7,
+        "vo2max": 45.4
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 41,
+          "active_kcal": 414,
+          "hr_avg": 149,
+          "distance_km": 7.26
+        }
+      ]
+    },
+    {
+      "date": "2026-10-17",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 55,
+        "walking_hr_avg": 95,
+        "sleep_min": 445,
+        "deep_min": 80,
+        "rem_min": 98,
+        "steps": 10603,
+        "active_kcal": 640,
+        "exercise_min": 28,
+        "spo2_pct": 97.4,
+        "resp_rate": 13.9,
+        "weight_kg": 71.3
+      },
+      "workouts": [
+        {
+          "type": "Cycling",
+          "minutes": 78,
+          "active_kcal": 647,
+          "hr_avg": 136,
+          "distance_km": 27.3
+        }
+      ]
+    },
+    {
+      "date": "2026-10-18",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 58,
+        "walking_hr_avg": 92,
+        "sleep_min": 447,
+        "deep_min": 80,
+        "rem_min": 99,
+        "steps": 11086,
+        "active_kcal": 727,
+        "exercise_min": 48,
+        "spo2_pct": 97.6,
+        "resp_rate": 14.5
+      }
+    },
+    {
+      "date": "2026-10-19",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 52,
+        "walking_hr_avg": 91,
+        "sleep_min": 440,
+        "deep_min": 79,
+        "rem_min": 97,
+        "steps": 7558,
+        "active_kcal": 560,
+        "exercise_min": 38,
+        "spo2_pct": 97.1,
+        "resp_rate": 14.5,
+        "vo2max": 45.4
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 38,
+          "active_kcal": 384,
+          "hr_avg": 145,
+          "distance_km": 6.73
+        }
+      ]
+    },
+    {
+      "date": "2026-10-20",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 60,
+        "walking_hr_avg": 96,
+        "sleep_min": 433,
+        "deep_min": 78,
+        "rem_min": 95,
+        "steps": 7946,
+        "active_kcal": 481,
+        "exercise_min": 26,
+        "spo2_pct": 97.2,
+        "resp_rate": 14.2,
+        "weight_kg": 71.4
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 46,
+          "active_kcal": 262,
+          "hr_avg": 117
+        }
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 57,
+        "walking_hr_avg": 95,
+        "sleep_min": 425,
+        "deep_min": 77,
+        "rem_min": 94,
+        "steps": 9716,
+        "active_kcal": 613,
+        "exercise_min": 30,
+        "spo2_pct": 97.4,
+        "resp_rate": 14.1,
+        "vo2max": 45.3
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 44,
+          "active_kcal": 444,
+          "hr_avg": 147,
+          "distance_km": 7.79
+        }
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 63,
+        "walking_hr_avg": 90,
+        "sleep_min": 442,
+        "deep_min": 80,
+        "rem_min": 97,
+        "steps": 7913,
+        "active_kcal": 528,
+        "exercise_min": 40,
+        "spo2_pct": 97.4,
+        "resp_rate": 13.7
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 49,
+          "active_kcal": 279,
+          "hr_avg": 115
+        }
+      ]
+    },
+    {
+      "date": "2026-10-23",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 59,
+        "walking_hr_avg": 93,
+        "sleep_min": 415,
+        "deep_min": 75,
+        "rem_min": 92,
+        "steps": 9114,
+        "active_kcal": 615,
+        "exercise_min": 44,
+        "spo2_pct": 97.3,
+        "resp_rate": 14.3,
+        "vo2max": 45.4,
+        "weight_kg": 71.3
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 36,
+          "active_kcal": 364,
+          "hr_avg": 146,
+          "distance_km": 6.37
+        }
+      ]
+    },
+    {
+      "date": "2026-10-24",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 62,
+        "walking_hr_avg": 90,
+        "sleep_min": 475,
+        "deep_min": 85,
+        "rem_min": 105,
+        "steps": 11168,
+        "active_kcal": 713,
+        "exercise_min": 50,
+        "spo2_pct": 97.4,
+        "resp_rate": 13.9
+      }
+    },
+    {
+      "date": "2026-10-25",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 54,
+        "walking_hr_avg": 91,
+        "sleep_min": 476,
+        "deep_min": 85,
+        "rem_min": 105,
+        "steps": 10518,
+        "active_kcal": 627,
+        "exercise_min": 34,
+        "spo2_pct": 97.7,
+        "resp_rate": 14.5
+      }
+    },
+    {
+      "date": "2026-10-26",
+      "values": {
+        "resting_hr_avg": 60,
+        "hrv_sdnn_ms": 61,
+        "walking_hr_avg": 92,
+        "sleep_min": 439,
+        "deep_min": 79,
+        "rem_min": 97,
+        "steps": 7834,
+        "active_kcal": 521,
+        "exercise_min": 47,
+        "spo2_pct": 97,
+        "resp_rate": 13.8,
+        "vo2max": 45.5,
+        "weight_kg": 71.4
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 44,
+          "active_kcal": 444,
+          "hr_avg": 147,
+          "distance_km": 7.79
+        }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 56,
+        "walking_hr_avg": 96,
+        "sleep_min": 443,
+        "deep_min": 80,
+        "rem_min": 97,
+        "steps": 9568,
+        "active_kcal": 657,
+        "exercise_min": 33,
+        "spo2_pct": 97.7,
+        "resp_rate": 13.9
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 51,
+          "active_kcal": 291,
+          "hr_avg": 114
+        }
+      ]
+    },
+    {
+      "date": "2026-10-28",
+      "values": {
+        "resting_hr_avg": 60,
+        "hrv_sdnn_ms": 63,
+        "walking_hr_avg": 91,
+        "sleep_min": 430,
+        "deep_min": 77,
+        "rem_min": 95,
+        "steps": 9891,
+        "active_kcal": 651,
+        "exercise_min": 46,
+        "spo2_pct": 97.9,
+        "resp_rate": 14.4,
+        "vo2max": 45.7
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 41,
+          "active_kcal": 414,
+          "hr_avg": 150,
+          "distance_km": 7.26
+        }
+      ]
+    },
+    {
+      "date": "2026-10-29",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 54,
+        "walking_hr_avg": 94,
+        "sleep_min": 438,
+        "deep_min": 79,
+        "rem_min": 97,
+        "steps": 9504,
+        "active_kcal": 643,
+        "exercise_min": 38,
+        "spo2_pct": 97.9,
+        "resp_rate": 13.8,
+        "weight_kg": 71.4
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 48,
+          "active_kcal": 274,
+          "hr_avg": 118
+        }
+      ]
+    },
+    {
+      "date": "2026-10-30",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 59,
+        "walking_hr_avg": 91,
+        "sleep_min": 413,
+        "deep_min": 74,
+        "rem_min": 91,
+        "steps": 8988,
+        "active_kcal": 549,
+        "exercise_min": 24,
+        "spo2_pct": 98,
+        "resp_rate": 13.7,
+        "vo2max": 45.5
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 38,
+          "active_kcal": 384,
+          "hr_avg": 148,
+          "distance_km": 6.73
+        }
+      ]
+    },
+    {
+      "date": "2026-10-31",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 55,
+        "walking_hr_avg": 90,
+        "sleep_min": 446,
+        "deep_min": 80,
+        "rem_min": 99,
+        "steps": 9241,
+        "active_kcal": 634,
+        "exercise_min": 50,
+        "spo2_pct": 97.9,
+        "resp_rate": 14.5
+      },
+      "workouts": [
+        {
+          "type": "Cycling",
+          "minutes": 82,
+          "active_kcal": 681,
+          "hr_avg": 133,
+          "distance_km": 28.7
+        }
+      ]
+    },
+    {
+      "date": "2026-11-01",
+      "values": {
+        "resting_hr_avg": 60,
+        "hrv_sdnn_ms": 56,
+        "walking_hr_avg": 93,
+        "sleep_min": 460,
+        "deep_min": 83,
+        "rem_min": 101,
+        "steps": 11663,
+        "active_kcal": 710,
+        "exercise_min": 35,
+        "spo2_pct": 97.2,
+        "resp_rate": 14,
+        "weight_kg": 71.2
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 58,
+        "walking_hr_avg": 92,
+        "sleep_min": 418,
+        "deep_min": 75,
+        "rem_min": 92,
+        "steps": 7498,
+        "active_kcal": 489,
+        "exercise_min": 45,
+        "spo2_pct": 97.1,
+        "resp_rate": 14.4,
+        "vo2max": 45.7
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 38,
+          "active_kcal": 384,
+          "hr_avg": 145,
+          "distance_km": 6.73
+        }
+      ]
+    },
+    {
+      "date": "2026-11-03",
+      "values": {
+        "resting_hr_avg": 60,
+        "hrv_sdnn_ms": 61,
+        "walking_hr_avg": 94,
+        "sleep_min": 440,
+        "deep_min": 79,
+        "rem_min": 97,
+        "steps": 9256,
+        "active_kcal": 607,
+        "exercise_min": 38,
+        "spo2_pct": 97.6,
+        "resp_rate": 13.9
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 46,
+          "active_kcal": 262,
+          "hr_avg": 118
+        }
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "values": {
+        "resting_hr_avg": 60,
+        "hrv_sdnn_ms": 59,
+        "walking_hr_avg": 91,
+        "sleep_min": 430,
+        "deep_min": 77,
+        "rem_min": 95,
+        "steps": 8854,
+        "active_kcal": 623,
+        "exercise_min": 31,
+        "spo2_pct": 97.6,
+        "resp_rate": 14.5,
+        "vo2max": 45.8,
+        "weight_kg": 71.1
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 46,
+          "active_kcal": 465,
+          "hr_avg": 149,
+          "distance_km": 8.14
+        }
+      ]
+    },
+    {
+      "date": "2026-11-05",
+      "values": {
+        "resting_hr_avg": 60,
+        "hrv_sdnn_ms": 61,
+        "walking_hr_avg": 96,
+        "sleep_min": 427,
+        "deep_min": 77,
+        "rem_min": 94,
+        "steps": 9090,
+        "active_kcal": 586,
+        "exercise_min": 26,
+        "spo2_pct": 97.1,
+        "resp_rate": 13.7
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 47,
+          "active_kcal": 268,
+          "hr_avg": 119
+        }
+      ]
+    },
+    {
+      "date": "2026-11-06",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 58,
+        "walking_hr_avg": 92,
+        "sleep_min": 434,
+        "deep_min": 78,
+        "rem_min": 95,
+        "steps": 9949,
+        "active_kcal": 632,
+        "exercise_min": 34,
+        "spo2_pct": 97.6,
+        "resp_rate": 14.4,
+        "vo2max": 45.7
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 47,
+          "active_kcal": 475,
+          "hr_avg": 151,
+          "distance_km": 8.32
+        }
+      ]
+    },
+    {
+      "date": "2026-11-07",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 57,
+        "walking_hr_avg": 94,
+        "sleep_min": 470,
+        "deep_min": 85,
+        "rem_min": 103,
+        "steps": 10061,
+        "active_kcal": 661,
+        "exercise_min": 29,
+        "spo2_pct": 97.6,
+        "resp_rate": 13.6,
+        "weight_kg": 71.1
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 57,
+        "walking_hr_avg": 93,
+        "sleep_min": 476,
+        "deep_min": 85,
+        "rem_min": 105,
+        "steps": 9384,
+        "active_kcal": 621,
+        "exercise_min": 33,
+        "spo2_pct": 98,
+        "resp_rate": 14
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 61,
+        "walking_hr_avg": 96,
+        "sleep_min": 438,
+        "deep_min": 79,
+        "rem_min": 97,
+        "steps": 8647,
+        "active_kcal": 593,
+        "exercise_min": 40,
+        "spo2_pct": 97.5,
+        "resp_rate": 13.6,
+        "vo2max": 45.7
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 48,
+          "active_kcal": 485,
+          "hr_avg": 149,
+          "distance_km": 8.5
+        }
+      ]
+    },
+    {
+      "date": "2026-11-10",
+      "values": {
+        "resting_hr_avg": 60,
+        "hrv_sdnn_ms": 55,
+        "walking_hr_avg": 91,
+        "sleep_min": 439,
+        "deep_min": 79,
+        "rem_min": 97,
+        "steps": 8152,
+        "active_kcal": 528,
+        "exercise_min": 29,
+        "spo2_pct": 97.9,
+        "resp_rate": 14.3,
+        "weight_kg": 71.1
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 42,
+          "active_kcal": 239,
+          "hr_avg": 119
+        }
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 63,
+        "walking_hr_avg": 91,
+        "sleep_min": 435,
+        "deep_min": 78,
+        "rem_min": 96,
+        "steps": 8479,
+        "active_kcal": 546,
+        "exercise_min": 22,
+        "spo2_pct": 97.2,
+        "resp_rate": 13.8,
+        "vo2max": 45.6
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 46,
+          "active_kcal": 465,
+          "hr_avg": 145,
+          "distance_km": 8.14
+        }
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 64,
+        "walking_hr_avg": 91,
+        "sleep_min": 449,
+        "deep_min": 80,
+        "rem_min": 99,
+        "steps": 9941,
+        "active_kcal": 647,
+        "exercise_min": 45,
+        "spo2_pct": 97.2,
+        "resp_rate": 13.6
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 46,
+          "active_kcal": 262,
+          "hr_avg": 118
+        }
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 57,
+        "walking_hr_avg": 95,
+        "sleep_min": 439,
+        "deep_min": 79,
+        "rem_min": 97,
+        "steps": 9280,
+        "active_kcal": 593,
+        "exercise_min": 29,
+        "spo2_pct": 97.7,
+        "resp_rate": 14.5,
+        "vo2max": 45.8,
+        "weight_kg": 71.2
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 42,
+          "active_kcal": 424,
+          "hr_avg": 143,
+          "distance_km": 7.43
+        }
+      ]
+    },
+    {
+      "date": "2026-11-14",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 58,
+        "walking_hr_avg": 93,
+        "sleep_min": 466,
+        "deep_min": 84,
+        "rem_min": 103,
+        "steps": 10624,
+        "active_kcal": 604,
+        "exercise_min": 36,
+        "spo2_pct": 97.6,
+        "resp_rate": 14.3
+      },
+      "workouts": [
+        {
+          "type": "Cycling",
+          "minutes": 65,
+          "active_kcal": 540,
+          "hr_avg": 138,
+          "distance_km": 22.75
+        }
+      ]
+    },
+    {
+      "date": "2026-11-15",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 54,
+        "walking_hr_avg": 93,
+        "sleep_min": 481,
+        "deep_min": 87,
+        "rem_min": 106,
+        "steps": 10486,
+        "active_kcal": 618,
+        "exercise_min": 29,
+        "spo2_pct": 97.1,
+        "resp_rate": 14.1
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 60,
+        "walking_hr_avg": 94,
+        "sleep_min": 419,
+        "deep_min": 75,
+        "rem_min": 92,
+        "steps": 9708,
+        "active_kcal": 579,
+        "exercise_min": 31,
+        "spo2_pct": 98,
+        "resp_rate": 13.8,
+        "vo2max": 45.6,
+        "weight_kg": 71.3
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 42,
+          "active_kcal": 424,
+          "hr_avg": 149,
+          "distance_km": 7.43
+        }
+      ]
+    },
+    {
+      "date": "2026-11-17",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 57,
+        "walking_hr_avg": 95,
+        "sleep_min": 417,
+        "deep_min": 75,
+        "rem_min": 92,
+        "steps": 9772,
+        "active_kcal": 622,
+        "exercise_min": 22,
+        "spo2_pct": 97.3,
+        "resp_rate": 14.2
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 52,
+          "active_kcal": 296,
+          "hr_avg": 117
+        }
+      ]
+    },
+    {
+      "date": "2026-11-18",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 59,
+        "walking_hr_avg": 96,
+        "sleep_min": 414,
+        "deep_min": 75,
+        "rem_min": 91,
+        "steps": 9222,
+        "active_kcal": 545,
+        "exercise_min": 22,
+        "spo2_pct": 97.4,
+        "resp_rate": 13.7,
+        "vo2max": 45.9
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 46,
+          "active_kcal": 465,
+          "hr_avg": 150,
+          "distance_km": 8.14
+        }
+      ]
+    },
+    {
+      "date": "2026-11-19",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 58,
+        "walking_hr_avg": 95,
+        "sleep_min": 444,
+        "deep_min": 80,
+        "rem_min": 97,
+        "steps": 8207,
+        "active_kcal": 514,
+        "exercise_min": 50,
+        "spo2_pct": 97.2,
+        "resp_rate": 14.5,
+        "weight_kg": 71
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 51,
+          "active_kcal": 291,
+          "hr_avg": 116
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 52,
+        "walking_hr_avg": 91,
+        "sleep_min": 424,
+        "deep_min": 77,
+        "rem_min": 93,
+        "steps": 9668,
+        "active_kcal": 573,
+        "exercise_min": 24,
+        "spo2_pct": 97.5,
+        "resp_rate": 13.7,
+        "vo2max": 45.6
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 45,
+          "active_kcal": 455,
+          "hr_avg": 147,
+          "distance_km": 7.96
+        }
+      ]
+    },
+    {
+      "date": "2026-11-21",
+      "values": {
+        "resting_hr_avg": 57,
+        "hrv_sdnn_ms": 61,
+        "walking_hr_avg": 93,
+        "sleep_min": 457,
+        "deep_min": 82,
+        "rem_min": 101,
+        "steps": 10608,
+        "active_kcal": 623,
+        "exercise_min": 34,
+        "spo2_pct": 97.3,
+        "resp_rate": 14.1
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "values": {
+        "resting_hr_avg": 56,
+        "hrv_sdnn_ms": 58,
+        "walking_hr_avg": 94,
+        "sleep_min": 477,
+        "deep_min": 85,
+        "rem_min": 105,
+        "steps": 10703,
+        "active_kcal": 690,
+        "exercise_min": 48,
+        "spo2_pct": 97.3,
+        "resp_rate": 13.9,
+        "weight_kg": 70.9
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 55,
+        "walking_hr_avg": 91,
+        "sleep_min": 414,
+        "deep_min": 75,
+        "rem_min": 91,
+        "steps": 8423,
+        "active_kcal": 505,
+        "exercise_min": 48,
+        "spo2_pct": 97.3,
+        "resp_rate": 14.3,
+        "vo2max": 45.7
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 47,
+          "active_kcal": 475,
+          "hr_avg": 149,
+          "distance_km": 8.32
+        }
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "values": {
+        "resting_hr_avg": 58,
+        "hrv_sdnn_ms": 57,
+        "walking_hr_avg": 95,
+        "sleep_min": 428,
+        "deep_min": 77,
+        "rem_min": 94,
+        "steps": 9277,
+        "active_kcal": 644,
+        "exercise_min": 35,
+        "spo2_pct": 97.8,
+        "resp_rate": 14.4
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 48,
+          "active_kcal": 274,
+          "hr_avg": 121
+        }
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "values": {
+        "resting_hr_avg": 69,
+        "hrv_sdnn_ms": 31,
+        "walking_hr_avg": 105,
+        "sleep_min": 295,
+        "deep_min": 33,
+        "rem_min": 45,
+        "steps": 4280,
+        "active_kcal": 386,
+        "exercise_min": 12,
+        "spo2_pct": 97.4,
+        "resp_rate": 13.7,
+        "vo2max": 45.9,
+        "weight_kg": 70.9
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 40,
+          "active_kcal": 404,
+          "hr_avg": 151,
+          "distance_km": 7.08
+        }
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "values": {
+        "resting_hr_avg": 56,
+        "hrv_sdnn_ms": 61,
+        "walking_hr_avg": 96,
+        "sleep_min": 448,
+        "deep_min": 80,
+        "rem_min": 99,
+        "steps": 9940,
+        "active_kcal": 654,
+        "exercise_min": 25,
+        "spo2_pct": 96.9,
+        "resp_rate": 13.9
+      },
+      "workouts": [
+        {
+          "type": "Traditional Strength Training",
+          "minutes": 43,
+          "active_kcal": 245,
+          "hr_avg": 115
+        }
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 59,
+        "walking_hr_avg": 92,
+        "sleep_min": 429,
+        "deep_min": 77,
+        "rem_min": 94,
+        "steps": 9799,
+        "active_kcal": 669,
+        "exercise_min": 43,
+        "spo2_pct": 97.7,
+        "resp_rate": 13.8,
+        "vo2max": 45.9
+      },
+      "workouts": [
+        {
+          "type": "Running",
+          "minutes": 40,
+          "active_kcal": 404,
+          "hr_avg": 146,
+          "distance_km": 7.08
+        }
+      ]
+    },
+    {
+      "date": "2026-11-28",
+      "values": {
+        "resting_hr_avg": 59,
+        "hrv_sdnn_ms": 54,
+        "walking_hr_avg": 93,
+        "sleep_min": 452,
+        "deep_min": 82,
+        "rem_min": 99,
+        "steps": 11450,
+        "active_kcal": 676,
+        "exercise_min": 32,
+        "spo2_pct": 97.8,
+        "resp_rate": 13.7,
+        "weight_kg": 71.1
+      },
+      "workouts": [
+        {
+          "type": "Cycling",
+          "minutes": 70,
+          "active_kcal": 581,
+          "hr_avg": 133,
+          "distance_km": 24.5
+        }
+      ]
+    }
+  ]
+}

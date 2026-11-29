@@ -197,15 +197,61 @@
       </div>
     </section>
 
+    <section class="section-block card" id="sample-files">
+      <h2>Sample input and output</h2>
+      <p class="muted" style="margin:6px 0 12px">
+        These files contain 100% synthetic data (60 days across a simulated Apple Watch and iPhone) produced by running <code>sample-apple-health-export.zip</code> through this exact browser converter (<code>assets/health-worker.js</code>).
+      </p>
+      <ul style="margin:0 0 16px;padding-left:20px;display:grid;gap:6px;font-size:14.5px;color:var(--ink2)">
+        <li><a href="../../../samples/sample-apple-health-export.zip">sample-apple-health-export.zip</a> — synthetic Apple Health input archive (<code>apple_health_export/export.xml</code>)</li>
+        <li><a href="../../../samples/sample-daily-summary.csv">sample-daily-summary.csv</a> — Daily Summary CSV output (60 rows)</li>
+        <li><a href="../../../samples/sample-workouts.csv">sample-workouts.csv</a> — Workouts CSV output (48 rows)</li>
+        <li><a href="../../../samples/sample-daily-summary.json">sample-daily-summary.json</a> — Daily Summary JSON output (60 days)</li>
+        <li><a href="../../../samples/sample-context.md">sample-context.md</a> — AI-ready Markdown summary (90-day baseline window)</li>
+        <li><a href="../../../samples/README.txt">README.txt</a> — generation notes</li>
+      </ul>
+      <div class="code-window">
+        <div class="code-window-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>samples/sample-daily-summary.csv (first 25 lines)</span>
+        </div>
+        <pre class="code-body" style="font-size:12px">date,resting_hr_avg,hrv_sdnn_ms,walking_hr_avg,sleep_min,deep_min,rem_min,steps,active_kcal,exercise_min,spo2_pct,resp_rate,vo2max,bp_sys,bp_dia,weight_kg,workout_count,workout_min
+2026-09-30,58,61,96,446,80,99,9140,636,50,97.8,14.2,45.1,,,,1,40.0
+2026-10-01,58,63,91,411,74,90,7763,543,45,97.3,14.4,,,,,1,47.0
+2026-10-02,58,54,92,442,80,97,9396,571,51,97.2,14.2,45.3,,,71.4,1,41.0
+2026-10-03,59,61,95,468,84,103,9373,613,32,97.0,14.3,,,,,1,67.0
+2026-10-04,58,54,95,450,82,99,9313,554,37,97.7,14.4,,,,,0,0
+2026-10-05,57,58,92,444,80,97,8891,586,33,97.0,13.8,45.3,,,71.4,1,44.0
+2026-10-06,56,54,93,414,75,91,8358,529,49,97.4,14.4,,,,,1,48.0
+2026-10-07,59,59,95,417,75,92,8316,520,48,97.6,14.3,45.1,,,,1,39.0
+2026-10-08,59,58,92,437,79,96,7444,511,44,97.2,14.4,,,,71.5,1,44.0
+2026-10-09,59,54,93,422,76,93,9749,618,48,97.7,14.3,45.2,,,,1,45.0
+2026-10-10,57,55,92,447,80,99,9440,556,34,97.9,14.1,,,,,0,0
+2026-10-11,60,60,92,463,83,102,9504,617,46,97.5,13.8,,,,71.2,0,0
+2026-10-12,58,57,94,433,78,95,8224,549,25,97.4,13.9,45.5,,,,1,37.0
+2026-10-13,58,56,93,436,79,96,7870,530,37,97.6,14.1,,,,,1,44.0
+2026-10-14,57,59,94,426,77,94,8550,543,25,97.2,14.1,45.5,,,71.3,1,41.0
+2026-10-15,59,61,94,441,80,97,8600,568,50,97.2,14.3,,,,,1,46.0
+2026-10-16,57,59,93,447,80,99,9799,643,23,97.5,13.7,45.4,,,,1,41.0
+2026-10-17,58,55,95,445,80,98,10603,640,28,97.4,13.9,,,,71.3,1,78.0
+2026-10-18,57,58,92,447,80,99,11086,727,48,97.6,14.5,,,,,0,0
+2026-10-19,57,52,91,440,79,97,7558,560,38,97.1,14.5,45.4,,,,1,38.0
+2026-10-20,58,60,96,433,78,95,7946,481,26,97.2,14.2,,,,71.4,1,46.0
+2026-10-21,59,57,95,425,77,94,9716,613,30,97.4,14.1,45.3,,,,1,44.0
+2026-10-22,59,63,90,442,80,97,7913,528,40,97.4,13.7,,,,,1,49.0
+2026-10-23,59,59,93,415,75,92,9114,615,44,97.3,14.3,45.4,,,71.3,1,36.0</pre>
+      </div>
+    </section>
+
     <section class="section-block">
       <h2>FAQ</h2>
       <details class="faq-item">
         <summary>How are overlapping Apple Watch and iPhone step counts handled?</summary>
-        <p>When both your Apple Watch and iPhone record cumulative metrics (steps, active energy, exercise minutes) on the same day, the converter aggregates by device source and prioritizes your Apple Watch total to prevent 2× double-counting. Sleep intervals are also merged across overlapping segments using an 18:00–12:00 night window.</p>
+        <p>When both your Apple Watch and iPhone record cumulative metrics (steps, active energy, exercise minutes) on the same day, the converter aggregates by device source and prioritizes your Apple Watch total to prevent 2× double-counting. Sleep intervals are also merged across overlapping segments using an 18:00–12:00 night window. See the full <a href="../../methodology/">Methodology &amp; Data Dictionary</a> for exact aggregation rules and trade-offs.</p>
       </details>
       <details class="faq-item">
         <summary>What columns are included in the Daily Summary CSV?</summary>
-        <p>Every row is one calendar date (<code>YYYY-MM-DD</code>) with your selected metrics (<code>resting_hr_avg</code>, <code>hrv_sdnn_ms</code>, <code>sleep_min</code>, <code>deep_min</code>, <code>rem_min</code>, <code>steps</code>, <code>active_kcal</code>, <code>exercise_min</code>, <code>spo2_pct</code>, <code>resp_rate</code>, <code>vo2max</code>, <code>bp_sys</code>, <code>bp_dia</code>, <code>weight_kg</code>) plus <code>workout_count</code> and <code>workout_min</code>.</p>
+        <p>Every row is one calendar date (<code>YYYY-MM-DD</code>) with your selected metrics (<code>resting_hr_avg</code>, <code>hrv_sdnn_ms</code>, <code>walking_hr_avg</code>, <code>sleep_min</code>, <code>deep_min</code>, <code>rem_min</code>, <code>steps</code>, <code>active_kcal</code>, <code>exercise_min</code>, <code>spo2_pct</code>, <code>resp_rate</code>, <code>vo2max</code>, <code>bp_sys</code>, <code>bp_dia</code>, <code>weight_kg</code>) plus <code>workout_count</code> and <code>workout_min</code>. Full column units and definitions are documented in the <a href="../../methodology/">Methodology &amp; Data Dictionary</a>.</p>
       </details>
       <details class="faq-item">
         <summary>Is any of my health data sent over the internet?</summary>
@@ -228,6 +274,7 @@
         <a href="../apple-health-to-obsidian/">Obsidian</a>
         <a href="../apple-health-hrv-sleep-analyzer/">Sleep &amp; HRV</a>
         <a href="../apple-health-export-xml-too-large/">Large XML</a>
+        <a href="../../methodology/">Methodology</a>
         <a href="../../privacy.html">Privacy</a>
       </div>
     </footer>

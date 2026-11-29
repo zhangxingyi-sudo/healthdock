@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How HealthDock Processes Apple Health Data — Methodology &amp; Data Dictionary | HealthDock</title>
+  <meta name="description" content="Exact technical methodology and CSV/JSON column dictionary for HealthDock's browser-local Apple Health parser (assets/health-worker.js): 4MB streaming, device de-duplication, sleep interval merging, baselines, ≥2 SD flags, and privacy boundary.">
+  <link rel="canonical" href="https://gethealthdock.com/en/methodology/">
+  <link rel="icon" href="../../icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How HealthDock Processes Apple Health Data — Methodology &amp; Data Dictionary">
+  <meta property="og:description" content="Exact parsing rules, HealthKit record types, Apple Watch vs. iPhone de-duplication, sleep merging, baseline math, and CSV/JSON column dictionary for HealthDock's local browser converter.">
+  <meta property="og:url" content="https://gethealthdock.com/en/methodology/">
+  <meta property="og:image" content="https://gethealthdock.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How HealthDock Processes Apple Health Data — Methodology &amp; Data Dictionary">
+  <meta name="twitter:description" content="Exact parsing rules, device de-duplication, sleep interval merging, ≥2 SD baseline math, and CSV/JSON column dictionary for assets/health-worker.js.">
+  <meta name="twitter:image" content="https://gethealthdock.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does HealthDock deduplicate steps, active energy, and exercise minutes between Apple Watch and iPhone?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For steps, active_kcal, and exercise_min, HealthDock sums records separately by sourceName for each calendar day. When multiple sources exist on the same day, chooseCumulativeSum checks whether any sourceName matches /watch/i (case-insensitive). If so, it keeps the largest single Watch source total for that day; otherwise it keeps the largest single source total. This prevents double-counting, with the trade-off that iPhone-only activity logged while the Watch was not worn is dropped on any day that also has Watch data."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How are overlapping sleep segments and sleep stages calculated?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HealthDock reads only asleep category values (Asleep, AsleepUnspecified, AsleepCore, AsleepDeep, and AsleepREM) and ignores InBed and Awake. Segments are grouped into night windows running from 18:00 of the previous day to 12:00 noon of the morning date, anchored to the timezone offset in startDate. Overlapping or contiguous segments across all sources are unioned via mergeIntervalsMinutes and rounded to the nearest minute, preventing double-counting."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How are HRV, resting heart rate, and other daily metrics aggregated when there are multiple readings per day?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "All nine non-cumulative quantity metrics (resting_hr_avg, hrv_sdnn_ms, walking_hr_avg, spo2_pct, resp_rate, vo2max, bp_sys, bp_dia, and weight_kg) are aggregated as the simple arithmetic mean of all records on that calendar date across all sources."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How are unusual days (≥2 SD) calculated in context.md?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HealthDock evaluates each of the last 14 calendar days against a baseline covering the chosen window (default 90 days) excluding the most recent 14 days. A metric is only checked if it is one of the 10 flagged physiological metrics and has at least 14 days of data in that baseline with a non-zero population standard deviation. Any day with |value - mean| / SD >= 2 is listed."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I verify that HealthDock processes my export.zip completely offline?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Load any converter page on gethealthdock.com, disconnect your computer from Wi-Fi or enable Offline mode in browser DevTools, and then drop your export.zip or export.xml file. Parsing and CSV/JSON/Markdown generation finish locally in assets/health-worker.js with zero network requests."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <img src="../../icon.png" alt="HealthDock icon">
+        <span>HealthDock</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../tools/apple-health-to-claude/">Claude</a>
+        <a href="../tools/apple-health-to-chatgpt/">ChatGPT</a>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../tools/xml-to-csv/">XML → CSV</a>
+        <a href="../../#all-tools">All Tools</a>
+        <a href="../../zh/" hreflang="zh-Hans">中文</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow">
+    <section class="hero" style="padding-bottom:20px">
+      <div class="eyebrow"><span class="dot"></span>Browser Parser Specification · Single-File Web Worker · Zero Telemetry</div>
+      <h1>How HealthDock Processes Apple Health Data — Methodology &amp; Data Dictionary</h1>
+      <p class="lead">
+        This page documents the exact parsing, de-duplication, aggregation, and export rules implemented in HealthDock’s browser-local Apple Health converter. Every rule below matches the code running on this site.
+      </p>
+      <div class="trust-strip" style="margin-top:0">
+        <span>📄 Source: <code>assets/health-worker.js</code></span>
+        <span>⚡ 4 MB streaming chunks</span>
+        <span>🔒 100% browser-local execution</span>
+      </div>
+    </section>
+
+    <section class="section-block card" id="input-handling">
+      <h2>1. Input Handling (ZIP &amp; XML Streaming)</h2>
+      <p class="muted" style="margin:6px 0 10px">
+        The parser accepts either Apple Health’s compressed <code>export.zip</code> (detected when the filename ends in <code>.zip</code> or the MIME type is <code>application/zip</code>) or an unzipped <code>export.xml</code>. It never builds an XML DOM in memory.
+      </p>
+      <ul style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+        <li><strong>Locating <code>export.xml</code> inside ZIP:</strong> Reads up to the last 65,557 bytes of the archive to locate the ZIP End of Central Directory (including ZIP64 EOCD locator and ZIP64 extra fields for archives over 4 GB). It then scans the Central Directory, ignores any entry starting with <code>__macosx/</code>, and picks the first entry whose lowercased path is <code>export.xml</code> or ends with <code>/export.xml</code> (for example, <code>apple_health_export/export.xml</code>).</li>
+        <li><strong>Streaming chunk size:</strong> Plain <code>.xml</code> files and uncompressed stored ZIP entries (method <code>0</code>) are sliced and decoded as UTF-8 in <strong>4 MB chunks</strong> (<code>CHUNK_BYTES = 4 * 1024 * 1024</code> bytes). DEFLATE-compressed ZIP entries (method <code>8</code>) are streamed through the browser’s native <code>DecompressionStream('deflate-raw')</code> and decoded incrementally as chunks arrive. Other ZIP compression methods are rejected with an instruction to unzip first.</li>
+        <li><strong>Tag scanning across chunk boundaries:</strong> Each decoded text chunk is scanned linearly for <code>&lt;Record </code>, <code>&lt;Workout </code>, nested <code>&lt;WorkoutStatistics </code> (while inside a non-self-closing <code>&lt;Workout&gt;</code>), and <code>&lt;/Workout&gt;</code>. Any partial tag split across two chunks is buffered in <code>state.tail</code> until the closing <code>&gt;</code> arrives.</li>
+      </ul>
+      <p class="small" style="margin:10px 0 0">Code references: <code>CHUNK_BYTES</code>, <code>findExportXmlInZip</code>, <code>parseFile</code>, <code>feedTextChunk</code>, <code>extractAttr</code>.</p>
+    </section>
+
+    <section class="section-block card" id="record-types">
+      <h2>2. Record Types Read vs. Not Exported</h2>
+      <p class="muted" style="margin:6px 0 12px">
+        HealthDock reads 13 HealthKit <code>&lt;Record&gt;</code> types plus <code>&lt;Workout&gt;</code> and selected nested <code>&lt;WorkoutStatistics&gt;</code> elements. Unit conversions happen during ingestion.
+      </p>
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Apple Health Identifier</th>
+              <th>Output Metric Key</th>
+              <th>Aggregation &amp; Unit Normalization</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>HKQuantityTypeIdentifierRestingHeartRate</code></td><td><code>resting_hr_avg</code></td><td>Daily arithmetic mean (bpm)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierHeartRateVariabilitySDNN</code></td><td><code>hrv_sdnn_ms</code></td><td>Daily arithmetic mean; <code>s</code> converted to <code>ms</code> (×1000)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierWalkingHeartRateAverage</code></td><td><code>walking_hr_avg</code></td><td>Daily arithmetic mean (bpm)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierStepCount</code></td><td><code>steps</code></td><td>Per-source daily sum, then <code>chooseCumulativeSum</code></td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierActiveEnergyBurned</code></td><td><code>active_kcal</code></td><td>Per-source daily sum, then <code>chooseCumulativeSum</code>; <code>kJ</code> ÷ 4.184</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierAppleExerciseTime</code></td><td><code>exercise_min</code></td><td>Per-source daily sum, then <code>chooseCumulativeSum</code>; <code>s</code> ÷ 60</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierOxygenSaturation</code></td><td><code>spo2_pct</code></td><td>Daily arithmetic mean; values ≤ 1.5 multiplied by 100</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierRespiratoryRate</code></td><td><code>resp_rate</code></td><td>Daily arithmetic mean (/min)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierVO2Max</code></td><td><code>vo2max</code></td><td>Daily arithmetic mean (ml/kg·min)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierBloodPressureSystolic</code></td><td><code>bp_sys</code></td><td>Daily arithmetic mean (mmHg)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierBloodPressureDiastolic</code></td><td><code>bp_dia</code></td><td>Daily arithmetic mean (mmHg)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierBodyMass</code></td><td><code>weight_kg</code></td><td>Daily arithmetic mean; <code>lb</code> × 0.45359237, <code>g</code> ÷ 1000</td></tr>
+            <tr><td><code>HKCategoryTypeIdentifierSleepAnalysis</code></td><td><code>sleep_min</code>, <code>deep_min</code>, <code>rem_min</code></td><td>Night-window interval union (asleep stages only)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin:14px 0 6px">
+        <strong>Workouts:</strong> Reads <code>&lt;Workout&gt;</code> attributes (<code>workoutActivityType</code>, <code>startDate</code>, <code>endDate</code>, <code>duration</code>/<code>durationUnit</code>, <code>totalEnergyBurned</code>, <code>totalDistance</code>, <code>sourceName</code>) and nested <code>&lt;WorkoutStatistics&gt;</code> for <code>HKQuantityTypeIdentifierActiveEnergyBurned</code> (<code>sum</code>), <code>HKQuantityTypeIdentifierHeartRate</code> (<code>average</code>), and <code>DistanceWalkingRunning</code> / <code>DistanceCycling</code> / <code>DistanceSwimming</code> (<code>sum</code>, converting <code>mi</code> × 1.609344 and <code>m</code> ÷ 1000).
+      </p>
+      <p class="muted" style="margin:10px 0 0">
+        <strong>Not exported (ignored by the browser parser):</strong> All other XML elements and record types are skipped, including per-sample <code>HKQuantityTypeIdentifierHeartRate</code> records outside <code>&lt;WorkoutStatistics&gt;</code>, <code>InBed</code> and <code>Awake</code> sleep records, <code>BasalEnergyBurned</code>, <code>AppleStandTime</code>, distance <code>&lt;Record&gt;</code> entries, body fat / height / body temperature / blood glucose / mindfulness records, <code>&lt;Electrocardiogram&gt;</code> and <code>electrocardiograms/</code> CSVs, <code>&lt;WorkoutRoute&gt;</code> and <code>workout-routes/</code> GPX files, <code>&lt;ClinicalRecord&gt;</code>, <code>&lt;ActivitySummary&gt;</code>, <code>&lt;Correlation&gt;</code>, <code>&lt;MetadataEntry&gt;</code>, and <code>&lt;Me&gt;</code>.
+      </p>
+      <p class="small" style="margin:10px 0 0">Code references: <code>RECORD_TYPE_MAP</code>, <code>WORKOUT_NAMES</code>, <code>processRecordTag</code>, <code>processWorkoutStart</code>, <code>processWorkoutStatsTag</code>.</p>
+    </section>
+
+    <section class="section-block card" id="deduplication">
+      <h2>3. Steps, Active Energy &amp; Exercise De-duplication</h2>
+      <p class="muted" style="margin:6px 0 10px">
+        When you wear an Apple Watch and carry an iPhone, both devices write overlapping cumulative records for the same walk. HealthDock applies per-source daily selection to the three cumulative metrics (<code>PARTIAL_KEYS</code>: <code>steps</code>, <code>active_kcal</code>, <code>exercise_min</code>):
+      </p>
+      <ol style="margin:0 0 12px;padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+        <li>During parsing, each cumulative record is summed into a bucket keyed by <code>(date, metricKey, sourceName)</code>.</li>
+        <li>At finalization, if only one source recorded values on that date, its sum is used.</li>
+        <li>If multiple sources recorded values on that date, <code>chooseCumulativeSum</code> checks whether any <code>sourceName</code> matches the case-insensitive regular expression <code>/watch/i</code>.
+          <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px">
+            <li>If one or more sources match <code>/watch/i</code>, the parser returns the <strong>highest single Watch source total</strong> and discards all non-Watch sources for that day.</li>
+            <li>If no source matches <code>/watch/i</code>, the parser returns the <strong>highest single source total</strong> across all sources for that day.</li>
+          </ul>
+        </li>
+      </ol>
+      <div class="card-subtle" style="font-size:14px;color:var(--ink2)">
+        <strong>Known trade-offs:</strong> This avoids 2× double-counting without needing per-second interval overlap math, but it picks <em>one source per day</em>. If you left your Apple Watch charging for part of the day and walked with your iPhone, iPhone-only steps/energy/exercise on that day are dropped whenever any Watch record exists for that date—even if the Watch total is smaller than the iPhone total. Also, because device matching relies on <code>/watch/i</code> in <code>sourceName</code>, an Apple Watch renamed without the word “watch” falls back to the highest single source total.
+      </div>
+      <p class="small" style="margin:10px 0 0">Code references: <code>PARTIAL_KEYS</code>, <code>processRecordTag</code>, <code>chooseCumulativeSum</code>, <code>finalizeDataset</code>.</p>
+    </section>
+
+    <section class="section-block card" id="sleep">
+      <h2>4. Sleep Night Window &amp; Interval Merging</h2>
+      <ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+        <li><strong>Included values:</strong> Only the five asleep values in <code>ASLEEP_VALUES</code> are counted: <code>Asleep</code>, <code>AsleepUnspecified</code>, <code>AsleepCore</code>, <code>AsleepDeep</code>, and <code>AsleepREM</code>. <code>InBed</code> and <code>Awake</code> intervals are ignored.</li>
+        <li><strong>Anomalous record filtering:</strong> Any sleep record with invalid timestamps, <code>endMs &lt;= startMs</code>, <code>startMs &lt; 0</code> (before 1970-01-01 UTC), or <code>startMs &gt; now + 24 hours</code> is ignored and counted per source in <code>ignoredSleep</code> (printed at the bottom of <code>context.md</code> when non-zero).</li>
+        <li><strong>Night window (18:00 → 12:00):</strong> Each night is assigned to its morning calendar date (<code>nightDay</code>) and covers <code>18:00:00</code> of the previous day through <code>12:00:00</code> noon of <code>nightDay</code>, anchored using the timezone offset found in <code>startDate</code>. Daytime naps starting and ending between <code>12:00</code> and <code>18:00</code> fall outside all night windows and are excluded.</li>
+        <li><strong>Overlapping sources &amp; stages:</strong> All asleep segments from all sources in a night window are pooled into <code>asleep</code> (producing <code>sleep_min</code>), while <code>AsleepDeep</code> intervals are pooled into <code>deep</code> (<code>deep_min</code>) and <code>AsleepREM</code> intervals into <code>rem</code> (<code>rem_min</code>). <code>AsleepCore</code> contributes to <code>sleep_min</code> and has no separate column. For each pool, <code>mergeIntervalsMinutes</code> sorts segments, clamps them to <code>[winStart, winEnd]</code>, unions overlapping or contiguous intervals (<code>s &lt;= curE</code>), and rounds total milliseconds to the nearest integer minute (<code>Math.round(total / 60000)</code>). Overlapping records from multiple apps or devices are therefore unioned rather than double-counted. If a night has no deep or REM stage segments, <code>deep_min</code> / <code>rem_min</code> remain empty (<code>null</code>).</li>
+      </ul>
+      <p class="small" style="margin:10px 0 0">Code references: <code>ASLEEP_VALUES</code>, <code>mergeIntervalsMinutes</code>, <code>applySleepNights</code>.</p>
+    </section>
+
+    <section class="section-block card" id="hrv-rhr">
+      <h2>5. HRV, Resting Heart Rate &amp; Other Daily Metrics</h2>
+      <p class="muted" style="margin:6px 0 0">
+        All nine non-cumulative quantity metrics—<code>resting_hr_avg</code>, <code>hrv_sdnn_ms</code>, <code>walking_hr_avg</code>, <code>spo2_pct</code>, <code>resp_rate</code>, <code>vo2max</code>, <code>bp_sys</code>, <code>bp_dia</code>, and <code>weight_kg</code>—are aggregated as the <strong>simple arithmetic mean</strong> (<code>sum / count</code>) of every valid record sharing the same calendar date across all sources. The parser does not take the last reading, median, or per-source priority for these metrics.
+      </p>
+      <p class="small" style="margin:10px 0 0">Code references: <code>processRecordTag</code>, <code>finalizeDataset</code>.</p>
+    </section>
+
+    <section class="section-block card" id="timezones">
+      <h2>6. Time Zones, Dates, Travel &amp; DST</h2>
+      <ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+        <li><strong>Non-sleep records and workouts:</strong> Grouped by the first 10 characters of <code>startDate</code> (<code>YYYY-MM-DD</code>) exactly as written in Apple Health’s XML, without shifting into the browser’s time zone. Records before <code>1970-01-01</code> or after <code>horizonDay</code> (browser local date + 24 hours) are dropped.</li>
+        <li><strong>Sleep timestamps:</strong> <code>parseAppleDateMs</code> converts Apple Health timestamps (e.g. <code>2026-01-15 07:32:30 +0800</code>) to ISO-8601 with their explicit offset (defaulting to <code>Z</code> if absent) and parses them to UTC epoch milliseconds via <code>Date.parse</code>. <code>applySleepNights</code> determines candidate nights from the recorded local date and hour in <code>startStr</code>/<code>endStr</code> and anchors the night’s <code>18:00–12:00</code> window to the offset of the first segment assigned to that night.</li>
+        <li><strong>Browser local time zone:</strong> <code>formatLocalDate</code>, <code>parseYMD</code>, <code>addDaysYMD</code>, and <code>formatClock</code> operate in the <strong>browser’s local time zone</strong>. That local clock controls <code>horizonDay</code>, the <code>Generated at</code> timestamp, the staleness count (<code>up to date</code> vs. <code>last synced N days ago</code>), and the exclusion of “today’s” partial steps/active energy/exercise in <code>context.md</code>.</li>
+        <li><strong>Travel &amp; DST notes:</strong> Stepping day-by-day via <code>Date.setDate</code> stays aligned to local calendar dates across DST transitions, and <code>staleDays</code> rounds elapsed milliseconds divided by 86,400,000 to absorb ±1-hour DST shifts. If a single night’s sleep spans two different timezone offsets during travel, the night window uses the offset of whichever segment is encountered first. If your browser is set to a different time zone than the export’s latest date, partial-day exclusion for “today” in <code>context.md</code> compares against your browser’s local date.</li>
+      </ul>
+      <p class="small" style="margin:10px 0 0">Code references: <code>parseAppleDateMs</code>, <code>formatLocalDate</code>, <code>parseYMD</code>, <code>addDaysYMD</code>, <code>formatClock</code>.</p>
+    </section>
+
+    <section class="section-block card" id="missing-data">
+      <h2>7. Missing Data: Blank vs. Zero</h2>
+      <ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+        <li><strong>Daily Summary CSV:</strong> Missing metric values are written as empty cells (<code>""</code>), never <code>0</code>. The only zero defaults are <code>workout_count</code> (<code>0</code>) and <code>workout_min</code> (<code>0</code>) on days without workouts. Calendar dates with no metric values and no workouts are omitted from the CSV.</li>
+        <li><strong>Workouts CSV:</strong> Missing <code>active_kcal</code>, <code>avg_hr_bpm</code>, or <code>distance_km</code> are written as empty cells (<code>""</code>).</li>
+        <li><strong>Daily Summary JSON:</strong> Missing metrics are omitted from each day’s <code>values</code> object. Days with no workouts omit the <code>workouts</code> key; missing workout fields are omitted.</li>
+        <li><strong><code>context.md</code>:</strong> Missing averages or zero-denominator percentage deltas display as <code>—</code>. Metrics with zero days in the selected window are omitted from the Recent vs. Baseline table.</li>
+      </ul>
+      <p class="small" style="margin:10px 0 0">Code references: <code>buildExportPayload</code>, <code>formatNumber</code>, <code>deltaText</code>.</p>
+    </section>
+
+    <section class="section-block card" id="baselines">
+      <h2>8. Baselines &amp; Unusual Days in <code>context.md</code></h2>
+      <ul style="margin:6px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+        <li><strong>Today’s partial data:</strong> In <code>renderContextMarkdown</code> only, if the latest date in the export equals the browser’s local today (<code>todayStr</code>), <code>steps</code>, <code>active_kcal</code>, and <code>exercise_min</code> are dropped from that last day so an unfinished day does not drag down averages. CSV and JSON exports keep today’s partial totals intact.</li>
+        <li><strong>Recent vs. Baseline windows:</strong> Anchored backward from the latest date in the export (<code>endText</code>) using the selected <code>windowDays</code> (default <code>90</code>; UI also offers <code>60</code> and <code>30</code>):
+          <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px">
+            <li><code>Last 7d</code>: 7 calendar days ending on <code>endText</code> (<code>skip = 0</code>).</li>
+            <li><code>Last 30d</code>: 30 calendar days ending on <code>endText</code> (<code>skip = 0</code>).</li>
+            <li><code>Last &lt;windowDays&gt;d</code>: <code>windowDays</code> calendar days ending on <code>endText</code> (<code>skip = 0</code>).</li>
+            <li><code>7d vs. Baseline</code>: percentage difference between <code>Last 7d</code> mean and the baseline window of <code>windowDays</code> excluding the most recent 7 days (<code>skip = 7</code>), rounded to the nearest integer percent. Minimum sample size for this table: <strong>1 day</strong> in the full window to display a row, and <strong>1 day</strong> in both 7d and baseline (with non-zero baseline) to compute a delta.</li>
+          </ul>
+        </li>
+        <li><strong>Unusual Days (≥2 SD rule):</strong> Evaluates each of the <strong>last 14 calendar days</strong> (<code>skip = 0</code>) against a baseline covering <code>windowDays</code> <strong>excluding the most recent 14 days</strong> (<code>skip = 14</code>—up to 76 prior days for a 90-day window, 46 for 60 days, or 16 for 30 days).
+          <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px">
+            <li><strong>Minimum sample size:</strong> Requires at least <strong>14 days</strong> with values in that baseline (<code>bNums.length &gt;= 14</code>) and <code>sd &gt; 0</code>.</li>
+            <li><strong>Formula:</strong> Population standard deviation (dividing squared deviations by <code>N</code>, not <code>N − 1</code>); a day is flagged when <code>|value − mean| / sd &gt;= 2</code>.</li>
+            <li><strong>Checked metrics (10):</strong> Resting HR, HRV, Walking HR, Sleep, Deep Sleep, REM Sleep, Blood Oxygen, Respiratory Rate, Systolic BP, and Diastolic BP. Activity volume and body metrics (<code>steps</code>, <code>active_kcal</code>, <code>exercise_min</code>, <code>vo2max</code>, <code>weight_kg</code>) have <code>flagged: false</code> and are never flagged.</li>
+          </ul>
+        </li>
+        <li><strong>Long-Term Trends &amp; Workouts:</strong> Long-Term Trends shows yearly arithmetic means for up to the newest 10 years across 6 metrics (<code>resting_hr_avg</code>, <code>hrv_sdnn_ms</code>, <code>sleep_min</code>, <code>steps</code>, <code>vo2max</code>, <code>weight_kg</code>). Workouts summarizes the last 30 calendar days by activity type, followed by 8 Monday-anchored weeks of training volume whenever at least one workout occurred in the last 30 days.</li>
+      </ul>
+      <p class="small" style="margin:10px 0 0">Code references: <code>METRICS</code>, <code>windowRows</code>, <code>metricMean</code>, <code>renderContextMarkdown</code>.</p>
+    </section>
+
+    <section class="section-block card" id="column-dictionary">
+      <h2>9. CSV &amp; JSON Column Dictionary</h2>
+      <h3 style="margin-top:12px">Daily Summary CSV (<code>daily-csv</code>) &amp; JSON (<code>daily-json</code>)</h3>
+      <p class="muted" style="margin:4px 0 12px">
+        In Daily Summary CSV, every row is one calendar date in ascending order. In Daily Summary JSON, the same metric keys live inside <code>days[].values</code> (with <code>sleep_min</code> in integer minutes, unlike <code>context.md</code> which divides <code>sleep_min</code> by 60 to display hours).
+      </p>
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Unit</th>
+              <th>Format</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>date</code></td><td>—</td><td><code>YYYY-MM-DD</code></td><td>Calendar date from Apple Health <code>startDate</code> (or sleep morning date).</td></tr>
+            <tr><td><code>resting_hr_avg</code></td><td>bpm</td><td>integer</td><td>Daily mean resting heart rate.</td></tr>
+            <tr><td><code>hrv_sdnn_ms</code></td><td>ms</td><td>integer</td><td>Daily mean heart rate variability (SDNN).</td></tr>
+            <tr><td><code>walking_hr_avg</code></td><td>bpm</td><td>integer</td><td>Daily mean walking heart rate average.</td></tr>
+            <tr><td><code>sleep_min</code></td><td>min</td><td>integer</td><td>Merged total asleep minutes in the 18:00–12:00 night window (all asleep stages).</td></tr>
+            <tr><td><code>deep_min</code></td><td>min</td><td>integer</td><td>Merged deep sleep minutes in the night window (blank if no deep segments).</td></tr>
+            <tr><td><code>rem_min</code></td><td>min</td><td>integer</td><td>Merged REM sleep minutes in the night window (blank if no REM segments).</td></tr>
+            <tr><td><code>steps</code></td><td>count</td><td>integer</td><td>Daily cumulative steps from the source selected by <code>chooseCumulativeSum</code>.</td></tr>
+            <tr><td><code>active_kcal</code></td><td>kcal</td><td>integer</td><td>Daily cumulative active energy burned from the selected source.</td></tr>
+            <tr><td><code>exercise_min</code></td><td>min</td><td>integer</td><td>Daily cumulative Apple Exercise minutes from the selected source.</td></tr>
+            <tr><td><code>spo2_pct</code></td><td>%</td><td>1 decimal</td><td>Daily mean blood oxygen saturation in percent.</td></tr>
+            <tr><td><code>resp_rate</code></td><td>/min</td><td>1 decimal</td><td>Daily mean respiratory rate in breaths per minute.</td></tr>
+            <tr><td><code>vo2max</code></td><td>ml/kg·min</td><td>1 decimal</td><td>Daily mean cardio fitness (VO₂max).</td></tr>
+            <tr><td><code>bp_sys</code></td><td>mmHg</td><td>integer</td><td>Daily mean systolic blood pressure.</td></tr>
+            <tr><td><code>bp_dia</code></td><td>mmHg</td><td>integer</td><td>Daily mean diastolic blood pressure.</td></tr>
+            <tr><td><code>weight_kg</code></td><td>kg</td><td>1 decimal</td><td>Daily mean body mass in kilograms.</td></tr>
+            <tr><td><code>workout_count</code></td><td>count</td><td>integer</td><td>Number of <code>&lt;Workout&gt;</code> entries on this date (<code>0</code> if none; CSV only).</td></tr>
+            <tr><td><code>workout_min</code></td><td>min</td><td>1 decimal or <code>0</code></td><td>Sum of workout durations on this date (<code>0</code> if none; CSV only).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:22px">Workouts CSV (<code>workouts-csv</code>)</h3>
+      <p class="muted" style="margin:4px 0 12px">
+        Sorted newest-first by workout start timestamp.
+      </p>
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Unit</th>
+              <th>Format</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>date</code></td><td>—</td><td><code>YYYY-MM-DD</code></td><td>Workout start calendar date.</td></tr>
+            <tr><td><code>start</code></td><td>—</td><td><code>YYYY-MM-DD HH:MM:SS</code></td><td>First 19 characters of the workout’s recorded <code>startDate</code>.</td></tr>
+            <tr><td><code>activity_type</code></td><td>—</td><td>text</td><td>Human-readable activity name mapped from <code>workoutActivityType</code>.</td></tr>
+            <tr><td><code>duration_min</code></td><td>min</td><td>1 decimal</td><td>Workout duration (falls back to <code>endDate − startDate</code> if <code>duration</code> is missing).</td></tr>
+            <tr><td><code>active_kcal</code></td><td>kcal</td><td>integer</td><td>Workout active energy from <code>totalEnergyBurned</code> or nested <code>&lt;WorkoutStatistics&gt;</code>; blank if absent.</td></tr>
+            <tr><td><code>avg_hr_bpm</code></td><td>bpm</td><td>integer</td><td>Average workout heart rate from nested <code>&lt;WorkoutStatistics&gt;</code>; blank if absent.</td></tr>
+            <tr><td><code>distance_km</code></td><td>km</td><td>2 decimals</td><td>Workout distance in kilometers from <code>totalDistance</code> or nested <code>&lt;WorkoutStatistics&gt;</code>; blank if absent.</td></tr>
+            <tr><td><code>source</code></td><td>—</td><td>text</td><td><code>sourceName</code> attribute of the <code>&lt;Workout&gt;</code> element (or <code>Unknown</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small" style="margin:10px 0 0">Code references: <code>METRICS</code>, <code>buildExportPayload</code>, <code>csvCell</code>.</p>
+    </section>
+
+    <section class="section-block card" id="privacy-and-source">
+      <h2>10. Privacy Boundary, Offline Verification &amp; Parser Source</h2>
+      <p class="muted" style="margin:6px 0 10px">
+        All file reading, ZIP decompression, aggregation, and CSV/JSON/Markdown generation run strictly inside your browser tab via a local Web Worker. HealthDock sends zero health bytes to any server and loads no third-party analytics or tracking scripts.
+      </p>
+      <p class="muted" style="margin:0 0 10px">
+        <strong>Privacy boundary:</strong> Once you copy <code>context.md</code> or upload a generated CSV/JSON file into a cloud AI service (such as ChatGPT, Claude, Gemini, Grok, or Perplexity), that AI provider receives the text you share under its own privacy policy.
+      </p>
+      <p class="muted" style="margin:0 0 10px">
+        <strong>How to verify offline:</strong> Load any converter page (for example <a href="../tools/xml-to-csv/">XML → CSV</a> or <a href="../tools/apple-health-to-chatgpt/">Apple Health to ChatGPT</a>), disconnect your computer from the internet (or check <em>Offline</em> in browser DevTools → Network), and then drop your <code>export.zip</code> or <code>export.xml</code> file. Conversion completes normally with zero network activity.
+      </p>
+      <p class="muted" style="margin:0">
+        <strong>Parser source:</strong> The parser is a single file, <a href="../../assets/health-worker.js"><code>assets/health-worker.js</code></a>, served with this site. You can also inspect real synthetic input and output files in <a href="../tools/xml-to-csv/#sample-files">Sample input and output</a> (<a href="../../samples/README.txt"><code>samples/README.txt</code></a>).
+      </p>
+    </section>
+
+    <section class="section-block">
+      <h2>Methodology FAQ</h2>
+      <details class="faq-item">
+        <summary>How does HealthDock deduplicate steps, active energy, and exercise minutes between Apple Watch and iPhone?</summary>
+        <p>For <code>steps</code>, <code>active_kcal</code>, and <code>exercise_min</code>, HealthDock sums records separately by <code>sourceName</code> per day. When multiple sources exist on the same day, <code>chooseCumulativeSum</code> checks whether any source matches <code>/watch/i</code>; if so, it keeps the largest single Watch source total, otherwise the largest single source total. That prevents 2× double-counting, with the trade-off that iPhone-only activity while the Watch was off is dropped on any day that also has Watch data.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How are overlapping sleep segments and sleep stages calculated?</summary>
+        <p>Only asleep values (<code>Asleep</code>, <code>AsleepUnspecified</code>, <code>AsleepCore</code>, <code>AsleepDeep</code>, and <code>AsleepREM</code>) are included; <code>InBed</code> and <code>Awake</code> are ignored. Segments are grouped into <code>18:00–12:00</code> night windows anchored to the offset in <code>startDate</code> and unioned via <code>mergeIntervalsMinutes</code> so overlapping sources are not double-counted.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How are HRV, resting heart rate, and other daily metrics aggregated when there are multiple readings per day?</summary>
+        <p>All nine non-cumulative quantity metrics (<code>resting_hr_avg</code>, <code>hrv_sdnn_ms</code>, <code>walking_hr_avg</code>, <code>spo2_pct</code>, <code>resp_rate</code>, <code>vo2max</code>, <code>bp_sys</code>, <code>bp_dia</code>, and <code>weight_kg</code>) are aggregated as the simple arithmetic mean across all records on that calendar date.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How are unusual days (≥2 SD) calculated in context.md?</summary>
+        <p>Each of the last 14 calendar days is compared against the baseline window (<code>windowDays</code> excluding the most recent 14 days). A metric is evaluated only if it is one of the 10 flagged physiological metrics and has at least 14 days in that baseline with a non-zero population standard deviation. Days with <code>|value − mean| / SD &gt;= 2</code> are flagged.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How can I verify that HealthDock processes my export.zip completely offline?</summary>
+        <p>Open any converter page on gethealthdock.com, disconnect from Wi-Fi (or toggle Offline in DevTools), and drop your <code>export.zip</code> or <code>export.xml</code>. Everything runs locally in <code>assets/health-worker.js</code> with zero network calls.</p>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 HealthDock · 100% browser-local Apple Health tools</div>
+      <div class="footer-disclaimer">Not affiliated with Apple Inc., Anthropic, OpenAI, Google, xAI, Perplexity, DeepSeek or Obsidian. Apple Health is a trademark of Apple Inc.; other product names belong to their respective owners.</div>
+      <div class="footer-links">
+        <a href="../../">Converter</a>
+        <a href="../tools/apple-health-to-claude/">Claude</a>
+        <a href="../tools/apple-health-to-chatgpt/">ChatGPT</a>
+        <a href="../tools/xml-to-csv/">XML → CSV</a>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../tools/apple-health-hrv-sleep-analyzer/">Sleep &amp; HRV</a>
+        <a href="../tools/apple-health-to-obsidian/">Obsidian</a>
+        <a href="./">Methodology</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../../zh/" hreflang="zh-Hans">中文</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
