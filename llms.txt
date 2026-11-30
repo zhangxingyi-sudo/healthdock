@@ -25,7 +25,8 @@
 
 ## HealthDock App (iPhone + Mac)
 
-- **Availability**: China App Store first; worldwide release planned.
+- **Availability**: Available now on the China App Store — iPhone (https://apps.apple.com/cn/app/id6835269846) and Mac, free (https://apps.apple.com/cn/app/id6835271429). Other regions coming soon.
+- [健康坞 Mac 客户端介绍（简体中文）](https://gethealthdock.com/zh/mac/): iPhone 与 Mac 通过蓝牙与局域网直连，把 Apple 健康数据同步到 Mac 本地文件夹。
 - **What It Does**: The iPhone app reads Apple Health (read-only) and automatically syncs to the paired Mac over Bluetooth and local Wi-Fi—no servers, with encrypted device pairing.
 - **Mac Health Archive Structure** (user-chosen folder):
   - `context.md`: AI-ready summary (7/30/90-day vs. personal baseline, unusual days ≥2 SD, yearly averages, and training load).
