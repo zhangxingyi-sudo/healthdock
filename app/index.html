@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>下载健康坞 HealthDock</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="下载健康坞：iPhone 健康数据自动同步到 Mac，纯本地，不经过服务器。">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/site.css">
+  <style>
+    .dl{max-width:420px;margin:0 auto;padding:48px 20px;text-align:center}
+    .dl img{width:88px;height:88px;border-radius:20px}
+    .dl h1{font-size:26px;margin:16px 0 6px}
+    .dl p{margin:0 0 20px}
+    .dl .btn{display:block;margin:10px 0}
+    .tip{display:none;text-align:left;padding:12px 14px;border-radius:12px;margin:0 0 16px;background:rgba(240,160,32,.14);font-size:15px}
+  </style>
+</head>
+<body>
+  <main class="dl">
+    <img src="/icon.png" alt="健康坞图标">
+    <h1>健康坞 HealthDock</h1>
+    <p class="muted">iPhone 健康数据自动同步到 Mac，纯本地，不经过服务器。</p>
+    <div class="tip" id="wx">微信里无法直接打开 App Store：请点右上角 <b>···</b>，选择 <b>在浏览器打开</b>，或在 App Store 搜索「健康坞」。</div>
+    <a class="btn btn-primary" id="ios" href="https://apps.apple.com/cn/app/id6835269846">下载 iPhone 版</a>
+    <a class="btn btn-secondary" id="mac" href="https://apps.apple.com/cn/app/id6835271429">下载 Mac 版（免费）</a>
+    <p class="small muted" style="margin-top:20px">目前在中国区 App Store 上架，其他地区即将推出。<a href="/zh/">了解更多</a></p>
+  </main>
+  <script>
+  {
+    const ua = navigator.userAgent || '';
+    const inWeChat = /MicroMessenger/i.test(ua);
+    const iPhone = /iPhone|iPod/.test(ua) || (/iPad/.test(ua));
+    const mac = /Macintosh/.test(ua) && !('ontouchend' in document);
+    if (inWeChat) {
+      document.getElementById('wx').style.display = 'block';
+    } else if (iPhone) {
+      location.replace('https://apps.apple.com/cn/app/id6835269846');
+    } else if (mac) {
+      location.replace('https://apps.apple.com/cn/app/id6835271429');
+    }
+  }
+  </script>
+</body>
+</html>
