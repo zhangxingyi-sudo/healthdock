@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Apple Health to Obsidian — Local YAML &amp; Markdown | HealthDock</title>
-  <meta name="description" content="Convert Apple Health export.zip or export.xml locally in your browser into Obsidian Markdown notes with YAML frontmatter Properties, Dataview queries, and a Health Dashboard note. Zero upload.">
+  <meta name="description" content="Apple Health to Obsidian converter for local YAML &amp; Markdown notes, Dataview queries, and a Health Dashboard. Runs in your browser with zero upload.">
   <link rel="canonical" href="https://gethealthdock.com/en/tools/apple-health-to-obsidian/">
   <link rel="icon" href="../../../icon.png">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -158,11 +158,13 @@
           <pre id="codeOutput" class="code-body"></pre>
         </div>
 
-        <div class="funnel-banner">
+        <p class="after-export" role="status" hidden>This output stops at your export date. The HealthDock apps are designed to refresh your health files on your Mac every day. <a href="#app-sync">Get one email when they reach your region</a></p>
+
+        <div id="app-sync" class="funnel-banner">
           <div class="funnel-copy">
-            <h3>Coming Soon: Local-First Auto-Sync Straight Into Your Vault</h3>
+            <h3>Local-First Auto-Sync Straight Into Your Vault</h3>
             <p>
-              We’re building the <strong>HealthDock iPhone &amp; Mac apps</strong> to sync Apple Health every day over Bluetooth &amp; local Wi-Fi into a plain folder of Markdown &amp; JSON files on your Mac—just point Obsidian at that folder with zero cloud plugins or manual exports.
+              The <strong>HealthDock iPhone &amp; Mac apps</strong> are on the China App Store now, with other regions coming soon. They are designed to sync Apple Health every day over Bluetooth &amp; local Wi-Fi into a plain folder of Markdown &amp; JSON files on your Mac—just point Obsidian at that folder with zero cloud plugins or manual exports.
             </p>
           </div>
           <form class="waitlist-form" data-waitlist data-lang="en">
@@ -171,7 +173,7 @@
               <input type="email" name="email" required placeholder="you@example.com" aria-label="Email for launch notification" autocomplete="email">
               <button type="submit" class="btn btn-primary btn-sm">Notify Me</button>
             </div>
-            <p class="waitlist-note" role="status" aria-live="polite">One email on launch day. No spam, no newsletters.</p>
+            <p class="waitlist-note" role="status" aria-live="polite">One email when HealthDock reaches your region. No spam, no newsletters.</p>
           </form>
         </div>
       </div>
@@ -495,6 +497,7 @@ LIMIT 20
     };
   })();
   </script>
+  <script src="../../../assets/after-export.js" defer></script>
   <script src="../../../assets/waitlist.js" defer></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Apple Health to Gemini &amp; NotebookLM (Local Tool) | HealthDock</title>
-  <meta name="description" content="Convert Apple Health export.zip or export.xml locally in your browser into a structured context.md, NotebookLM (Gemini Notebook) .txt source, and multi-year daily JSON tailored for Google Gemini (32k Free up to 1M tokens on AI Pro &amp; Ultra, as of Nov 2026). Zero upload.">
+  <meta name="description" content="Apple Health to Gemini &amp; NotebookLM tool in your browser. Convert export.zip into context.md, NotebookLM .txt source, and daily JSON with zero upload.">
   <link rel="canonical" href="https://gethealthdock.com/en/tools/apple-health-to-gemini/">
   <link rel="icon" href="../../../icon.png">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -180,11 +180,13 @@
           <div class="grid-3" id="promptGrid"></div>
         </div>
 
-        <div class="funnel-banner">
+        <p class="after-export" role="status" hidden>This output stops at your export date. The HealthDock apps are designed to refresh your health files on your Mac every day. <a href="#app-sync">Get one email when they reach your region</a></p>
+
+        <div id="app-sync" class="funnel-banner">
           <div class="funnel-copy">
-            <h3>Coming Soon: Automatic iPhone → Mac Sync</h3>
+            <h3>Automatic iPhone → Mac Sync</h3>
             <p>
-              Skip manual 500MB exports forever. We’re building the <strong>HealthDock iPhone &amp; Mac companion apps</strong> to sync Apple Health over Bluetooth &amp; local Wi-Fi every day—keeping your <code>context.md</code> and daily JSON archive updated locally on your Mac.
+              Skip manual 500MB exports forever. The <strong>HealthDock iPhone &amp; Mac companion apps</strong> are on the China App Store now, with other regions coming soon. They are designed to sync Apple Health over Bluetooth &amp; local Wi-Fi every day—keeping your <code>context.md</code> and daily JSON archive updated locally on your Mac.
             </p>
           </div>
           <form class="waitlist-form" data-waitlist data-lang="en">
@@ -193,7 +195,7 @@
               <input type="email" name="email" required placeholder="you@example.com" aria-label="Email for launch notification" autocomplete="email">
               <button type="submit" class="btn btn-primary btn-sm">Notify Me</button>
             </div>
-            <p class="waitlist-note" role="status" aria-live="polite">One email on launch day. No spam, no newsletters.</p>
+            <p class="waitlist-note" role="status" aria-live="polite">One email when HealthDock reaches your region. No spam, no newsletters.</p>
           </form>
         </div>
       </div>
@@ -523,6 +525,7 @@
     };
   })();
   </script>
+  <script src="../../../assets/after-export.js" defer></script>
   <script src="../../../assets/waitlist.js" defer></script>
 </body>
 </html>

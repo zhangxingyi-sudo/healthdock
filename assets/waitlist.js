@@ -11,7 +11,7 @@
     en: {
       sending: 'Joining…',
       submit: 'Notify Me',
-      ok: 'You’re on the list! We’ll send one email when HealthDock launches.',
+      ok: 'You’re on the list! We’ll send one email when HealthDock reaches your region.',
       fallback: 'Couldn’t reach the form service right now — email support@gethealthdock.com directly.',
     },
     zh: {
