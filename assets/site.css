@@ -570,6 +570,20 @@ tr:last-child td { border-bottom: 0; }
   color: var(--ink2);
 }
 
+/* Post-export note */
+.after-export {
+  margin: 12px 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--a) 10%, var(--bg-elev));
+  border: 1px solid color-mix(in srgb, var(--a) 30%, var(--line));
+  color: var(--ink2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.after-export[hidden] { display: none; }
+.after-export a { font-weight: 600; }
+
 /* Funnel Banner */
 .funnel-banner {
   margin-top: 28px;

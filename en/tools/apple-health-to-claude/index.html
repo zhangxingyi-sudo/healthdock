@@ -171,11 +171,13 @@
           <div class="grid-3" id="promptGrid"></div>
         </div>
 
-        <div class="funnel-banner">
+        <p class="after-export" role="status" hidden>This output stops at your export date. The HealthDock apps are designed to refresh your health files on your Mac every day. <a href="#app-sync">Get one email when they reach your region</a></p>
+
+        <div id="app-sync" class="funnel-banner">
           <div class="funnel-copy">
-            <h3>Coming Soon: Automatic iPhone → Mac Sync</h3>
+            <h3>Automatic iPhone → Mac Sync</h3>
             <p>
-              Tired of exporting a 500MB XML by hand? We’re building the <strong>HealthDock iPhone &amp; Mac companion apps</strong> to sync Apple Health every day over Bluetooth &amp; local Wi-Fi—keeping this exact <code>context.md</code> and local AI workspace refreshed automatically, with zero cloud servers.
+              Tired of exporting a 500MB XML by hand? The <strong>HealthDock iPhone &amp; Mac companion apps</strong> are on the China App Store now, with other regions coming soon. They are designed to sync Apple Health every day over Bluetooth &amp; local Wi-Fi—keeping your <code>context.md</code> and local AI workspace refreshed automatically, with zero cloud servers.
             </p>
           </div>
           <form class="waitlist-form" data-waitlist data-lang="en">
@@ -184,7 +186,7 @@
               <input type="email" name="email" required placeholder="you@example.com" aria-label="Email for launch notification" autocomplete="email">
               <button type="submit" class="btn btn-primary btn-sm">Notify Me</button>
             </div>
-            <p class="waitlist-note" role="status" aria-live="polite">One email on launch day. No spam, no newsletters.</p>
+            <p class="waitlist-note" role="status" aria-live="polite">One email when HealthDock reaches your region. No spam, no newsletters.</p>
           </form>
         </div>
       </div>
@@ -513,6 +515,7 @@
     };
   })();
   </script>
+  <script src="../../../assets/after-export.js" defer></script>
   <script src="../../../assets/waitlist.js" defer></script>
 </body>
 </html>
