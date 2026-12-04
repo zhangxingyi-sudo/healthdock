@@ -42,7 +42,7 @@
         "name": "Is the Apple Health MCP server available in HealthDock right now?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Not yet. HealthDock 1.0 is on the China App Store now, with other regions coming soon, and the built-in local MCP server is coming in HealthDock 1.3. If you want an AI-ready context.md summary for Claude or ChatGPT today, you can use HealthDock's free 100% browser-local export.zip converter right now."
+          "text": "Not yet. HealthDock is on the App Store now, but the built-in local MCP server is coming in HealthDock 1.3. If you want an AI-ready context.md summary for Claude or ChatGPT today, you can use HealthDock's free 100% browser-local export.zip converter right now."
         }
       },
       {
@@ -108,7 +108,7 @@
       </p>
       <div class="btn-row" style="margin-top:20px">
         <a class="btn btn-primary" href="../../">Try Free Browser Converter Now →</a>
-        <a class="btn btn-secondary" href="#waitlist">Join Launch Waitlist</a>
+        <a class="btn btn-secondary" href="#waitlist">Get the Apps</a>
       </div>
       <div class="trust-strip">
         <span>🔒 Runs only on your Mac (<code>--mcp-stdio</code> or <code>127.0.0.1</code>)</span>
@@ -123,7 +123,7 @@
         The <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Model Context Protocol (MCP)</a> is an open standard that lets AI assistants invoke structured local tools instead of forcing you to paste giant files into a chat box. Rather than stuffing years of raw Apple Health XML into a single prompt, your AI client starts light and fetches specific slices—like last night’s sleep stages or a 30-day HRV series—only when your question calls for them.
       </p>
       <p class="muted" style="margin:12px 0 0">
-        Today, if you want to explore your HealthKit history in Claude or ChatGPT right away, dropping <code>export.zip</code> into our free <a href="../tools/apple-health-to-claude/">Apple Health to Claude converter</a> generates a clean ~2KB <code>context.md</code> in seconds inside your browser. HealthDock’s companion apps (with 1.0 launching on the China App Store first and other regions following) automate the iPhone-to-Mac sync over Bluetooth and local Wi-Fi—and <strong>coming in HealthDock 1.3</strong>, the Mac app adds a native local MCP server on top of that archive.
+        Today, if you want to explore your HealthKit history in Claude or ChatGPT right away, dropping <code>export.zip</code> into our free <a href="../tools/apple-health-to-claude/">Apple Health to Claude converter</a> generates a clean ~2KB <code>context.md</code> in seconds inside your browser. HealthDock’s companion apps (on the App Store now) automate the iPhone-to-Mac sync over Bluetooth and local Wi-Fi—and <strong>coming in HealthDock 1.3</strong>, the Mac app adds a native local MCP server on top of that archive.
       </p>
       <div class="table-scroll" style="margin-top:16px">
         <table class="compare-table">
@@ -316,26 +316,25 @@ was 56 bpm and HRV averaged 62 ms across 7.5 hours of sleep."</pre>
 
     <div id="waitlist" class="funnel-banner">
       <div class="funnel-copy">
-        <h3>Try Browser Conversion Today — Or Join the Launch Waitlist</h3>
+        <h3>Try Browser Conversion Today — Or Get the Apps</h3>
         <p>
           Need Apple Health inside Claude or Codex right now? Use our <strong>free 100% browser-local converter</strong> to generate <code>context.md</code> from <code>export.zip</code> today—or leave your email to hear when the HealthDock apps launch worldwide.
         </p>
       </div>
-      <form class="waitlist-form" data-waitlist data-lang="en">
-        <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
-        <div class="waitlist-row">
-          <input type="email" name="email" required placeholder="you@example.com" aria-label="Email for launch notification" autocomplete="email">
-          <button type="submit" class="btn btn-primary btn-sm">Notify Me</button>
+      <div class="waitlist-form">
+        <div class="btn-row" style="margin:0">
+          <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/id6835269846" target="_blank" rel="noopener noreferrer">Get the iPhone app</a>
+          <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/app/id6835271429" target="_blank" rel="noopener noreferrer">Get the Mac app (free)</a>
         </div>
-        <p class="waitlist-note" role="status" aria-live="polite">One email on launch day. No spam, no newsletters.</p>
-      </form>
+        <p class="waitlist-note">iPhone: 7-day free trial, then $4.99/year or $14.99 once (US prices). Not available in the EU.</p>
+      </div>
     </div>
 
     <section class="section-block">
       <h2>Apple Health MCP Server FAQ</h2>
       <details class="faq-item">
         <summary>Is the Apple Health MCP server available in HealthDock right now?</summary>
-        <p>Not yet. HealthDock 1.0 is on the China App Store now, with other regions coming soon, and the built-in local MCP server is <strong>coming in HealthDock 1.3</strong>. If you want an AI-ready <code>context.md</code> summary for Claude or ChatGPT today, use our <a href="../../">free browser-local converter</a> right now.</p>
+        <p>Not yet. HealthDock is on the App Store now, but the built-in local MCP server is <strong>coming in HealthDock 1.3</strong>. If you want an AI-ready <code>context.md</code> summary for Claude or ChatGPT today, use our <a href="../../">free browser-local converter</a> right now.</p>
       </details>
       <details class="faq-item">
         <summary>Should I connect via <code>--mcp-stdio</code> or local Streamable HTTP?</summary>
@@ -371,6 +370,5 @@ was 56 bpm and HRV averaged 62 ms across 7.5 hours of sleep."</pre>
       </div>
     </footer>
   </main>
-  <script src="../../assets/waitlist.js" defer></script>
 </body>
 </html>

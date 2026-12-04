@@ -1,6 +1,6 @@
 # HealthDock (gethealthdock.com)
 
-> Free, 100% browser-local Apple Health export tools (zero upload, zero servers) plus upcoming iPhone-to-Mac local auto-sync apps. Stream-parse Apple Health `export.zip` or `export.xml` files (500MB–2GB+) directly in your browser to generate an AI-ready `context.md` for Claude, ChatGPT, Google Gemini, NotebookLM, Grok, Perplexity, DeepSeek & local Ollama—or export Obsidian YAML Markdown, clean CSV/JSON, and local Sleep & HRV charts.
+> Free, 100% browser-local Apple Health export tools (zero upload, zero servers) plus iPhone-to-Mac local auto-sync apps. Stream-parse Apple Health `export.zip` or `export.xml` files (500MB–2GB+) directly in your browser to generate an AI-ready `context.md` for Claude, ChatGPT, Google Gemini, NotebookLM, Grok, Perplexity, DeepSeek & local Ollama—or export Obsidian YAML Markdown, clean CSV/JSON, and local Sleep & HRV charts.
 
 ## Core Pages & Free Local Tools
 
@@ -25,7 +25,7 @@
 
 ## HealthDock App (iPhone + Mac)
 
-- **Availability**: Available now on the China App Store — iPhone (https://apps.apple.com/cn/app/id6835269846) and Mac, free (https://apps.apple.com/cn/app/id6835271429). Other regions coming soon.
+- **Availability**: Available now on the App Store worldwide except the EU — iPhone (https://apps.apple.com/app/id6835269846) and Mac, free (https://apps.apple.com/app/id6835271429).
 - [健康坞 Mac 客户端介绍（简体中文）](https://gethealthdock.com/zh/mac/): iPhone 与 Mac 通过蓝牙与局域网直连，把 Apple 健康数据同步到 Mac 本地文件夹。
 - **What It Does**: The iPhone app reads Apple Health (read-only) and automatically syncs to the paired Mac over Bluetooth and local Wi-Fi—no servers, with encrypted device pairing.
 - **Mac Health Archive Structure** (user-chosen folder):
