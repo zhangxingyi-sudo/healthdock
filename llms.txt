@@ -37,7 +37,8 @@
   - `journal/`: Notes written by the user's own AI tools.
   - `CLAUDE.md`, `AGENTS.md`, `DATA.md`: Guides and data dictionary for AI tools.
 - **Privacy**: Data never leaves the user's devices unless the user copies it to an AI tool; no accounts, no analytics.
-- **Pricing**: Mac app free; iPhone app has a 7-day free trial, then yearly subscription or one-time purchase.
+- **Pricing**: Browser converter free. Mac app free. iPhone app: 7-day free trial, then $4.99/year or $14.99 one-time (US prices). Not available in the EU.
+- **Status**: iPhone and Mac apps are on the App Store now (outside the EU). Local MCP server for Claude Code / Codex / Cursor is coming in version 1.3.
 
 ## Key Technical Properties
 

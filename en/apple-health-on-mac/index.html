@@ -42,6 +42,14 @@
     "mainEntity": [
       {
         "@type": "Question",
+        "name": "How much does HealthDock cost?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The browser converter is free. The Mac app is free. The iPhone app has a 7-day free trial, then costs $4.99 per year or $14.99 as a one-time purchase (US prices). The apps are not available in the EU."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "Does Apple have an official Apple Health app for Mac (macOS)?",
         "acceptedAnswer": {
           "@type": "Answer",
@@ -114,9 +122,21 @@
     <section class="hero" style="padding-bottom:24px">
       <div class="eyebrow"><span class="dot"></span>On the App Store · macOS 14+ &amp; iOS 17+ · Bluetooth &amp; Local Wi-Fi · Zero Cloud Servers</div>
       <h1>Apple Health on Mac: There’s No Native App — Here’s How to Get Your Data</h1>
-      <div class="card-subtle" style="margin:0 0 18px;padding:12px 16px;font-size:14px;color:var(--ink)">
-        <strong>Status:</strong> The iPhone + Mac apps are on the App Store now (not yet in the EU). The <a href="../../">free browser converter</a> works today.
+      <div class="grid-2" style="margin:0 0 12px">
+        <div class="card" style="padding:16px 18px">
+          <div class="small muted">Works today · no install · no account</div>
+          <h3 style="margin:4px 0 6px">Free browser converter — $0</h3>
+          <p class="small" style="margin:0 0 8px">Drop the <code>export.zip</code> from your iPhone and get <code>context.md</code>, CSV or JSON. It runs entirely in your browser; nothing is uploaded. Manual: re-export whenever you want fresh data.</p>
+          <a class="small" href="../../">Convert my export →</a>
+        </div>
+        <div class="card" style="padding:16px 18px">
+          <div class="small muted">On the App Store · not available in the EU</div>
+          <h3 style="margin:4px 0 6px">Automatic Mac sync — 7-day free trial</h3>
+          <p class="small" style="margin:0 0 8px">Mac app: free. iPhone app: 7-day free trial, then <strong>$4.99/year or $14.99 once</strong> (US prices). Syncs iPhone → Mac over Bluetooth and local Wi-Fi; no iCloud, no HealthDock servers, no account.</p>
+          <a class="small" href="https://apps.apple.com/app/id6835269846" target="_blank" rel="noopener noreferrer">iPhone app</a> · <a class="small" href="https://apps.apple.com/app/id6835271429" target="_blank" rel="noopener noreferrer">Mac app (free)</a>
+        </div>
       </div>
+      <p class="small muted" style="margin:0 0 18px">iOS 17+ · macOS 14+ · Local MCP server for Claude Code, Codex and Cursor: coming in HealthDock 1.3.</p>
       <p class="lead">
         Apple still hasn’t built a native Apple Health app for macOS. Instead of manually exporting a 500MB <code>export.zip</code> every month—or uploading sensitive health history to a third-party cloud—<strong>HealthDock</strong> is designed to automatically sync your iPhone’s Apple Health data straight into a clean local folder on your Mac, ready for Finder, Obsidian, Excel, and desktop AI tools.
       </p>
@@ -170,19 +190,26 @@
                 <td>Needs local cleaning first (<a href="../../">try our free browser converter</a>)</td>
               </tr>
               <tr>
-                <td><strong>Cloud Sync Apps</strong><br><span class="small">Server-hosted dashboards</span></td>
-                <td>Automatic via third-party cloud APIs</td>
-                <td>Uploads years of vitals to external servers; requires account</td>
-                <td>Locked inside web dashboards or recurring cloud subscriptions</td>
+                <td><strong>Health Auto Export</strong><br><span class="small">iPhone + Mac app</span></td>
+                <td>Automatic sync to Mac through your iCloud Drive (Premium: $6.99/year or $24.99 lifetime)</td>
+                <td>No account; synced files are stored in iCloud Drive</td>
+                <td>CSV, JSON, Markdown and GPX exports, Mac dashboard, local MCP server (Premium); also REST API, Home Assistant, MQTT</td>
+              </tr>
+              <tr>
+                <td><strong>Health.md</strong><br><span class="small">iPhone app</span></td>
+                <td>Daily or weekly scheduled exports (first export free, then subscription or lifetime)</td>
+                <td>Writes to your Obsidian vault, iCloud Drive or a folder you choose</td>
+                <td>Daily Markdown notes built for Obsidian; CSV and JSON too</td>
               </tr>
               <tr>
                 <td><strong>HealthDock (iPhone + Mac)</strong><br><span class="small">On the App Store now</span></td>
-                <td><strong>Automatic daily sync</strong> over Bluetooth + fast local Wi-Fi history catch-up</td>
+                <td><strong>Automatic daily sync</strong> over Bluetooth + fast local Wi-Fi history catch-up; no iCloud needed ($4.99/year or $14.99 once; Mac app free)</td>
                 <td><strong>100% local &amp; end-to-end encrypted</strong> between your iPhone &amp; Mac; zero servers</td>
-                <td><strong>Plain files in Finder</strong>: <code>context.md</code>, daily JSON, monthly Markdown, ECG &amp; GPS route JSON</td>
+                <td><strong>Plain files in Finder</strong>: <code>context.md</code> (baselines and unusual days, ready for AI), daily JSON, monthly Markdown, ECG &amp; GPS route JSON, plus <code>CLAUDE.md</code>/<code>AGENTS.md</code> for AI tools. MCP server coming in 1.3</td>
               </tr>
             </tbody>
           </table>
+          <p class="small muted" style="margin:10px 0 0">Other apps' details are from their App Store pages and help docs, checked December 7, 2026. Prices are US App Store prices.</p>
         </div>
       </div>
     </section>
@@ -285,6 +312,10 @@
     <section class="section-block">
       <h2>Apple Health on Mac FAQ</h2>
       <details class="faq-item">
+        <summary>How much does HealthDock cost?</summary>
+        <p>The browser converter is free. The Mac app is free. The iPhone app has a 7-day free trial, then costs $4.99 per year or $14.99 as a one-time purchase (US prices). The apps are not available in the EU.</p>
+      </details>
+      <details class="faq-item">
         <summary>Can I view Apple Health data on my Mac?</summary>
         <p>Not with an Apple app. macOS has no Health app and iCloud does not show Health data on a Mac. You can export export.zip from the Health app on your iPhone and open a converted copy on your Mac, or use a third-party app that syncs the data to your Mac.</p>
       </details>
@@ -312,7 +343,7 @@
 
     <footer class="site-footer">
       <div>© 2026 HealthDock · Private, local-only Apple Health tools</div>
-      <div class="footer-disclaimer">Not affiliated with Apple Inc., Anthropic, OpenAI, Google, xAI, Perplexity, DeepSeek or Obsidian. Apple Health is a trademark of Apple Inc.; other product names belong to their respective owners.</div>
+      <div class="footer-disclaimer">Not affiliated with Apple Inc., Anthropic, OpenAI, Google, xAI, Perplexity, DeepSeek or Obsidian, or with Health Auto Export or Health.md. Apple Health is a trademark of Apple Inc.; other product names belong to their respective owners.</div>
       <div class="footer-links">
         <a href="../../">Converter</a>
         <a href="../tools/apple-health-to-claude/">Claude</a>
