@@ -118,7 +118,7 @@
     <section class="section-block card" id="record-types">
       <h2>2. Record Types Read vs. Not Exported</h2>
       <p class="muted" style="margin:6px 0 12px">
-        HealthDock reads 13 HealthKit <code>&lt;Record&gt;</code> types plus <code>&lt;Workout&gt;</code> and selected nested <code>&lt;WorkoutStatistics&gt;</code> elements. Unit conversions happen during ingestion.
+        HealthDock reads 36 HealthKit <code>&lt;Record&gt;</code> types plus <code>&lt;Workout&gt;</code> and selected nested <code>&lt;WorkoutStatistics&gt;</code> elements. Unit conversions happen during ingestion.
       </p>
       <div class="table-scroll">
         <table class="compare-table">
@@ -142,6 +142,29 @@
             <tr><td><code>HKQuantityTypeIdentifierBloodPressureSystolic</code></td><td><code>bp_sys</code></td><td>Daily arithmetic mean (mmHg)</td></tr>
             <tr><td><code>HKQuantityTypeIdentifierBloodPressureDiastolic</code></td><td><code>bp_dia</code></td><td>Daily arithmetic mean (mmHg)</td></tr>
             <tr><td><code>HKQuantityTypeIdentifierBodyMass</code></td><td><code>weight_kg</code></td><td>Daily arithmetic mean; <code>lb</code> × 0.45359237, <code>g</code> ÷ 1000</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierWalkingSpeed</code></td><td><code>walking_speed_kmh</code></td><td>Daily arithmetic mean; <code>m/s</code> × 3.6, <code>mi/hr</code> × 1.609344 (km/h)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierWalkingStepLength</code></td><td><code>step_length_cm</code></td><td>Daily arithmetic mean; <code>in</code> × 2.54, <code>m</code> × 100 (cm)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierWalkingAsymmetryPercentage</code></td><td><code>walking_asymmetry_pct</code></td><td>Daily arithmetic mean; values ≤ 1.5 multiplied by 100</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierWalkingDoubleSupportPercentage</code></td><td><code>double_support_pct</code></td><td>Daily arithmetic mean; values ≤ 1.5 multiplied by 100</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierAppleWalkingSteadiness</code></td><td><code>walking_steadiness_pct</code></td><td>Daily arithmetic mean; values ≤ 1.5 multiplied by 100 (Apple records it about once a week)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierSixMinuteWalkTestDistance</code></td><td><code>six_min_walk_m</code></td><td>Daily arithmetic mean; <code>ft</code> × 0.3048 (m)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryEnergyConsumed</code></td><td><code>dietary_kcal</code></td><td>Per-source daily sum, then the highest single source total (kcal; <code>kJ</code> ÷ 4.184; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryProtein</code></td><td><code>protein_g</code></td><td>Per-source daily sum, then the highest single source total (g; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryCarbohydrates</code></td><td><code>carbs_g</code></td><td>Per-source daily sum, then the highest single source total (g; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryFatTotal</code></td><td><code>fat_g</code></td><td>Per-source daily sum, then the highest single source total (g; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryFatSaturated</code></td><td><code>sat_fat_g</code></td><td>Per-source daily sum, then the highest single source total (g; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryFiber</code></td><td><code>fiber_g</code></td><td>Per-source daily sum, then the highest single source total (g; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietarySugar</code></td><td><code>sugar_g</code></td><td>Per-source daily sum, then the highest single source total (g; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietarySodium</code></td><td><code>sodium_mg</code></td><td>Per-source daily sum, then the highest single source total (mg; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryCholesterol</code></td><td><code>cholesterol_mg</code></td><td>Per-source daily sum, then the highest single source total (mg; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryPotassium</code></td><td><code>potassium_mg</code></td><td>Per-source daily sum, then the highest single source total (mg; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryCalcium</code></td><td><code>calcium_mg</code></td><td>Per-source daily sum, then the highest single source total (mg; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryIron</code></td><td><code>iron_mg</code></td><td>Per-source daily sum, then the highest single source total (mg; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryVitaminC</code></td><td><code>vitamin_c_mg</code></td><td>Per-source daily sum, then the highest single source total (mg; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryVitaminD</code></td><td><code>vitamin_d_mcg</code></td><td>Per-source daily sum, then the highest single source total (mcg; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryCaffeine</code></td><td><code>caffeine_mg</code></td><td>Per-source daily sum, then the highest single source total (mg; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierNumberOfAlcoholicBeverages</code></td><td><code>alcohol_drinks</code></td><td>Per-source daily sum, then the highest single source total (count; masses converted between g / mg / mcg / oz)</td></tr>
+            <tr><td><code>HKQuantityTypeIdentifierDietaryWater</code></td><td><code>water_ml</code></td><td>Per-source daily sum, then the highest single source total (mL; <code>L</code> × 1000, US fl oz × 29.57; masses converted between g / mg / mcg / oz)</td></tr>
             <tr><td><code>HKCategoryTypeIdentifierSleepAnalysis</code></td><td><code>sleep_min</code>, <code>deep_min</code>, <code>rem_min</code></td><td>Night-window interval union (asleep stages only)</td></tr>
           </tbody>
         </table>
@@ -173,7 +196,8 @@
       <div class="card-subtle" style="font-size:14px;color:var(--ink2)">
         <strong>Known trade-offs:</strong> This avoids 2× double-counting without needing per-second interval overlap math, but it picks <em>one source per day</em>. If you left your Apple Watch charging for part of the day and walked with your iPhone, iPhone-only steps/energy/exercise on that day are dropped whenever any Watch record exists for that date—even if the Watch total is smaller than the iPhone total. Also, because device matching relies on <code>/watch/i</code> in <code>sourceName</code>, an Apple Watch renamed without the word “watch” falls back to the highest single source total.
       </div>
-      <p class="small" style="margin:10px 0 0">Code references: <code>PARTIAL_KEYS</code>, <code>processRecordTag</code>, <code>chooseCumulativeSum</code>, <code>finalizeDataset</code>.</p>
+      <p class="muted" style="margin:12px 0 0"><strong>Nutrition (added December 2026):</strong> food-logging apps often write the same nutrient through more than one app. Nutrition sums use the same per-source bucket, but pick the <strong>highest single source total</strong> without the Watch rule, and never add sources together. The HealthDock apps read the same fields through HealthKit's own statistics, which de-duplicates by your source priority in Apple Health, so the two can differ slightly on days when two food apps both log. Like steps, today's nutrition totals are treated as a partial day in <code>context.md</code>.</p>
+      <p class="small" style="margin:10px 0 0">Code references: <code>PARTIAL_KEYS</code>, <code>NUTRITION_KEYS</code>, <code>processRecordTag</code>, <code>chooseCumulativeSum</code>, <code>finalizeDataset</code>.</p>
     </section>
 
     <section class="section-block card" id="sleep">
@@ -245,7 +269,7 @@
       <h2>9. CSV &amp; JSON Column Dictionary</h2>
       <h3 style="margin-top:12px">Daily Summary CSV (<code>daily-csv</code>) &amp; JSON (<code>daily-json</code>)</h3>
       <p class="muted" style="margin:4px 0 12px">
-        In Daily Summary CSV, every row is one calendar date in ascending order. In Daily Summary JSON, the same metric keys live inside <code>days[].values</code> (with <code>sleep_min</code> in integer minutes, unlike <code>context.md</code> which divides <code>sleep_min</code> by 60 to display hours).
+        In Daily Summary CSV, every row is one calendar date in ascending order. Walking and nutrition columns only appear when the selected date range contains that data. In Daily Summary JSON, the same metric keys live inside <code>days[].values</code> (with <code>sleep_min</code> in integer minutes, unlike <code>context.md</code> which divides <code>sleep_min</code> by 60 to display hours).
       </p>
       <div class="table-scroll">
         <table class="compare-table">
@@ -274,6 +298,14 @@
             <tr><td><code>bp_sys</code></td><td>mmHg</td><td>integer</td><td>Daily mean systolic blood pressure.</td></tr>
             <tr><td><code>bp_dia</code></td><td>mmHg</td><td>integer</td><td>Daily mean diastolic blood pressure.</td></tr>
             <tr><td><code>weight_kg</code></td><td>kg</td><td>1 decimal</td><td>Daily mean body mass in kilograms.</td></tr>
+            <tr><td><code>walking_speed_kmh</code></td><td>km/h</td><td>1 decimal</td><td>Daily mean walking speed (iPhone records it automatically while you carry it).</td></tr>
+            <tr><td><code>step_length_cm</code></td><td>cm</td><td>integer</td><td>Daily mean walking step length.</td></tr>
+            <tr><td><code>walking_asymmetry_pct</code></td><td>%</td><td>1 decimal</td><td>Daily mean share of steps with uneven timing between left and right.</td></tr>
+            <tr><td><code>double_support_pct</code></td><td>%</td><td>1 decimal</td><td>Daily mean share of walking time with both feet on the ground.</td></tr>
+            <tr><td><code>walking_steadiness_pct</code></td><td>%</td><td>integer</td><td>Apple Walking Steadiness score (about weekly, so most days are blank).</td></tr>
+            <tr><td><code>six_min_walk_m</code></td><td>m</td><td>integer</td><td>Estimated six-minute walk distance.</td></tr>
+            <tr><td><code>dietary_kcal … alcohol_drinks</code></td><td>kcal, g, mg, mcg, count</td><td>integer or 1 decimal</td><td>Daily nutrition totals (dietary_kcal, protein_g, carbs_g, fat_g, sat_fat_g, fiber_g, sugar_g, sodium_mg, cholesterol_mg, potassium_mg, calcium_mg, iron_mg, vitamin_c_mg, vitamin_d_mcg, caffeine_mg, alcohol_drinks). Only present if you log food in Apple Health or sync a food-logging app.</td></tr>
+            <tr><td><code>water_ml</code></td><td>mL</td><td>integer</td><td>Daily water intake.</td></tr>
             <tr><td><code>workout_count</code></td><td>count</td><td>integer</td><td>Number of <code>&lt;Workout&gt;</code> entries on this date (<code>0</code> if none; CSV only).</td></tr>
             <tr><td><code>workout_min</code></td><td>min</td><td>1 decimal or <code>0</code></td><td>Sum of workout durations on this date (<code>0</code> if none; CSV only).</td></tr>
           </tbody>

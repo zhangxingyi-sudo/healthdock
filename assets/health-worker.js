@@ -7,7 +7,22 @@
 'use strict';
 
 const CHUNK_BYTES = 4 * 1024 * 1024;
-const PARTIAL_KEYS = new Set(['steps', 'active_kcal', 'exercise_min']);
+// Daily cumulative metrics: summed per source, one source chosen per day; also partial on the current day.
+// Field names, units and stats follow HealthDock-app docs/tasks/T9-walking-nutrition-metrics.md (shared with the apps).
+const NUTRITION_KEYS = [
+  'dietary_kcal', 'protein_g', 'carbs_g', 'fat_g', 'sat_fat_g', 'fiber_g', 'sugar_g', 'sodium_mg', 'cholesterol_mg',
+  'potassium_mg', 'calcium_mg', 'iron_mg', 'vitamin_c_mg', 'vitamin_d_mcg', 'caffeine_mg', 'alcohol_drinks', 'water_ml',
+];
+const PARTIAL_KEYS = new Set(['steps', 'active_kcal', 'exercise_min', ...NUTRITION_KEYS]);
+// Only these sums prefer an Apple Watch source when several sources report the same day.
+const WATCH_PREFERRED_KEYS = new Set(['steps', 'active_kcal', 'exercise_min']);
+const PCT_FRACTION_KEYS = new Set(['walking_asymmetry_pct', 'double_support_pct', 'walking_steadiness_pct']);
+const MASS_TO_G = { g: 1, mg: 1e-3, mcg: 1e-6, 'µg': 1e-6, 'μg': 1e-6, kg: 1000, oz: 28.349523125, lb: 453.59237 };
+const MASS_TARGET = {
+  protein_g: 'g', carbs_g: 'g', fat_g: 'g', sat_fat_g: 'g', fiber_g: 'g', sugar_g: 'g',
+  sodium_mg: 'mg', cholesterol_mg: 'mg', potassium_mg: 'mg', calcium_mg: 'mg', iron_mg: 'mg', vitamin_c_mg: 'mg', caffeine_mg: 'mg',
+  vitamin_d_mcg: 'mcg',
+};
 
 const METRICS = [
   { key: 'resting_hr_avg', label: 'Resting Heart Rate', labelZh: '静息心率', unit: 'bpm', divisor: 1, decimals: 0, longTerm: true, flagged: true },
@@ -25,6 +40,31 @@ const METRICS = [
   { key: 'bp_sys', label: 'Systolic BP', labelZh: '收缩压', unit: 'mmHg', divisor: 1, decimals: 0, longTerm: false, flagged: true },
   { key: 'bp_dia', label: 'Diastolic BP', labelZh: '舒张压', unit: 'mmHg', divisor: 1, decimals: 0, longTerm: false, flagged: true },
   { key: 'weight_kg', label: 'Weight', labelZh: '体重', unit: 'kg', divisor: 1, decimals: 1, longTerm: true, flagged: false },
+  // Walking (iPhone records these automatically). optional = column only appears when the range has data.
+  { key: 'walking_speed_kmh', label: 'Walking Speed', labelZh: '步行速度', unit: 'km/h', divisor: 1, decimals: 1, longTerm: true, flagged: false, optional: true },
+  { key: 'step_length_cm', label: 'Step Length', labelZh: '步长', unit: 'cm', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'walking_asymmetry_pct', label: 'Walking Asymmetry', labelZh: '步态不对称', unit: '%', divisor: 1, decimals: 1, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'double_support_pct', label: 'Double Support Time', labelZh: '双脚支撑时间', unit: '%', divisor: 1, decimals: 1, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'walking_steadiness_pct', label: 'Walking Steadiness', labelZh: '步行稳定性', unit: '%', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'six_min_walk_m', label: 'Six-Minute Walk', labelZh: '六分钟步行距离', unit: 'm', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  // Nutrition (only present for people who log food or sync a food-logging app).
+  { key: 'dietary_kcal', label: 'Dietary Energy', labelZh: '摄入热量', unit: 'kcal', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true },
+  { key: 'protein_g', label: 'Protein', labelZh: '蛋白质', unit: 'g', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true },
+  { key: 'carbs_g', label: 'Carbohydrates', labelZh: '碳水化合物', unit: 'g', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'fat_g', label: 'Total Fat', labelZh: '脂肪', unit: 'g', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'sat_fat_g', label: 'Saturated Fat', labelZh: '饱和脂肪', unit: 'g', divisor: 1, decimals: 1, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'fiber_g', label: 'Fiber', labelZh: '膳食纤维', unit: 'g', divisor: 1, decimals: 1, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'sugar_g', label: 'Sugar', labelZh: '糖', unit: 'g', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'sodium_mg', label: 'Sodium', labelZh: '钠', unit: 'mg', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'cholesterol_mg', label: 'Cholesterol', labelZh: '胆固醇', unit: 'mg', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'potassium_mg', label: 'Potassium', labelZh: '钾', unit: 'mg', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'calcium_mg', label: 'Calcium', labelZh: '钙', unit: 'mg', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'iron_mg', label: 'Iron', labelZh: '铁', unit: 'mg', divisor: 1, decimals: 1, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'vitamin_c_mg', label: 'Vitamin C', labelZh: '维生素 C', unit: 'mg', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'vitamin_d_mcg', label: 'Vitamin D', labelZh: '维生素 D', unit: 'mcg', divisor: 1, decimals: 1, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'caffeine_mg', label: 'Caffeine', labelZh: '咖啡因', unit: 'mg', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'alcohol_drinks', label: 'Alcoholic Drinks', labelZh: '饮酒杯数', unit: '', divisor: 1, decimals: 1, longTerm: false, flagged: false, optional: true, inContext: false },
+  { key: 'water_ml', label: 'Water', labelZh: '饮水', unit: 'mL', divisor: 1, decimals: 0, longTerm: false, flagged: false, optional: true, inContext: false },
 ];
 
 const WORKOUT_ZH_BY_EN = {
@@ -55,6 +95,29 @@ const RECORD_TYPE_MAP = {
   HKQuantityTypeIdentifierBloodPressureDiastolic: 'bp_dia',
   HKQuantityTypeIdentifierBodyMass: 'weight_kg',
   HKCategoryTypeIdentifierSleepAnalysis: 'sleep',
+  HKQuantityTypeIdentifierWalkingSpeed: 'walking_speed_kmh',
+  HKQuantityTypeIdentifierWalkingStepLength: 'step_length_cm',
+  HKQuantityTypeIdentifierWalkingAsymmetryPercentage: 'walking_asymmetry_pct',
+  HKQuantityTypeIdentifierWalkingDoubleSupportPercentage: 'double_support_pct',
+  HKQuantityTypeIdentifierAppleWalkingSteadiness: 'walking_steadiness_pct',
+  HKQuantityTypeIdentifierSixMinuteWalkTestDistance: 'six_min_walk_m',
+  HKQuantityTypeIdentifierDietaryEnergyConsumed: 'dietary_kcal',
+  HKQuantityTypeIdentifierDietaryProtein: 'protein_g',
+  HKQuantityTypeIdentifierDietaryCarbohydrates: 'carbs_g',
+  HKQuantityTypeIdentifierDietaryFatTotal: 'fat_g',
+  HKQuantityTypeIdentifierDietaryFatSaturated: 'sat_fat_g',
+  HKQuantityTypeIdentifierDietaryFiber: 'fiber_g',
+  HKQuantityTypeIdentifierDietarySugar: 'sugar_g',
+  HKQuantityTypeIdentifierDietarySodium: 'sodium_mg',
+  HKQuantityTypeIdentifierDietaryCholesterol: 'cholesterol_mg',
+  HKQuantityTypeIdentifierDietaryPotassium: 'potassium_mg',
+  HKQuantityTypeIdentifierDietaryCalcium: 'calcium_mg',
+  HKQuantityTypeIdentifierDietaryIron: 'iron_mg',
+  HKQuantityTypeIdentifierDietaryVitaminC: 'vitamin_c_mg',
+  HKQuantityTypeIdentifierDietaryVitaminD: 'vitamin_d_mcg',
+  HKQuantityTypeIdentifierDietaryCaffeine: 'caffeine_mg',
+  HKQuantityTypeIdentifierNumberOfAlcoholicBeverages: 'alcohol_drinks',
+  HKQuantityTypeIdentifierDietaryWater: 'water_ml',
 };
 
 const WORKOUT_NAMES = {
@@ -306,6 +369,29 @@ function processRecordTag(acc, tag) {
     else if (unit === 'g') v = v / 1000;
   } else if (metricKey === 'hrv_sdnn_ms') {
     if (unit === 's') v = v * 1000;
+  } else if (metricKey === 'walking_speed_kmh') {
+    if (unit === 'm/s') v = v * 3.6;
+    else if (unit === 'mi/hr') v = v * 1.609344;
+  } else if (metricKey === 'step_length_cm') {
+    if (unit === 'in') v = v * 2.54;
+    else if (unit === 'm') v = v * 100;
+    else if (unit === 'ft') v = v * 30.48;
+  } else if (PCT_FRACTION_KEYS.has(metricKey)) {
+    if (v <= 1.5) v = v * 100;
+  } else if (metricKey === 'six_min_walk_m') {
+    if (unit === 'ft') v = v * 0.3048;
+    else if (unit === 'km') v = v * 1000;
+    else if (unit === 'mi') v = v * 1609.344;
+  } else if (metricKey === 'dietary_kcal') {
+    if (unit === 'kJ') v = v / 4.184;
+  } else if (metricKey === 'water_ml') {
+    if (unit === 'L') v = v * 1000;
+    else if (unit === 'fl_oz_us') v = v * 29.5735295625;
+    else if (unit === 'fl_oz_imp') v = v * 28.4130625;
+  } else if (MASS_TARGET[metricKey]) {
+    const from = MASS_TO_G[unit];
+    if (from === undefined) return;
+    v = (v * from) / MASS_TO_G[MASS_TARGET[metricKey]];
   }
 
   const bucket = getDayBucket(acc, day);
@@ -540,9 +626,14 @@ function applySleepNights(acc) {
   }
 }
 
-function chooseCumulativeSum(bySource) {
+function chooseCumulativeSum(bySource, preferWatch = true) {
   if (!bySource || bySource.size === 0) return null;
   if (bySource.size === 1) return bySource.values().next().value;
+  if (!preferWatch) {
+    let best = 0;
+    for (const val of bySource.values()) if (val > best) best = val;
+    return best;
+  }
   // Avoid double-counting Apple Watch + iPhone on the same day: prefer Apple Watch total if present, else max source.
   let watchSum = 0;
   let hasWatch = false;
@@ -568,7 +659,7 @@ function finalizeDataset(acc) {
     const values = Object.create(null);
     for (const key of PARTIAL_KEYS) {
       if (b.sums[key]) {
-        const total = chooseCumulativeSum(b.sums[key]);
+        const total = chooseCumulativeSum(b.sums[key], WATCH_PREFERRED_KEYS.has(key));
         if (total !== null && Number.isFinite(total)) values[key] = total;
       }
     }
@@ -912,6 +1003,7 @@ function renderContextMarkdown(dataset, windowDays, profile, lang) {
   const base = windowRows(byDate, endText, windowDays, 7);
 
   for (const m of METRICS) {
+    if (m.inContext === false) continue;
     if (metricNumbers(span, m.key).length === 0) continue;
     const recentMean = metricMean(recent, m.key);
     const monthMean = metricMean(month, m.key);
@@ -980,7 +1072,7 @@ function renderContextMarkdown(dataset, windowDays, profile, lang) {
     arr.push(r);
   }
   const shownLongTerm = METRICS.filter((m) => {
-    if (!m.longTerm) return false;
+    if (!m.longTerm || m.inContext === false) return false;
     for (const arr of yearsMap.values()) {
       if (metricNumbers(arr, m.key).length > 0) return true;
     }
@@ -1123,7 +1215,9 @@ function buildExportPayload(dataset, options) {
   }
 
   const filteredDays = dataset.days.filter((d) => (!from || d.date >= from) && (!to || d.date <= to));
-  const activeMetrics = METRICS.filter((m) => selected.has(m.key));
+  const activeMetrics = METRICS.filter((m) => selected.has(m.key)).filter(
+    (m) => !m.optional || filteredDays.some((d) => Number.isFinite(d.values[m.key]))
+  );
 
   if (format === 'daily-json') {
     const out = filteredDays.map((d) => {
