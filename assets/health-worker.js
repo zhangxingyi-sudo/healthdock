@@ -763,6 +763,9 @@ async function findExportXmlInZip(file) {
   const cd = new DataView(cdBuf);
   const dec = new TextDecoder('utf-8');
   let p = 0;
+  // export.xml, or its localized name (e.g. "导出.xml" from a Chinese-language iPhone)
+  let exact = null;
+  let localized = null;
 
   while (p + 46 <= cd.byteLength) {
     if (cd.getUint32(p, true) !== 0x02014b50) break;
@@ -803,18 +806,31 @@ async function findExportXmlInZip(file) {
     }
 
     const lower = name.toLowerCase();
-    if (!lower.startsWith('__macosx/') && (lower === 'export.xml' || lower.endsWith('/export.xml'))) {
-      const lhBuf = await file.slice(localOff, localOff + 30).arrayBuffer();
-      const lh = new DataView(lhBuf);
-      if (lh.getUint32(0, true) !== 0x04034b50) {
-        throw new Error('Malformed ZIP entry for export.xml. Please unzip export.zip and drop export.xml directly.');
+    if (!lower.startsWith('__macosx/')) {
+      if (lower === 'export.xml' || lower.endsWith('/export.xml')) {
+        exact = { name, method, compSize, uncompSize, localOff };
+        break;
       }
-      const lhNameLen = lh.getUint16(26, true);
-      const lhExtraLen = lh.getUint16(28, true);
-      const dataStart = localOff + 30 + lhNameLen + lhExtraLen;
-      return { name, method, compSize, uncompSize, dataStart };
+      const base = lower.slice(lower.lastIndexOf('/') + 1);
+      const depth = lower.split('/').length - 1;
+      if (depth <= 1 && base.endsWith('.xml') && base !== 'export_cda.xml' && (!localized || uncompSize > localized.uncompSize)) {
+        localized = { name, method, compSize, uncompSize, localOff };
+      }
     }
     p += 46 + nameLen + extraLen + commentLen;
+  }
+
+  const entry = exact || localized;
+  if (entry) {
+    const lhBuf = await file.slice(entry.localOff, entry.localOff + 30).arrayBuffer();
+    const lh = new DataView(lhBuf);
+    if (lh.getUint32(0, true) !== 0x04034b50) {
+      throw new Error('Malformed ZIP entry for export.xml. Please unzip export.zip and drop export.xml directly.');
+    }
+    const lhNameLen = lh.getUint16(26, true);
+    const lhExtraLen = lh.getUint16(28, true);
+    const dataStart = entry.localOff + 30 + lhNameLen + lhExtraLen;
+    return { name: entry.name, method: entry.method, compSize: entry.compSize, uncompSize: entry.uncompSize, dataStart };
   }
 
   throw new Error('No export.xml found inside this ZIP file. Make sure you selected Apple Health’s export.zip.');
