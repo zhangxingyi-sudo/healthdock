@@ -1507,6 +1507,12 @@ footer.site-footer {
     border-bottom: 1px solid #dddddd !important;
   }
 
+  /* Keeps the eight-column trends table inside the printable width. */
+  html.fr-has-report .fr-table th,
+  html.fr-has-report .fr-table td {
+    padding: 7px 6px;
+  }
+
   html.fr-has-report .fr-table-wrap,
   html.fr-has-report .fr-table,
   html.fr-has-report .fr-chart-card,
@@ -1521,7 +1527,36 @@ footer.site-footer {
   }
 
   html.fr-has-report .fr-stat-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  html.fr-has-report .fr-stat-val {
+    font-size: 15px;
+  }
+
+  /* A year page has to fit one sheet of A4 or US Letter. */
+  html.fr-has-report .fr-stat-item,
+  html.fr-has-report .fr-chart-card {
+    padding: 7px 10px;
+  }
+
+  html.fr-has-report .fr-charts-grid {
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  html.fr-has-report .fr-page-title {
+    margin-bottom: 10px;
+  }
+
+  html.fr-has-report .fr-sub-title {
+    margin: 12px 0 6px;
+  }
+
+  html.fr-has-report .fr-page-footer {
+    margin-top: 10px;
+    padding-top: 6px;
   }
 
   html.fr-has-report .fr-svg-axis {
