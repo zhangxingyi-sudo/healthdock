@@ -176,6 +176,8 @@
   let pendingInitialYearPick = false;
   let cardSize = '4:5';
   let distUnit = isZh ? 'km' : 'mi';
+  let pendingLoadMeta = null;
+  let loadedMeta = null;
 
   function showError(msg) {
     errorBox.textContent = msg;
@@ -752,10 +754,24 @@
         ? COPY.loadedSample
         : COPY.finishedLocal(data.summary.sourceLabel);
       progressStats.textContent = '100%';
+      pendingLoadMeta = {
+        isSample: Boolean(data.isSample),
+        dateBounds: data.dateBounds || null,
+      };
       const refYear = new Date().getFullYear();
       worker.postMessage({ action: 'yearReview', year: refYear, lang: isZh ? 'zh' : 'en' });
     } else if (data.type === 'yearReview') {
       availableYears = Array.isArray(data.years) ? data.years : [];
+      if (pendingLoadMeta) {
+        loadedMeta = {
+          hasData: true,
+          isSample: pendingLoadMeta.isSample,
+          dateBounds: pendingLoadMeta.dateBounds,
+          years: availableYears.slice(),
+        };
+        pendingLoadMeta = null;
+        window.dispatchEvent(new CustomEvent('hd:dataset-loaded', { detail: loadedMeta }));
+      }
       if (!availableYears.length) {
         outputPanel.classList.remove('visible');
         showError(COPY.noYearData);
@@ -778,9 +794,18 @@
       renderToggles();
       outputPanel.classList.add('visible');
       drawCard();
+    } else if (data.type === 'fullReport') {
+      window.dispatchEvent(new CustomEvent('hd:full-report', { detail: data.report }));
     } else if (data.type === 'error') {
       progressWrap.classList.remove('visible');
       showError(data.message);
+      window.dispatchEvent(new CustomEvent('hd:worker-error', { detail: { message: data.message } }));
     }
+  };
+
+  window.__hdYearReview = {
+    getDatasetState: () => loadedMeta,
+    requestFullReport: () => worker.postMessage({ action: 'fullReport' }),
+    showError,
   };
 })();

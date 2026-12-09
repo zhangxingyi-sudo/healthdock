@@ -241,6 +241,16 @@ self.onmessage = async (event) => {
         years: result.years,
         stats: result.stats,
       });
+    } else if (msg.action === 'fullReport') {
+      if (!cachedDataset) {
+        self.postMessage({ type: 'error', message: 'Load an export file or click Try Sample Data first.' });
+        return;
+      }
+      const report = computeFullReport(cachedDataset);
+      self.postMessage({
+        type: 'fullReport',
+        report,
+      });
     }
   } catch (err) {
     self.postMessage({

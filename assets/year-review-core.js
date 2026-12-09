@@ -448,6 +448,362 @@ function buildSyntheticYear() {
   };
 }
 
+function utcDayToYmd(dayNum) {
+  return new Date(dayNum * 86400000).toISOString().slice(0, 10);
+}
+
+function computeFullReport(dataset) {
+  const days = dataset && Array.isArray(dataset.days) ? dataset.days : [];
+  const allWorkouts = dataset ? collectDatasetWorkouts(dataset) : [];
+
+  const baseReview = computeYearReview(dataset);
+  const qualifyingYearsMeta = baseReview.years.filter((item) => item.days >= 30);
+  const qualifyingSet = new Set(qualifyingYearsMeta.map((item) => item.year));
+  const daysCountByYear = new Map(qualifyingYearsMeta.map((item) => [item.year, item.days]));
+
+  let minDate = '';
+  let maxDate = '';
+  function trackBounds(ymd) {
+    if (!isValidYmd(ymd)) return;
+    if (!minDate || ymd < minDate) minDate = ymd;
+    if (!maxDate || ymd > maxDate) maxDate = ymd;
+  }
+
+  // Per-year and per-month accumulators for qualifying years
+  const yearAggs = new Map();
+  function getYearAgg(y) {
+    let agg = yearAggs.get(y);
+    if (!agg) {
+      agg = {
+        stepsSum: 0, stepsDays: 0,
+        distSum: 0, distDays: 0,
+        sleepSum: 0, sleepDays: 0,
+        rhrSum: 0, rhrDays: 0,
+        hrvSum: 0, hrvDays: 0,
+        workouts: 0, workoutMin: 0,
+        months: Array.from({ length: 12 }, (_, idx) => ({
+          month: idx + 1,
+          stepsSum: 0, stepsDays: 0,
+          workouts: 0,
+          sleepSum: 0, sleepDays: 0,
+          rhrSum: 0, rhrDays: 0,
+          hrvSum: 0, hrvDays: 0,
+        })),
+      };
+      yearAggs.set(y, agg);
+    }
+    return agg;
+  }
+
+  for (let i = 0; i < days.length; i++) {
+    const d = days[i];
+    if (!hasAnyDayData(d)) continue;
+    trackBounds(d.date);
+
+    const y = Number(d.date.slice(0, 4));
+    if (!qualifyingSet.has(y)) continue;
+    const mIdx = Number(d.date.slice(5, 7)) - 1;
+    if (mIdx < 0 || mIdx > 11) continue;
+
+    const yAgg = getYearAgg(y);
+    const mAgg = yAgg.months[mIdx];
+    const v = d.values || {};
+
+    if (v.steps !== undefined && v.steps !== null && Number.isFinite(v.steps)) {
+      yAgg.stepsSum += v.steps;
+      yAgg.stepsDays += 1;
+      mAgg.stepsSum += v.steps;
+      mAgg.stepsDays += 1;
+    }
+    if (v.distance_km !== undefined && v.distance_km !== null && Number.isFinite(v.distance_km)) {
+      yAgg.distSum += v.distance_km;
+      yAgg.distDays += 1;
+    }
+    if (v.sleep_min !== undefined && v.sleep_min !== null && Number.isFinite(v.sleep_min) && v.sleep_min > 0) {
+      yAgg.sleepSum += v.sleep_min;
+      yAgg.sleepDays += 1;
+      mAgg.sleepSum += v.sleep_min;
+      mAgg.sleepDays += 1;
+    }
+    if (v.resting_hr_avg !== undefined && v.resting_hr_avg !== null && Number.isFinite(v.resting_hr_avg)) {
+      yAgg.rhrSum += v.resting_hr_avg;
+      yAgg.rhrDays += 1;
+      mAgg.rhrSum += v.resting_hr_avg;
+      mAgg.rhrDays += 1;
+    }
+    if (v.hrv_sdnn_ms !== undefined && v.hrv_sdnn_ms !== null && Number.isFinite(v.hrv_sdnn_ms)) {
+      yAgg.hrvSum += v.hrv_sdnn_ms;
+      yAgg.hrvDays += 1;
+      mAgg.hrvSum += v.hrv_sdnn_ms;
+      mAgg.hrvDays += 1;
+    }
+  }
+
+  const workoutByType = new Map();
+  for (let i = 0; i < allWorkouts.length; i++) {
+    const w = allWorkouts[i];
+    if (!w || !isValidYmd(w.date)) continue;
+    trackBounds(w.date);
+
+    const y = Number(w.date.slice(0, 4));
+    if (!qualifyingSet.has(y)) continue;
+    const mIdx = Number(w.date.slice(5, 7)) - 1;
+    const mins = Number.isFinite(w.minutes) && w.minutes > 0 ? w.minutes : 0;
+    const typeName = w.typeName || 'Other';
+
+    const yAgg = getYearAgg(y);
+    yAgg.workouts += 1;
+    yAgg.workoutMin += mins;
+    if (mIdx >= 0 && mIdx <= 11) {
+      yAgg.months[mIdx].workouts += 1;
+    }
+
+    let typeEntry = workoutByType.get(typeName);
+    if (!typeEntry) {
+      typeEntry = { typeName, totalCount: 0, totalMinutes: 0, byYear: Object.create(null) };
+      workoutByType.set(typeName, typeEntry);
+    }
+    typeEntry.totalCount += 1;
+    typeEntry.totalMinutes += mins;
+    if (!typeEntry.byYear[y]) {
+      typeEntry.byYear[y] = { count: 0, minutes: 0 };
+    }
+    typeEntry.byYear[y].count += 1;
+    typeEntry.byYear[y].minutes += mins;
+  }
+
+  const years = qualifyingYearsMeta.map((meta) => {
+    const y = meta.year;
+    const yAgg = getYearAgg(y);
+    const review = computeYearReview(dataset, y).stats;
+    const months = yAgg.months.map((m) => ({
+      month: m.month,
+      stepsAvg: m.stepsDays >= 5 ? m.stepsSum / m.stepsDays : null,
+      stepsDays: m.stepsDays,
+      workouts: m.workouts,
+      sleepAvgMin: m.sleepDays >= 5 ? m.sleepSum / m.sleepDays : null,
+      sleepDays: m.sleepDays,
+      rhrAvg: m.rhrDays >= 5 ? m.rhrSum / m.rhrDays : null,
+      rhrDays: m.rhrDays,
+      hrvAvg: m.hrvDays >= 5 ? m.hrvSum / m.hrvDays : null,
+      hrvDays: m.hrvDays,
+    }));
+    return {
+      year: y,
+      days: meta.days,
+      review,
+      months,
+    };
+  });
+
+  const trend = qualifyingYearsMeta
+    .slice()
+    .reverse()
+    .map((meta) => {
+      const y = meta.year;
+      const yAgg = getYearAgg(y);
+      return {
+        year: y,
+        days: daysCountByYear.get(y) || 0,
+        stepsAvg: yAgg.stepsDays >= 30 ? yAgg.stepsSum / yAgg.stepsDays : null,
+        stepsDays: yAgg.stepsDays,
+        distanceKm: yAgg.distDays >= 30 ? yAgg.distSum : null,
+        distanceDays: yAgg.distDays,
+        workouts: yAgg.workouts,
+        workoutMin: yAgg.workoutMin,
+        sleepAvgMin: yAgg.sleepDays >= 30 ? yAgg.sleepSum / yAgg.sleepDays : null,
+        sleepDays: yAgg.sleepDays,
+        rhrAvg: yAgg.rhrDays >= 30 ? yAgg.rhrSum / yAgg.rhrDays : null,
+        rhrDays: yAgg.rhrDays,
+        hrvAvg: yAgg.hrvDays >= 30 ? yAgg.hrvSum / yAgg.hrvDays : null,
+        hrvDays: yAgg.hrvDays,
+      };
+    });
+
+  const workoutTypes = Array.from(workoutByType.values())
+    .sort((a, b) =>
+      (b.totalCount - a.totalCount) ||
+      (b.totalMinutes - a.totalMinutes) ||
+      a.typeName.localeCompare(b.typeName)
+    )
+    .slice(0, 8)
+    .map((entry) => {
+      const byYearPlain = {};
+      const keys = Object.keys(entry.byYear).sort((a, b) => Number(b) - Number(a));
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        byYearPlain[k] = {
+          count: entry.byYear[k].count,
+          minutes: entry.byYear[k].minutes,
+        };
+      }
+      return {
+        typeName: entry.typeName,
+        totalCount: entry.totalCount,
+        totalMinutes: entry.totalMinutes,
+        byYear: byYearPlain,
+      };
+    });
+
+  // Recent 90 days vs preceding 365 days baseline
+  const recent = {
+    recentFrom: '',
+    recentTo: '',
+    baselineFrom: '',
+    baselineTo: '',
+    metrics: [],
+  };
+
+  if (maxDate) {
+    const endNum = ymdToUtcDay(maxDate);
+    const recentStartNum = endNum - 89;
+    const baseEndNum = recentStartNum - 1;
+    const baseStartNum = baseEndNum - 364;
+
+    recent.recentFrom = utcDayToYmd(recentStartNum);
+    recent.recentTo = maxDate;
+    recent.baselineFrom = utcDayToYmd(baseStartNum);
+    recent.baselineTo = utcDayToYmd(baseEndNum);
+
+    const accRecent = {
+      activeDates: new Set(),
+      stepsSum: 0, stepsDays: 0,
+      sleepSum: 0, sleepDays: 0,
+      rhrSum: 0, rhrDays: 0,
+      hrvSum: 0, hrvDays: 0,
+      workouts: 0,
+    };
+    const accBase = {
+      activeDates: new Set(),
+      stepsSum: 0, stepsDays: 0,
+      sleepSum: 0, sleepDays: 0,
+      rhrSum: 0, rhrDays: 0,
+      hrvSum: 0, hrvDays: 0,
+      workouts: 0,
+    };
+
+    for (let i = 0; i < days.length; i++) {
+      const d = days[i];
+      if (!hasAnyDayData(d)) continue;
+      const dayNum = ymdToUtcDay(d.date);
+      let target = null;
+      if (dayNum >= recentStartNum && dayNum <= endNum) {
+        target = accRecent;
+      } else if (dayNum >= baseStartNum && dayNum <= baseEndNum) {
+        target = accBase;
+      } else {
+        continue;
+      }
+      target.activeDates.add(d.date);
+      const v = d.values || {};
+      if (v.steps !== undefined && v.steps !== null && Number.isFinite(v.steps)) {
+        target.stepsSum += v.steps;
+        target.stepsDays += 1;
+      }
+      if (v.sleep_min !== undefined && v.sleep_min !== null && Number.isFinite(v.sleep_min) && v.sleep_min > 0) {
+        target.sleepSum += v.sleep_min;
+        target.sleepDays += 1;
+      }
+      if (v.resting_hr_avg !== undefined && v.resting_hr_avg !== null && Number.isFinite(v.resting_hr_avg)) {
+        target.rhrSum += v.resting_hr_avg;
+        target.rhrDays += 1;
+      }
+      if (v.hrv_sdnn_ms !== undefined && v.hrv_sdnn_ms !== null && Number.isFinite(v.hrv_sdnn_ms)) {
+        target.hrvSum += v.hrv_sdnn_ms;
+        target.hrvDays += 1;
+      }
+    }
+
+    for (let i = 0; i < allWorkouts.length; i++) {
+      const w = allWorkouts[i];
+      if (!w || !isValidYmd(w.date)) continue;
+      const dayNum = ymdToUtcDay(w.date);
+      if (dayNum >= recentStartNum && dayNum <= endNum) {
+        accRecent.activeDates.add(w.date);
+        accRecent.workouts += 1;
+      } else if (dayNum >= baseStartNum && dayNum <= baseEndNum) {
+        accBase.activeDates.add(w.date);
+        accBase.workouts += 1;
+      }
+    }
+
+    if (accRecent.stepsDays >= 30 && accBase.stepsDays >= 30) {
+      const r = accRecent.stepsSum / accRecent.stepsDays;
+      const b = accBase.stepsSum / accBase.stepsDays;
+      recent.metrics.push({
+        key: 'steps',
+        recent: r,
+        baseline: b,
+        diff: r - b,
+        recentDays: accRecent.stepsDays,
+        baselineDays: accBase.stepsDays,
+      });
+    }
+    if (accRecent.sleepDays >= 30 && accBase.sleepDays >= 30) {
+      const r = accRecent.sleepSum / accRecent.sleepDays;
+      const b = accBase.sleepSum / accBase.sleepDays;
+      recent.metrics.push({
+        key: 'sleep_min',
+        recent: r,
+        baseline: b,
+        diff: r - b,
+        recentDays: accRecent.sleepDays,
+        baselineDays: accBase.sleepDays,
+      });
+    }
+    if (accRecent.rhrDays >= 30 && accBase.rhrDays >= 30) {
+      const r = accRecent.rhrSum / accRecent.rhrDays;
+      const b = accBase.rhrSum / accBase.rhrDays;
+      recent.metrics.push({
+        key: 'resting_hr_avg',
+        recent: r,
+        baseline: b,
+        diff: r - b,
+        recentDays: accRecent.rhrDays,
+        baselineDays: accBase.rhrDays,
+      });
+    }
+    if (accRecent.hrvDays >= 30 && accBase.hrvDays >= 30) {
+      const r = accRecent.hrvSum / accRecent.hrvDays;
+      const b = accBase.hrvSum / accBase.hrvDays;
+      recent.metrics.push({
+        key: 'hrv_sdnn_ms',
+        recent: r,
+        baseline: b,
+        diff: r - b,
+        recentDays: accRecent.hrvDays,
+        baselineDays: accBase.hrvDays,
+      });
+    }
+    if (accRecent.activeDates.size >= 30 && accBase.activeDates.size >= 30) {
+      // Calendar weeks in each window; the baseline window is cut at the first day of data.
+      const baseFromNum = Math.max(baseStartNum, ymdToUtcDay(minDate));
+      const r = accRecent.workouts / (90 / 7);
+      const b = accBase.workouts / ((baseEndNum - baseFromNum + 1) / 7);
+      recent.metrics.push({
+        key: 'workouts_per_week',
+        recent: r,
+        baseline: b,
+        diff: r - b,
+        recentDays: accRecent.activeDates.size,
+        baselineDays: accBase.activeDates.size,
+      });
+    }
+  }
+
+  return {
+    years,
+    trend,
+    workoutTypes,
+    recent,
+    range: {
+      from: minDate,
+      to: maxDate,
+      yearsCount: years.length,
+    },
+  };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { computeYearReview, buildSyntheticYear };
+  module.exports = { computeYearReview, buildSyntheticYear, computeFullReport };
 }

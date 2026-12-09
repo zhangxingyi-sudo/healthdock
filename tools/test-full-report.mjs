@@ -1,0 +1,680 @@
+#!/usr/bin/env node
+/**
+ * Unit & integration tests for HealthDock Full Report (computeFullReport, worker action, unlock.js).
+ * Uses only Node built-in modules. Zero network requests.
+ *
+ * Usage: node tools/test-full-report.mjs
+ */
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+const require = createRequire(import.meta.url);
+const {
+  computeYearReview,
+  buildSyntheticYear,
+  computeFullReport,
+} = require(path.join(REPO_ROOT, 'assets', 'year-review-core.js'));
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function makeDate(year, month, day) {
+  return `${year}-${pad2(month)}-${pad2(day)}`;
+}
+
+function addDays(ymd, delta) {
+  const y = Number(ymd.slice(0, 4));
+  const m = Number(ymd.slice(5, 7)) - 1;
+  const d = Number(ymd.slice(8, 10));
+  const ms = Date.UTC(y, m, d) + delta * 86400000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+let passed = 0;
+const securityViolations = [];
+async function test(name, fn) {
+  await fn();
+  passed++;
+  console.log(`PASS: ${name}`);
+}
+
+// 1. Monthly threshold (< 5 valid days -> null; workouts -> 0) and missing days excluded from average
+await test('computeFullReport monthly threshold (< 5 -> null, workouts = 0) and missing != 0', () => {
+  const days = [];
+  // Month 1: 4 days with steps, sleep, rhr, hrv (< 5 -> all null)
+  for (let d = 1; d <= 4; d++) {
+    days.push({
+      date: makeDate(2026, 1, d),
+      values: { steps: 9000, sleep_min: 420, resting_hr_avg: 60, hrv_sdnn_ms: 50 },
+      workouts: [],
+    });
+  }
+  // Month 2: 5 days with steps (10000 each) + 21 days with only rhr (steps missing) -> 26 days in Feb
+  // Total days in 2026 = 4 + 26 = 30 days (qualifies as a year)
+  for (let d = 1; d <= 5; d++) {
+    days.push({
+      date: makeDate(2026, 2, d),
+      values: { steps: 10000, sleep_min: 450, resting_hr_avg: 58, hrv_sdnn_ms: 55 },
+      workouts: [],
+    });
+  }
+  for (let d = 6; d <= 26; d++) {
+    days.push({
+      date: makeDate(2026, 2, d),
+      values: { resting_hr_avg: 58 },
+      workouts: [],
+    });
+  }
+  const workouts = [
+    { date: '2026-02-02', typeName: 'Running', minutes: 35 },
+    { date: '2026-02-04', typeName: 'Running', minutes: 40 },
+  ];
+
+  const report = computeFullReport({ days, workouts });
+  assert.equal(report.years.length, 1);
+  assert.equal(report.years[0].year, 2026);
+
+  const jan = report.years[0].months[0];
+  assert.equal(jan.month, 1);
+  assert.equal(jan.stepsAvg, null);
+  assert.equal(jan.stepsDays, 4);
+  assert.equal(jan.sleepAvgMin, null);
+  assert.equal(jan.rhrAvg, null);
+  assert.equal(jan.hrvAvg, null);
+  assert.equal(jan.workouts, 0);
+
+  const feb = report.years[0].months[1];
+  assert.equal(feb.month, 2);
+  assert.equal(feb.stepsAvg, 10000); // missing days not counted as 0
+  assert.equal(feb.stepsDays, 5);
+  assert.equal(feb.sleepAvgMin, 450);
+  assert.equal(feb.rhrAvg, 58);
+  assert.equal(feb.rhrDays, 26);
+  assert.equal(feb.hrvAvg, 55);
+  assert.equal(feb.workouts, 2);
+
+  // Month 3 has no data at all
+  const mar = report.years[0].months[2];
+  assert.equal(mar.stepsAvg, null);
+  assert.equal(mar.workouts, 0);
+});
+
+// 2. Yearly threshold (< 30 total days excluded; < 30 valid days for a metric -> null in trend)
+await test('computeFullReport yearly threshold (< 30 total days excluded, < 30 metric days -> null in trend)', () => {
+  const days = [];
+  // 2024: only 29 days total -> excluded completely
+  for (let d = 1; d <= 29; d++) {
+    days.push({
+      date: makeDate(2024, 1, d),
+      values: { steps: 7000, distance_km: 5, sleep_min: 430, resting_hr_avg: 61, hrv_sdnn_ms: 48 },
+      workouts: [],
+    });
+  }
+  // 2025: 35 days with steps & rhr, only 29 days with sleep, distance, hrv
+  for (let i = 0; i < 35; i++) {
+    const dt = addDays('2025-03-01', i);
+    const values = { steps: 8000, resting_hr_avg: 60 };
+    if (i < 29) {
+      values.distance_km = 6.0;
+      values.sleep_min = 440;
+      values.hrv_sdnn_ms = 52;
+    }
+    days.push({ date: dt, values, workouts: [] });
+  }
+  // 2026: 30 days with all metrics
+  for (let i = 0; i < 30; i++) {
+    const dt = addDays('2026-04-01', i);
+    days.push({
+      date: dt,
+      values: { steps: 10000, distance_km: 7.5, sleep_min: 460, resting_hr_avg: 57, hrv_sdnn_ms: 58 },
+      workouts: [],
+    });
+  }
+
+  const report = computeFullReport({ days, workouts: [] });
+  // Descending order for years
+  assert.deepEqual(report.years.map((y) => y.year), [2026, 2025]);
+  assert.equal(report.range.yearsCount, 2);
+
+  // Trend rows (chronological ascending)
+  assert.deepEqual(report.trend.map((t) => t.year), [2025, 2026]);
+  const t2025 = report.trend[0];
+  assert.equal(t2025.stepsAvg, 8000);
+  assert.equal(t2025.rhrAvg, 60);
+  assert.equal(t2025.distanceKm, null);
+  assert.equal(t2025.sleepAvgMin, null);
+  assert.equal(t2025.hrvAvg, null);
+
+  const t2026 = report.trend[1];
+  assert.equal(t2026.stepsAvg, 10000);
+  assert.equal(t2026.distanceKm, 30 * 7.5);
+  assert.equal(t2026.sleepAvgMin, 460);
+  assert.equal(t2026.rhrAvg, 57);
+  assert.equal(t2026.hrvAvg, 58);
+});
+
+// 3. Recent 90d vs preceding 365d baseline (both segments must have >= 30 valid days)
+await test('computeFullReport recent 90d vs 365d baseline requires >= 30 valid days in both segments', () => {
+  const endDate = '2026-12-09';
+  const days = [];
+  const workouts = [];
+
+  // Baseline window: 30 days with steps/sleep/rhr, only 29 days with hrv
+  for (let i = 0; i < 30; i++) {
+    const dt = addDays(endDate, -100 - i); // squarely inside [end-454, end-90]
+    const values = { steps: 8000, sleep_min: 420, resting_hr_avg: 62 };
+    if (i < 29) values.hrv_sdnn_ms = 50;
+    days.push({ date: dt, values, workouts: [] });
+    if (i < 10) workouts.push({ date: dt, typeName: 'Running', minutes: 30 });
+  }
+
+  // Recent window: 30 days with steps/rhr/hrv, only 29 days with sleep
+  for (let i = 0; i < 30; i++) {
+    const dt = addDays(endDate, -i); // squarely inside [end-89, end]
+    const values = { steps: 9500, resting_hr_avg: 58, hrv_sdnn_ms: 60 };
+    if (i < 29) values.sleep_min = 450;
+    days.push({ date: dt, values, workouts: [] });
+    if (i < 15) workouts.push({ date: dt, typeName: 'Running', minutes: 35 });
+  }
+
+  const report = computeFullReport({ days, workouts });
+  const byKey = new Map(report.recent.metrics.map((m) => [m.key, m]));
+
+  // steps: 30 recent & 30 baseline -> included
+  assert.ok(byKey.has('steps'));
+  assert.equal(byKey.get('steps').recent, 9500);
+  assert.equal(byKey.get('steps').baseline, 8000);
+  assert.equal(byKey.get('steps').diff, 1500);
+  assert.equal(byKey.get('steps').recentDays, 30);
+  assert.equal(byKey.get('steps').baselineDays, 30);
+
+  // resting_hr_avg: 30 & 30 -> included
+  assert.ok(byKey.has('resting_hr_avg'));
+  assert.equal(byKey.get('resting_hr_avg').diff, -4);
+
+  // sleep_min: 29 recent (< 30) -> omitted
+  assert.equal(byKey.has('sleep_min'), false);
+
+  // hrv_sdnn_ms: 29 baseline (< 30) -> omitted
+  assert.equal(byKey.has('hrv_sdnn_ms'), false);
+
+  // workouts_per_week: 30 active days in both -> included
+  assert.ok(byKey.has('workouts_per_week'));
+  // Calendar weeks: 90 days for the recent window; the baseline window starts at the
+  // first day of data (end-129) and ends at end-90, i.e. 40 days.
+  assert.ok(Math.abs(byKey.get('workouts_per_week').recent - 15 / (90 / 7)) < 1e-6);
+  assert.ok(Math.abs(byKey.get('workouts_per_week').baseline - 10 / (40 / 7)) < 1e-6);
+});
+
+// 4. workoutTypes top 8 cap & ordering
+await test('computeFullReport workoutTypes keeps top 8 by total count', () => {
+  const days = [];
+  for (let i = 0; i < 35; i++) {
+    days.push({ date: addDays('2026-01-01', i), values: { steps: 7000 }, workouts: [] });
+  }
+  const workouts = [];
+  const types = [
+    'Running', 'Cycling', 'Walking', 'Yoga', 'Swimming',
+    'Hiking', 'Rowing', 'Pilates', 'Boxing', 'Tennis',
+  ];
+  types.forEach((t, idx) => {
+    const count = 20 - idx; // Running=20 ... Tennis=11
+    for (let k = 0; k < count; k++) {
+      workouts.push({ date: '2026-01-10', typeName: t, minutes: 30 });
+    }
+  });
+  const report = computeFullReport({ days, workouts });
+  assert.equal(report.workoutTypes.length, 8);
+  assert.equal(report.workoutTypes[0].typeName, 'Running');
+  assert.equal(report.workoutTypes[0].totalCount, 20);
+  assert.equal(report.workoutTypes[0].byYear['2026'].count, 20);
+  assert.equal(report.workoutTypes[0].byYear['2026'].minutes, 600);
+  assert.equal(report.workoutTypes[7].typeName, 'Pilates');
+});
+
+// 5. buildSyntheticYear() computes complete Full Report structure & reuses computeYearReview
+await test('computeFullReport(buildSyntheticYear()) returns complete structure', () => {
+  const ds = buildSyntheticYear();
+  const report = computeFullReport(ds);
+  const directReview = computeYearReview(ds, 2026);
+
+  assert.equal(report.range.from, '2026-01-01');
+  assert.equal(report.range.to, '2026-12-09');
+  assert.equal(report.range.yearsCount, 1);
+
+  assert.equal(report.years.length, 1);
+  assert.equal(report.years[0].year, 2026);
+  assert.deepEqual(report.years[0].review, directReview.stats);
+  assert.equal(report.years[0].months.length, 12);
+  for (let m = 0; m < 12; m++) {
+    assert.equal(report.years[0].months[m].month, m + 1);
+    assert.ok(report.years[0].months[m].stepsAvg > 0);
+    assert.ok(report.years[0].months[m].sleepAvgMin > 0);
+    assert.ok(report.years[0].months[m].rhrAvg > 0);
+    assert.ok(report.years[0].months[m].hrvAvg > 0);
+  }
+
+  assert.equal(report.trend.length, 1);
+  assert.equal(report.trend[0].year, 2026);
+  assert.ok(report.trend[0].stepsAvg > 0);
+  assert.ok(report.trend[0].distanceKm > 0);
+  assert.ok(report.trend[0].workouts >= 100);
+  assert.ok(report.trend[0].workoutMin > 0);
+  assert.ok(report.trend[0].sleepAvgMin > 0);
+  assert.ok(report.trend[0].rhrAvg > 0);
+  assert.ok(report.trend[0].hrvAvg > 0);
+
+  assert.ok(report.workoutTypes.length >= 3 && report.workoutTypes.length <= 4);
+  assert.equal(report.recent.metrics.length, 5);
+});
+
+// 6. Worker fullReport action
+await test('worker fullReport returns error without cache and report after sampleYear', async () => {
+  const coreCode = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'year-review-core.js'), 'utf8');
+  const workerCode = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'health-worker.js'), 'utf8');
+
+  let pendingResolve = null;
+  const selfObj = {
+    onmessage: null,
+    postMessage(msg) {
+      if (msg && msg.type === 'progress') return;
+      if (pendingResolve) {
+        const res = pendingResolve;
+        pendingResolve = null;
+        res(msg);
+      }
+    },
+  };
+
+  const sandbox = {
+    self: selfObj,
+    importScripts() {
+      vm.runInContext(coreCode, sandbox, { filename: 'assets/year-review-core.js' });
+    },
+    console,
+    performance,
+    TextDecoder,
+    DecompressionStream,
+    Blob,
+    File,
+    Uint8Array,
+    DataView,
+    ArrayBuffer,
+    Date,
+    Math,
+    Number,
+    String,
+    Boolean,
+    Array,
+    Object,
+    Map,
+    Set,
+    RegExp,
+    Error,
+    JSON,
+    parseFloat,
+    parseInt,
+  };
+
+  vm.createContext(sandbox);
+  vm.runInContext(workerCode, sandbox, { filename: 'assets/health-worker.js' });
+
+  function send(data) {
+    return new Promise((resolve, reject) => {
+      pendingResolve = resolve;
+      Promise.resolve(selfObj.onmessage({ data })).catch(reject);
+    });
+  }
+
+  const errMsg = await send({ action: 'fullReport' });
+  assert.equal(errMsg.type, 'error');
+
+  const sampleMsg = await send({ action: 'sampleYear' });
+  assert.equal(sampleMsg.type, 'done');
+
+  const repMsg = await send({ action: 'fullReport' });
+  assert.equal(repMsg.type, 'fullReport');
+  assert.equal(repMsg.report.years.length, 1);
+  assert.equal(repMsg.report.range.yearsCount, 1);
+});
+
+/* ---- unlock.js VM Harness ---- */
+
+const unlockCode = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'unlock.js'), 'utf8');
+const ALLOWED_BODY_KEYS = new Set(['license_key', 'name', 'license_key_instance_id']);
+const TEST_API_PREFIX = 'https://test.dodopayments.com/licenses/';
+
+function makeStorage(initial = {}) {
+  const store = new Map(Object.entries(initial));
+  return {
+    _map: store,
+    getItem(k) {
+      return store.has(k) ? store.get(k) : null;
+    },
+    setItem(k, v) {
+      store.set(k, String(v));
+    },
+    removeItem(k) {
+      store.delete(k);
+    },
+  };
+}
+
+function runUnlockInVm(opts = {}) {
+  const storage = makeStorage(opts.storage || {});
+  const events = [];
+  const fetchCalls = [];
+  let searchReadCount = 0;
+
+  const loc = {
+    hostname: opts.hostname || 'gethealthdock.com',
+    origin: opts.origin || 'https://gethealthdock.com',
+    pathname: opts.pathname || '/en/tools/apple-health-year-in-review/',
+    get search() {
+      searchReadCount += 1;
+      return opts.search || '';
+    },
+  };
+
+  const historyObj = {
+    replaceState(state, title, url) {
+      events.push({ kind: 'replaceState', url });
+    },
+  };
+
+  const cryptoObj = {
+    getRandomValues(arr) {
+      for (let i = 0; i < arr.length; i++) {
+        arr[i] = (i * 37 + 11) & 0xff;
+      }
+      return arr;
+    },
+  };
+
+  const fakeFetch = async (url, init) => {
+    events.push({ kind: 'fetch', url, init });
+    fetchCalls.push({ url, init });
+
+    // Record rule violations instead of throwing here: unlock.js catches fetch errors,
+    // so an assert inside fetch would be swallowed. Checked once at the end of the file.
+    if (!String(url).startsWith(TEST_API_PREFIX)) securityViolations.push(`Unexpected fetch URL: ${url}`);
+    let parsedBody = {};
+    try {
+      parsedBody = JSON.parse(init.body);
+    } catch {
+      securityViolations.push(`Non-JSON request body for ${url}`);
+    }
+    for (const k of Object.keys(parsedBody)) {
+      if (!ALLOWED_BODY_KEYS.has(k)) securityViolations.push(`Unexpected request body key: ${k}`);
+    }
+
+    if (typeof opts.fetchHandler === 'function') {
+      return opts.fetchHandler(url, init, parsedBody);
+    }
+    throw new Error('Unexpected fetch');
+  };
+
+  const fakeNow = opts.nowMs !== undefined ? opts.nowMs : Date.UTC(2026, 11, 9);
+  class FakeDate extends Date {
+    static now() {
+      return fakeNow;
+    }
+  }
+
+  const sandbox = {
+    fetch: fakeFetch,
+    localStorage: storage,
+    location: loc,
+    history: historyObj,
+    crypto: cryptoObj,
+    URLSearchParams,
+    encodeURIComponent,
+    Uint8Array,
+    Date: FakeDate,
+    JSON,
+    Object,
+    Array,
+    Set,
+    Map,
+    String,
+    Number,
+    Boolean,
+    RegExp,
+    Error,
+    Promise,
+    console,
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+
+  vm.createContext(sandbox);
+  vm.runInContext(unlockCode, sandbox, { filename: 'assets/unlock.js' });
+
+  return {
+    api: sandbox.HealthDockUnlock,
+    storage,
+    events,
+    fetchCalls,
+    getSearchReadCount: () => searchReadCount,
+  };
+}
+
+// 7. unlock.js: off mode makes no fetch, does not read URL params
+await test('unlock.js off mode never calls fetch and does not read location.search', async () => {
+  const env = runUnlockInVm({
+    hostname: 'gethealthdock.com',
+    search: '?status=succeeded&license_key=KEY123&email=user@example.com&payment_id=pay_1',
+  });
+  await env.api.ready;
+  assert.equal(env.api.getMode(), 'off');
+  assert.equal(env.api.isUnlocked(), false);
+  assert.equal(env.api.getCheckoutUrl(), null);
+  assert.equal(env.fetchCalls.length, 0);
+  assert.equal(env.getSearchReadCount(), 0);
+  assert.equal(env.events.length, 0);
+});
+
+// 8. unlock.js: non-localhost hostname ignores hd_unlock_mode override
+await test('unlock.js ignores hd_unlock_mode=test on non-localhost hostnames', async () => {
+  for (const host of ['gethealthdock.com', 'localhost.evil.com', '127.0.0.2', 'example.com']) {
+    const env = runUnlockInVm({
+      hostname: host,
+      storage: { hd_unlock_mode: 'test' },
+      search: '?status=succeeded&license_key=KEY123',
+    });
+    await env.api.ready;
+    assert.equal(env.api.getMode(), 'off', `host ${host} must stay off`);
+    assert.equal(env.fetchCalls.length, 0);
+    assert.equal(env.getSearchReadCount(), 0);
+  }
+});
+
+// 9. unlock.js: redirect return clears URL BEFORE fetch, discards email/payment_id, saves on 201
+await test('unlock.js redirect clears URL before fetch, discards email/payment_id, activates on 201', async () => {
+  const env = runUnlockInVm({
+    hostname: 'localhost',
+    origin: 'http://localhost:8000',
+    pathname: '/en/tools/apple-health-year-in-review/',
+    storage: { hd_unlock_mode: 'test' },
+    search: '?status=succeeded&license_key=LIC_ABC_123&email=buyer@example.com&payment_id=pay_999',
+    fetchHandler: async (url, init, body) => {
+      assert.equal(url, 'https://test.dodopayments.com/licenses/activate');
+      assert.equal(init.method, 'POST');
+      assert.deepEqual(Object.keys(body).sort(), ['license_key', 'name']);
+      assert.equal(body.license_key, 'LIC_ABC_123');
+      assert.match(body.name, /^web-[0-9a-f]{12}$/);
+      return {
+        status: 201,
+        ok: true,
+        async json() {
+          return { id: 'lki_inst_001' };
+        },
+      };
+    },
+  });
+  await env.api.ready;
+
+  assert.equal(env.api.getMode(), 'test');
+  assert.equal(env.api.isUnlocked(), true);
+  assert.equal(env.api.getLastNotice(), 'unlocked');
+
+  // Assert replaceState happened strictly before fetch
+  const replaceIdx = env.events.findIndex((e) => e.kind === 'replaceState');
+  const fetchIdx = env.events.findIndex((e) => e.kind === 'fetch');
+  assert.ok(replaceIdx !== -1, 'replaceState must be called');
+  assert.ok(fetchIdx !== -1, 'fetch must be called');
+  assert.ok(replaceIdx < fetchIdx, 'replaceState must be called before fetch');
+  assert.equal(env.events[replaceIdx].url, '/en/tools/apple-health-year-in-review/');
+
+  // Stored record matches expected schema and contains no email or payment_id
+  const rawStored = env.storage.getItem('hd_full_report');
+  assert.ok(rawStored);
+  assert.equal(rawStored.includes('buyer@example.com'), false);
+  assert.equal(rawStored.includes('pay_999'), false);
+  const parsed = JSON.parse(rawStored);
+  assert.equal(parsed.key, 'LIC_ABC_123');
+  assert.equal(parsed.instanceId, 'lki_inst_001');
+  assert.equal(typeof parsed.checkedAt, 'number');
+
+  // Checkout URL format check
+  const checkoutUrl = env.api.getCheckoutUrl();
+  assert.equal(
+    checkoutUrl,
+    'https://test.checkout.dodopayments.com/buy/pdt_0Ntik79J8tyqBZ4RYI88x?quantity=1&redirect_url=' +
+      encodeURIComponent('http://localhost:8000/en/tools/apple-health-year-in-review/')
+  );
+});
+
+// 10. unlock.js: activation failures (404, 422, network error) do NOT write to localStorage
+await test('unlock.js 404, 422, and network error do not write localStorage', async () => {
+  // 404 (also verify whitespace trimming on manual license key input)
+  const env404 = runUnlockInVm({
+    hostname: '127.0.0.1',
+    storage: { hd_unlock_mode: 'test' },
+    fetchHandler: async (url, init, body) => {
+      assert.equal(body.license_key, 'BAD_KEY');
+      return { status: 404, ok: false, async json() { return {}; } };
+    },
+  });
+  await env404.api.ready;
+  const r404 = await env404.api.activate('  BAD_KEY  ');
+  assert.equal(r404.ok, false);
+  assert.equal(r404.reason, 'invalid');
+  assert.equal(env404.api.isUnlocked(), false);
+  assert.equal(env404.storage.getItem('hd_full_report'), null);
+
+  // 422
+  const env422 = runUnlockInVm({
+    hostname: 'localhost',
+    storage: { hd_unlock_mode: 'test' },
+    fetchHandler: async () => ({ status: 422, ok: false, async json() { return {}; } }),
+  });
+  await env422.api.ready;
+  const r422 = await env422.api.activate('FULL_KEY');
+  assert.equal(r422.ok, false);
+  assert.equal(r422.reason, 'limit');
+  assert.equal(env422.api.isUnlocked(), false);
+  assert.equal(env422.storage.getItem('hd_full_report'), null);
+
+  // Network error
+  const envNet = runUnlockInVm({
+    hostname: 'localhost',
+    storage: { hd_unlock_mode: 'test' },
+    fetchHandler: async () => {
+      throw new Error('offline');
+    },
+  });
+  await envNet.api.ready;
+  const rNet = await envNet.api.activate('ANY_KEY');
+  assert.equal(rNet.ok, false);
+  assert.equal(rNet.reason, 'network');
+  assert.equal(envNet.api.isUnlocked(), false);
+  assert.equal(envNet.storage.getItem('hd_full_report'), null);
+});
+
+// 11. unlock.js: within 30 days does not revalidate
+await test('unlock.js does not revalidate within 30 days', async () => {
+  const now = Date.UTC(2026, 11, 9);
+  const twentyNineDaysAgo = now - 29 * 86400000;
+  const env = runUnlockInVm({
+    hostname: 'localhost',
+    nowMs: now,
+    storage: {
+      hd_unlock_mode: 'test',
+      hd_full_report: JSON.stringify({
+        key: 'LIC_OK',
+        instanceId: 'lki_1',
+        checkedAt: twentyNineDaysAgo,
+      }),
+    },
+  });
+  await env.api.ready;
+  assert.equal(env.api.isUnlocked(), true);
+  assert.equal(env.fetchCalls.length, 0);
+});
+
+// 12. unlock.js: after > 30 days -> valid:true updates checkedAt; valid:false clears; network error keeps unlocked
+await test('unlock.js revalidation after >30 days handles valid:true, valid:false, and network error', async () => {
+  const now = Date.UTC(2026, 11, 9);
+  const thirtyOneDaysAgo = now - 31 * 86400000;
+  const initialRecord = JSON.stringify({
+    key: 'LIC_OLD',
+    instanceId: 'lki_old_1',
+    checkedAt: thirtyOneDaysAgo,
+  });
+
+  // valid: true -> updates checkedAt
+  const envTrue = runUnlockInVm({
+    hostname: 'localhost',
+    nowMs: now,
+    storage: { hd_unlock_mode: 'test', hd_full_report: initialRecord },
+    fetchHandler: async (url, init, body) => {
+      assert.equal(url, 'https://test.dodopayments.com/licenses/validate');
+      assert.deepEqual(Object.keys(body).sort(), ['license_key', 'license_key_instance_id']);
+      assert.equal(body.license_key, 'LIC_OLD');
+      assert.equal(body.license_key_instance_id, 'lki_old_1');
+      return { status: 200, ok: true, async json() { return { valid: true }; } };
+    },
+  });
+  await envTrue.api.ready;
+  assert.equal(envTrue.api.isUnlocked(), true);
+  assert.equal(envTrue.fetchCalls.length, 1);
+  assert.equal(JSON.parse(envTrue.storage.getItem('hd_full_report')).checkedAt, now);
+
+  // valid: false -> removes localStorage and locks
+  const envFalse = runUnlockInVm({
+    hostname: 'localhost',
+    nowMs: now,
+    storage: { hd_unlock_mode: 'test', hd_full_report: initialRecord },
+    fetchHandler: async () => ({ status: 200, ok: true, async json() { return { valid: false }; } }),
+  });
+  await envFalse.api.ready;
+  assert.equal(envFalse.api.isUnlocked(), false);
+  assert.equal(envFalse.storage.getItem('hd_full_report'), null);
+
+  // network error -> keeps unlocked, does not update checkedAt
+  const envErr = runUnlockInVm({
+    hostname: 'localhost',
+    nowMs: now,
+    storage: { hd_unlock_mode: 'test', hd_full_report: initialRecord },
+    fetchHandler: async () => {
+      throw new Error('network down');
+    },
+  });
+  await envErr.api.ready;
+  assert.equal(envErr.api.isUnlocked(), true);
+  assert.equal(JSON.parse(envErr.storage.getItem('hd_full_report')).checkedAt, thirtyOneDaysAgo);
+});
+
+assert.deepEqual(securityViolations, [], 'unlock.js made a request outside the allowed endpoints or fields');
+console.log(`\nALL ${passed} TESTS PASSED`);
