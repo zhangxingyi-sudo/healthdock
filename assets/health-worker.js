@@ -6,6 +6,10 @@
 
 'use strict';
 
+if (typeof importScripts === 'function') {
+  importScripts('./year-review-core.js');
+}
+
 const CHUNK_BYTES = 4 * 1024 * 1024;
 // Daily cumulative metrics: summed per source, one source chosen per day; also partial on the current day.
 // Field names, units and stats follow HealthDock-app docs/tasks/T9-walking-nutrition-metrics.md (shared with the apps).
@@ -13,9 +17,9 @@ const NUTRITION_KEYS = [
   'dietary_kcal', 'protein_g', 'carbs_g', 'fat_g', 'sat_fat_g', 'fiber_g', 'sugar_g', 'sodium_mg', 'cholesterol_mg',
   'potassium_mg', 'calcium_mg', 'iron_mg', 'vitamin_c_mg', 'vitamin_d_mcg', 'caffeine_mg', 'alcohol_drinks', 'water_ml',
 ];
-const PARTIAL_KEYS = new Set(['steps', 'active_kcal', 'exercise_min', ...NUTRITION_KEYS]);
+const PARTIAL_KEYS = new Set(['steps', 'distance_km', 'active_kcal', 'exercise_min', ...NUTRITION_KEYS]);
 // Only these sums prefer an Apple Watch source when several sources report the same day.
-const WATCH_PREFERRED_KEYS = new Set(['steps', 'active_kcal', 'exercise_min']);
+const WATCH_PREFERRED_KEYS = new Set(['steps', 'distance_km', 'active_kcal', 'exercise_min']);
 const PCT_FRACTION_KEYS = new Set(['walking_asymmetry_pct', 'double_support_pct', 'walking_steadiness_pct']);
 const MASS_TO_G = { g: 1, mg: 1e-3, mcg: 1e-6, 'µg': 1e-6, 'μg': 1e-6, kg: 1000, oz: 28.349523125, lb: 453.59237 };
 const MASS_TARGET = {
@@ -86,6 +90,7 @@ const RECORD_TYPE_MAP = {
   HKQuantityTypeIdentifierHeartRateVariabilitySDNN: 'hrv_sdnn_ms',
   HKQuantityTypeIdentifierWalkingHeartRateAverage: 'walking_hr_avg',
   HKQuantityTypeIdentifierStepCount: 'steps',
+  HKQuantityTypeIdentifierDistanceWalkingRunning: 'distance_km',
   HKQuantityTypeIdentifierActiveEnergyBurned: 'active_kcal',
   HKQuantityTypeIdentifierAppleExerciseTime: 'exercise_min',
   HKQuantityTypeIdentifierOxygenSaturation: 'spo2_pct',
@@ -213,6 +218,29 @@ self.onmessage = async (event) => {
       }
       const result = buildExportPayload(cachedDataset, msg.options || {});
       self.postMessage({ type: 'exported', ...result });
+    } else if (msg.action === 'sampleYear') {
+      const started = performance.now();
+      const dataset = buildSyntheticYear();
+      dataset.elapsedMs = Math.round(performance.now() - started);
+      cachedDataset = dataset;
+      self.postMessage({
+        type: 'done',
+        summary: datasetSummary(dataset),
+        dateBounds: dataset.dateBounds,
+        isSample: true,
+      });
+    } else if (msg.action === 'yearReview') {
+      if (!cachedDataset) {
+        self.postMessage({ type: 'error', message: 'Load an export file or click Try Sample Data first.' });
+        return;
+      }
+      const result = computeYearReview(cachedDataset, msg.year);
+      self.postMessage({
+        type: 'yearReview',
+        year: result.year,
+        years: result.years,
+        stats: result.stats,
+      });
     }
   } catch (err) {
     self.postMessage({
@@ -358,7 +386,10 @@ function processRecordTag(acc, tag) {
   const unit = extractAttr(tag, 'unit');
   let v = rawVal;
 
-  if (metricKey === 'active_kcal') {
+  if (metricKey === 'distance_km') {
+    if (unit === 'mi') v = v * 1.609344;
+    else if (unit === 'm') v = v / 1000;
+  } else if (metricKey === 'active_kcal') {
     if (unit === 'kJ') v = v / 4.184;
   } else if (metricKey === 'exercise_min') {
     if (unit === 's') v = v / 60;
@@ -672,7 +703,8 @@ function finalizeDataset(acc) {
       if (b.sleep.deep_min !== null) values.deep_min = b.sleep.deep_min;
       if (b.sleep.rem_min !== null) values.rem_min = b.sleep.rem_min;
     }
-    if (Object.keys(values).length > 0 || b.workouts.length > 0) {
+    // distance_km only feeds the year review; a day with nothing else stays out, as before.
+    if (Object.keys(values).some((key) => key !== 'distance_km') || b.workouts.length > 0) {
       days.push({ date, values, workouts: b.workouts });
     }
   }

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>2026 Apple Health Year in Review Card | HealthDock</title>
+  <meta name="description" content="Turn your iPhone Apple Health export.zip into a shareable year-in-review card. Pick up to 6 stats in your browser—no file upload and no account.">
+  <link rel="canonical" href="https://gethealthdock.com/en/tools/apple-health-year-in-review/">
+  <link rel="alternate" hreflang="en" href="https://gethealthdock.com/en/tools/apple-health-year-in-review/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://gethealthdock.com/zh/year-in-review/">
+  <link rel="alternate" hreflang="x-default" href="https://gethealthdock.com/en/tools/apple-health-year-in-review/">
+  <link rel="icon" href="../../../icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../../assets/site.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2026 Apple Health Year in Review Card | HealthDock">
+  <meta property="og:description" content="Turn your iPhone Apple Health export.zip into a shareable year-in-review card. Pick up to 6 stats in your browser—no file upload and no account.">
+  <meta property="og:url" content="https://gethealthdock.com/en/tools/apple-health-year-in-review/">
+  <meta property="og:image" content="https://gethealthdock.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://gethealthdock.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "2026 Apple Health Year in Review Card | HealthDock",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "Any (Web Browser)",
+    "url": "https://gethealthdock.com/en/tools/apple-health-year-in-review/",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Turn your iPhone Apple Health export.zip into a shareable year-in-review card. Pick up to 6 stats in your browser—no file upload and no account."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is my Apple Health file uploaded anywhere?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No, your export.zip stays on your device and is processed entirely inside your browser. Nothing is uploaded to a server, there is no account to create, and this website has no analytics or tracking scripts. Generated cards leave out your name and device name as well."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I export my data from the iPhone Health app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open the Health app on your iPhone, tap your profile picture in the top-right corner, and tap Export All Health Data to generate export.zip. You can send that file to your computer using AirDrop or the Files app, or open this page in your phone browser and select it directly. If you want to preview the card layout first, click Try Sample Data."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why are some numbers missing from my card?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "If a metric does not have enough recorded data in the selected year—for example, fewer than 30 days with records—it is hidden. Missing records do not equal zero, so the tool leaves out incomplete stats instead of filling in zeros. In addition, sleep, resting heart rate, HRV, and active energy are turned off by default and can be switched on manually if you have data for them."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can my stats update automatically without exporting a zip file each time?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "This web page creates a one-time card using data up to the day you exported export.zip. For ongoing automatic updates, the HealthDock apps for iPhone and Mac sync your Apple Health data to your Mac every day over Bluetooth and local Wi-Fi, without routing through a server. The apps are not available in the EU."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is there an Apple Health Wrapped, and is that what this tool makes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "This tool builds an annual review from your Apple Health export.zip, pulling a full year of records into a single summary card you can save and share. You can pick up to 6 stats—from total steps, workouts, and most active month to sleep and first-quarter versus fourth-quarter resting heart rate or HRV. It shows your own recorded numbers for the year, with no name, no device name, and no judgment on your health."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../../">
+        <img src="../../../icon.png" alt="HealthDock icon">
+        <span>HealthDock</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../apple-health-to-claude/">Claude</a>
+        <a href="../apple-health-to-chatgpt/">ChatGPT</a>
+        <a href="../../apple-health-on-mac/">On Mac</a>
+        <a href="../xml-to-csv/">XML → CSV</a>
+        <a class="active" href="../../../#all-tools">All Tools</a>
+        <a href="../../../zh/year-in-review/" hreflang="zh-Hans">中文</a>
+        <a class="nav-cta" href="#app-sync">Get the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow" data-worker="../../../assets/health-worker.js">
+    <section class="hero" style="padding-bottom:20px">
+      <h1>Turn a Year of Apple Health Data into One Card</h1>
+      <p class="lead">Drop in the export.zip file from your iPhone Health app to build a shareable summary card for the year. You choose which numbers appear, and everything is calculated locally in your browser.</p>
+      <p class="small yr-privacy-note">All calculations run locally in your browser: your file is never uploaded, there is no account, and this page loads no analytics or tracking scripts.</p>
+    </section>
+
+    <section class="card" aria-label="2026 Apple Health Year in Review Card">
+      <div id="dropzone" class="dropzone">
+        <input id="fileInput" type="file" accept=".xml,.zip,application/xml,text/xml,application/zip" aria-label="Choose File">
+        <p class="dropzone-title">Drag and drop export.zip here, or choose it from your device</p>
+      </div>
+
+      <div class="tool-controls">
+        <div class="btn-row">
+          <button id="chooseFileBtn" type="button" class="btn btn-primary btn-sm">Choose File</button>
+          <button id="sampleBtn" type="button" class="btn btn-secondary btn-sm">Try Sample Data</button>
+        </div>
+      </div>
+
+      <div id="errorBox" class="notice-error" role="alert"></div>
+
+      <div id="progressWrap" class="progress-wrap">
+        <div class="progress-bar-track">
+          <div id="progressFill" class="progress-bar-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progressStatus">Streaming locally…</span>
+          <span id="progressStats">0%</span>
+        </div>
+      </div>
+
+      <div id="outputPanel" class="output-panel">
+        <div class="yr-controls">
+          <div class="field-group">
+            <label for="yearSelect">Year</label>
+            <select id="yearSelect"></select>
+          </div>
+
+          <div class="yr-control-group">
+            <div class="tabs" role="group" aria-label="Portrait (4:5) / Tall (9:16)">
+              <button id="size45Btn" type="button" class="tab-btn active" data-size="4:5" aria-pressed="true">Portrait (4:5)</button>
+              <button id="size916Btn" type="button" class="tab-btn" data-size="9:16" aria-pressed="false">Tall (9:16)</button>
+            </div>
+
+            <div id="unitToggle" class="tabs" role="group" aria-label="mi / km">
+              <button id="unitMiBtn" type="button" class="tab-btn active" data-unit="mi" aria-pressed="true">mi</button>
+              <button id="unitKmBtn" type="button" class="tab-btn" data-unit="km" aria-pressed="false">km</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="yr-layout">
+          <div class="yr-preview-col">
+            <div class="yr-canvas-frame">
+              <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+            </div>
+            <div class="btn-row yr-actions">
+              <button id="saveBtn" type="button" class="btn btn-primary btn-sm">Save Image</button>
+              <button id="shareBtn" type="button" class="btn btn-secondary btn-sm" hidden>Share</button>
+            </div>
+          </div>
+
+          <div class="yr-picker-col">
+            <h3>Choose What Goes on Your Card</h3>
+            <p class="muted yr-picker-desc">Pick up to 6 stats to display; sleep, resting heart rate, HRV, and active energy stay off unless you turn them on.</p>
+            <div id="metricToggles" class="yr-toggle-list"></div>
+            <p id="limitHint" class="yr-limit-hint" role="status" hidden>You already have 6 stats selected. Turn one off before adding another.</p>
+            <p class="small yr-data-note">Metrics with too little data—such as fewer than 30 recorded days—are hidden rather than counted as zero.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="full-report-slot"></div>
+
+    <div id="app-sync" class="funnel-banner">
+      <div class="funnel-copy">
+        <h3>HealthDock</h3>
+        <p>This card is a one-time snapshot up to your export date—if you want daily updates without exporting again, HealthDock for iPhone and Mac syncs Apple Health to your Mac automatically over Bluetooth and local Wi-Fi.</p>
+      </div>
+      <div class="waitlist-form">
+        <div class="btn-row" style="margin:0">
+          <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-year&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the iPhone app</a>
+          <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/app/apple-store/id6835271429?pt=129807629&amp;ct=site-year&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the Mac app (free)</a>
+        </div>
+        <p class="waitlist-note">iPhone: 7-day free trial, then $9.99/year or $24.99 once (US prices). The apps are currently not available in the EU, but the free web converter works there.</p>
+      </div>
+    </div>
+
+    <section id="how-it-works" class="section-block card">
+      <h2>How It Works</h2>
+      <div class="grid-3" style="margin-top:12px">
+        <div>
+          <h3>1. Export from Health</h3>
+          <p class="muted" style="margin:0;font-size:14px">In the iPhone Health app, tap your profile picture in the top-right corner and choose Export All Health Data to get export.zip.</p>
+        </div>
+        <div>
+          <h3>2. Pick your year and stats</h3>
+          <p class="muted" style="margin:0;font-size:14px">Drop export.zip onto this page, select a year, and turn on up to 6 metrics you want on your card.</p>
+        </div>
+        <div>
+          <h3>3. Save or share the card</h3>
+          <p class="muted" style="margin:0;font-size:14px">Choose a 4:5 or 9:16 layout, then save the image or share it straight from your device.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section-block">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item">
+        <summary>Is my Apple Health file uploaded anywhere?</summary>
+        <p>No, your export.zip stays on your device and is processed entirely inside your browser. Nothing is uploaded to a server, there is no account to create, and this website has no analytics or tracking scripts. Generated cards leave out your name and device name as well.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I export my data from the iPhone Health app?</summary>
+        <p>Open the Health app on your iPhone, tap your profile picture in the top-right corner, and tap Export All Health Data to generate export.zip. You can send that file to your computer using AirDrop or the Files app, or open this page in your phone browser and select it directly. If you want to preview the card layout first, click Try Sample Data.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why are some numbers missing from my card?</summary>
+        <p>If a metric does not have enough recorded data in the selected year—for example, fewer than 30 days with records—it is hidden. Missing records do not equal zero, so the tool leaves out incomplete stats instead of filling in zeros. In addition, sleep, resting heart rate, HRV, and active energy are turned off by default and can be switched on manually if you have data for them.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can my stats update automatically without exporting a zip file each time?</summary>
+        <p>This web page creates a one-time card using data up to the day you exported export.zip. For ongoing automatic updates, the HealthDock apps for iPhone and Mac sync your Apple Health data to your Mac every day over Bluetooth and local Wi-Fi, without routing through a server. The apps are not available in the EU.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is there an Apple Health Wrapped, and is that what this tool makes?</summary>
+        <p>This tool builds an annual review from your Apple Health export.zip, pulling a full year of records into a single summary card you can save and share. You can pick up to 6 stats—from total steps, workouts, and most active month to sleep and first-quarter versus fourth-quarter resting heart rate or HRV. It shows your own recorded numbers for the year, with no name, no device name, and no judgment on your health.</p>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 HealthDock · 100% browser-local Apple Health tools</div>
+      <div class="footer-disclaimer">Not affiliated with Apple Inc., Anthropic, OpenAI, Google, xAI, Perplexity, DeepSeek or Obsidian. Apple Health is a trademark of Apple Inc.; other product names belong to their respective owners.</div>
+      <div class="footer-links">
+        <a href="../../../">Home</a>
+        <a href="../../apple-health-on-mac/">On Mac</a>
+        <a href="../apple-health-to-chatgpt/">ChatGPT</a>
+        <a href="../apple-health-to-claude/">Claude</a>
+        <a href="../apple-health-to-gemini/">Gemini</a>
+        <a href="../apple-health-to-grok/">Grok</a>
+        <a href="../apple-health-hrv-sleep-analyzer/">Sleep &amp; HRV</a>
+        <a href="../apple-health-export-xml-too-large/">Large XML Fixer</a>
+        <a href="../xml-to-csv/">XML → CSV</a>
+        <a href="../../methodology/">Methodology</a>
+        <a href="../../privacy.html">Privacy</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="../../../assets/year-review.js" defer></script>
+</body>
+</html>

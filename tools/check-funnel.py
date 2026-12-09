@@ -19,7 +19,12 @@ GUIDE_FILES = {
     "en/methodology/index.html",
 }
 
-CT_ORDER = ["site-home", "site-tools", "site-guides", "site-app", "site-zh"]
+YEAR_REVIEW_FILES = {
+    "en/tools/apple-health-year-in-review/index.html",
+    "zh/year-in-review/index.html",
+}
+
+CT_ORDER = ["site-home", "site-tools", "site-guides", "site-app", "site-zh", "site-year"]
 ALLOWED_APP_IDS = {"6835269846", "6835271429"}
 
 # Matches direct App Store URLs and JS-concatenated URLs pointing to a specific app id.
@@ -47,6 +52,8 @@ def expected_path_prefix(rel_path: str) -> str:
 
 
 def expected_ct(rel_path: str) -> str | None:
+    if rel_path in YEAR_REVIEW_FILES:
+        return "site-year"
     if rel_path in {"index.html", "en/index.html"}:
         return "site-home"
     if re.fullmatch(r"en/tools/[^/]+/index\.html", rel_path):
