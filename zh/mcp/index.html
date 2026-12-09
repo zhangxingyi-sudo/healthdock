@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>把 Apple 健康数据接入 Claude、Codex：本地 MCP 教程 | 健康坞 HealthDock</title>
+  <meta name="description" content="健康坞 1.3 本地 AI 接入教程：在 Mac 上把健康档案文件夹当项目，或开启内置本地 MCP，把 Apple 健康数据接入 Claude Code、Claude 桌面版、Codex、Antigravity、Cursor 与 VS Code，全程零云服务器。">
+  <link rel="canonical" href="https://gethealthdock.com/zh/mcp/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://gethealthdock.com/zh/mcp/">
+  <link rel="alternate" hreflang="en" href="https://gethealthdock.com/en/apple-health-mcp/">
+  <link rel="alternate" hreflang="x-default" href="https://gethealthdock.com/en/apple-health-mcp/">
+  <link rel="icon" href="../../icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="把 Apple 健康数据接入 Claude、Codex：本地 MCP 教程 | 健康坞 HealthDock">
+  <meta property="og:description" content="通过健康坞 1.3 在 Mac 上把 Apple 健康数据接入 Claude Code、Claude 桌面版、Codex、Antigravity、Cursor 与 VS Code：支持健康档案当项目、本机 MCP 自动配置、手动配置与网页版 AI 复制。">
+  <meta property="og:url" content="https://gethealthdock.com/zh/mcp/">
+  <meta property="og:image" content="https://gethealthdock.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="把 Apple 健康数据接入 Claude、Codex：本地 MCP 教程 | 健康坞 HealthDock">
+  <meta name="twitter:description" content="在 Mac 上通过本地 MCP 或项目目录把 Apple 健康睡眠、HRV、心率与运动数据接入 Claude、Codex 与 Antigravity，零云服务器。">
+  <meta name="twitter:image" content="https://gethealthdock.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "健康坞 HealthDock（iPhone 与 Mac 客户端）",
+    "inLanguage": "zh-Hans",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "macOS 14+, iOS 17+",
+    "url": "https://gethealthdock.com/zh/mcp/",
+    "description": "纯本地运行的 iPhone 与 Mac Apple 健康同步客户端。健康坞 1.3 内置 AI 工作区与本机 MCP 服务，支持 Claude Code、Claude 桌面版、Codex、Antigravity、Cursor 与 VS Code 按需查询健康档案。"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "把健康档案当项目和开启本地 MCP 有什么区别？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "把健康档案文件夹（例如 ~/Documents/健康坞）直接选成项目最简单，无需改动任何配置文件，AI 会自动读取目录里的 AGENTS.md 和 CLAUDE.md。开启本地 MCP 后，你可以在任何项目或对话窗口里按需查询睡眠分期、HRV、单日心率峰值和运动记录，无需来回切换文件夹。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Claude 桌面版对话页怎么配置本地 MCP？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "因为 Claude 桌面版对话页不能修改本地文件，请先在健康坞「设置 → AI 工作区 → 连接你的 AI」中打开 Claude Desktop 卡片，点击「复制给 Claude Desktop，让它自己配置」，把提示词粘贴给 Claude Code、Claude 桌面版的 Code 页或 Codex 代改配置（会先备份原配置为 .bak）。重启 Claude 桌面版后，对话页即可查询健康数据，首次调用会询问「允许一次 / 始终允许」。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "连上 MCP 后，6 个现成分析怎么用？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "健康坞内置 6 个现成分析：周回顾、睡眠回顾、恢复检查、训练负荷、身体趋势、就诊准备。在 Claude Code 和 Claude 桌面版 Code 页中输入 / 调用；在 Claude 桌面版对话页点输入框里的「+」→「插件」选择；Codex 不支持 / 调用，直接说「做一次周回顾」即可。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "AI 会修改我 iPhone 里的 Apple 健康数据吗？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "绝不会。iPhone 版健康坞只向 Apple 健康申请只读权限。MCP 的写入工具（记录事件、目标）默认关闭，需要你在设置里单独打开「允许 AI 记录事件和目标」，且 AI 记录前会先询问你；即使开启，也只写入 Mac 本地健康档案里的 events/YYYY-MM.jsonl 和 goals.json，从不写回 Apple 健康。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "用了本地 MCP，数据就完全不会发给云端 AI 服务商了吗？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "健康坞本身没有服务器，也绝不上传你的数据，MCP 服务只在你的 Mac 本机运行。但当 Claude、Codex、Antigravity、Cursor 等 AI 客户端调用 MCP 工具或读取档案文件时，返回给该客户端的查询结果会发往你所选用的 AI 服务商，并受该服务商隐私政策约束。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <img src="../../icon.png" alt="健康坞图标">
+        <span>健康坞 HealthDock</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="../">在线转换</a>
+        <a href="../mac/">Mac 客户端</a>
+        <a class="active" href="./">接入 AI</a>
+        <a href="#compatibility">兼容列表</a>
+        <a href="#faq">常见问题</a>
+        <a href="../../en/apple-health-mcp/" hreflang="en">English</a>
+        <a class="nav-cta" href="https://apps.apple.com/cn/app/apple-store/id6835269846?pt=129807629&amp;ct=site-zh&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow">
+    <section class="hero" style="padding-bottom:24px">
+      <div class="eyebrow"><span class="dot"></span>健康坞 1.3 · 本机 AI 工作区与本地 MCP · 零云服务器</div>
+      <h1>把 Apple 健康数据接入 Claude、Codex：本地 MCP 教程</h1>
+      <p class="lead">
+        Apple 健康数据平时留在 iPhone 里，而常用的桌面 AI 工具跑在 Mac 上。在 <strong>健康坞 1.3</strong> 中，既可以直接把同步到 Mac 的健康档案文件夹选成 AI 项目，也可以开启内置本地 MCP，让 Claude Code、Claude 桌面版、Codex、Antigravity、Cursor 与 VS Code 在任何项目里按需查询睡眠、HRV、心率与运动记录；用网页版 AI 时，从菜单栏点一下「复制给 AI」即可。
+      </p>
+      <div class="btn-row" style="margin-top:20px">
+        <a class="btn btn-primary" href="#how-to-connect">查看接入步骤 ↓</a>
+        <a class="btn btn-secondary" href="#get-apps">下载健康坞</a>
+        <a class="btn btn-ghost" href="../">免费网页转换工具 →</a>
+      </div>
+      <div class="trust-strip">
+        <span>🔒 仅在 Mac 本机运行（<code>--mcp-stdio</code> 或 <code>127.0.0.1</code>）</span>
+        <span>🛡️ 写入工具默认关闭，记录前先问你，绝不写回 Apple 健康</span>
+        <span>☀️ 每日早间同步后本机按个人基线生成日报，通知不含任何数值</span>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>为什么用本地档案与 MCP，而不是每次上传 <code>export.zip</code>？</h2>
+      <p class="muted" style="margin:8px 0 0">
+        <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">Model Context Protocol（MCP）</a>是一套开放协议，让 AI 助手通过结构化本地工具按需取数，省去反复手动导出和整包粘贴的麻烦。需要查昨晚睡眠分期、近 30 天 HRV 走势或某天最高心率时，AI 直接在你的 Mac 本机调用对应工具获取细节即可。
+      </p>
+      <p class="muted" style="margin:12px 0 0">
+        如果只是临时体验一次，可以用本站免费的<a href="../">浏览器本地转换工具</a>把 <code>export.zip</code> 转成约 2KB 的 <code>context.md</code>。需要日常自动更新和随时提问，安装<a href="../mac/">健康坞 iPhone 与 Mac 客户端</a>后，数据通过蓝牙与家庭局域网自动同步到本地目录，1.3 版本直接提供项目目录与本地 MCP 接入能力。
+      </p>
+      <div class="table-scroll" style="margin-top:16px">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>方式</th>
+              <th>数据更新</th>
+              <th>查询粒度</th>
+              <th>数据存放在哪</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>手动导出 <code>export.zip</code> + 网页转换</strong><br><span class="small">免费在线工具</span></td>
+              <td>每次手动从 iPhone 重新导出</td>
+              <td>约 2KB 的 <code>context.md</code> 摘要或每日 CSV</td>
+              <td>浏览器本地处理，粘贴后进入所选 AI 对话</td>
+            </tr>
+            <tr>
+              <td><strong>第三方云端健康看板</strong><br><span class="small">云端托管接口</span></td>
+              <td>经外部服务器自动同步</td>
+              <td>受限于厂商固定接口</td>
+              <td>上传至第三方账号与远程数据库</td>
+            </tr>
+            <tr>
+              <td><strong>健康坞本地档案 + 本机 MCP</strong><br><span class="small">健康坞 1.3 已上线</span></td>
+              <td><strong>蓝牙与局域网后台自动同步</strong></td>
+              <td><strong>按需下钻</strong>：7/30/90 天基线、单日峰值心率、睡眠分期、运动明细</td>
+              <td><strong>Mac 本地普通文件 + 本机 MCP</strong>，仅查询结果发给你选用的 AI</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="how-to-connect" class="section-block">
+      <h2>4 种接入方式（从最简单到进阶）</h2>
+      <p class="muted" style="margin:6px 0 18px">
+        以下操作与健康坞 Mac 1.3 设置页一一对应。想先快速提问就用方式 1；想在任意工作目录或对话窗口里都能查健康数据，开启方式 2 的本地 MCP。
+      </p>
+
+      <div class="card" style="margin-bottom:18px">
+        <h3>1. 最简单：把健康档案当项目</h3>
+        <p class="muted" style="margin:6px 0 0">
+          不需要改任何配置文件。打开健康坞 Mac 版，进入 <strong>设置 → AI 工作区 →「开始用 AI 分析」</strong>。页面会显示你的健康档案路径（例如 <code>~/Documents/健康坞</code> 或 <code>~/Documents/HealthDock</code>），并提供三个按钮：<strong>「打开 &lt;应用&gt;」</strong>、<strong>「复制开场白」</strong>、<strong>「在 Finder 中显示」</strong>。
+        </p>
+        <ol style="padding-left:20px;margin:12px 0 0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+          <li>在 <strong>Claude Code</strong>、<strong>Claude 桌面版的 Code 页</strong>、<strong>Codex</strong>（含 ChatGPT 桌面版里的 Codex）、<strong>Antigravity</strong> 或 <strong>Cursor</strong> 中，把健康档案文件夹选成项目。</li>
+          <li>点健康坞里的 <strong>「复制开场白」</strong>，粘贴给 AI 后直接提问。</li>
+          <li>健康档案目录里自带 <code>AGENTS.md</code> 和 <code>CLAUDE.md</code>，AI 会自动读取目录结构与字段规则。</li>
+        </ol>
+      </div>
+
+      <div class="card" style="margin-bottom:18px">
+        <h3>2. 进阶：本地 MCP，在任何项目里都能查</h3>
+        <p class="muted" style="margin:6px 0 0">
+          开启本地 MCP 后，不用专门切到健康档案文件夹，在日常写代码或聊天的窗口里随时都能查。
+        </p>
+        <ol style="padding-left:20px;margin:12px 0 0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+          <li>在健康坞 Mac 版进入 <strong>设置 → AI 工作区</strong>，打开 <strong>「允许本机 AI 读取健康数据（本地 MCP）」</strong>。</li>
+          <li>在 <strong>「连接你的 AI」</strong> 中选中对应的客户端卡片，点击 <strong>「复制给 &lt;客户端&gt;，让它自己配置」</strong>。</li>
+          <li>把复制好的提示词粘贴给这个 AI。<strong>Claude 桌面版特别说明：</strong>对话页本身不能修改本地文件，请把 Claude Desktop 卡片复制出的提示词粘贴给 <strong>Claude Code</strong>、<strong>Claude 桌面版的 Code 页</strong> 或 <strong>Codex</strong> 代改配置。</li>
+          <li>AI 会先把原有配置文件备份成 <code>.bak</code>，只新增 <code>healthdock</code> 一项，不破坏你原有的其他配置。</li>
+          <li>重启对应客户端，然后直接说：<em>「用健康坞查一下我最近的状态」</em>。（Claude 桌面版对话页首次调用时会弹出确认，选 <strong>「允许一次」</strong> 或 <strong>「始终允许」</strong> 即可。）</li>
+        </ol>
+        <p class="muted" style="margin:12px 0 0">
+          <strong>Cursor、VS Code：</strong>在客户端卡片里直接提供 <strong>一键安装（Deep Link）</strong>，点击即可拉起安装。
+        </p>
+        <div class="card-subtle" style="margin-top:14px">
+          <h4 style="margin:0 0 6px;font-size:15px">连上 MCP 后，直接用 6 个现成分析</h4>
+          <p class="muted" style="margin:0">
+            内置 6 个常用分析模板：<strong>周回顾</strong>、<strong>睡眠回顾</strong>、<strong>恢复检查</strong>、<strong>训练负荷</strong>、<strong>身体趋势</strong>、<strong>就诊准备</strong>（用于梳理个人指标与就诊提问清单，不构成医疗建议或诊断）。
+          </p>
+          <ul style="padding-left:20px;margin:8px 0 0;display:grid;gap:6px;font-size:14px;color:var(--ink2)">
+            <li><strong>Claude Code 与 Claude 桌面版 Code 页：</strong>输入框直接输入 <code>/</code> 即可选择调用。</li>
+            <li><strong>Claude 桌面版对话页：</strong>点输入框里的 <strong>「+」→「插件」</strong>（显示为「周回顾」「睡眠回顾」等）。</li>
+            <li><strong>Codex（CLI 与 ChatGPT 桌面版里的 Codex）：</strong>不支持 <code>/</code> 调用，直接用自然语言说 <em>「做一次周回顾」</em> 即可。</li>
+          </ul>
+        </div>
+        <p class="small" style="margin:12px 0 0">
+          <strong>写入工具（记录事件、目标）默认关闭：</strong>如需让 AI 帮你记录喝酒、出差等生活事件或习惯目标，请在设置中单独打开 <strong>「允许 AI 记录事件和目标」</strong>。开启后 AI 记录前仍会先征求你的同意，且仅保存在 Mac 本地文件，绝不写回 Apple 健康。
+        </p>
+      </div>
+
+      <div style="margin-bottom:18px">
+        <h3>3. 或者手动配置</h3>
+        <p class="muted" style="margin:6px 0 14px">
+          每个客户端卡片下方的 <strong>「或者手动配置」</strong> 都保留了完整的命令、TOML 或 JSON 代码块。推荐优先使用 <code>stdio</code> 模式，由 AI 客户端按需直接拉起本地程序；如有需要，也支持本机 Streamable HTTP（<code>http://127.0.0.1:47321/mcp</code>，附带访问令牌，仅监听 <code>127.0.0.1</code>）。
+        </p>
+
+        <div class="code-window" style="margin-bottom:16px">
+          <div class="code-window-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span>Claude Code 与终端 CLI</span>
+          </div>
+          <pre class="code-body" style="font-size:12.5px"># 在 Claude Code 中注册健康坞本地 MCP（stdio 模式）
+claude mcp add --scope user healthdock -- "/Applications/HealthDock.app/Contents/MacOS/HealthDock" --mcp-stdio
+
+# 也可以不经过 MCP 客户端，直接在终端里单次查询
+HealthDock --query get_day_detail '{"date":"YYYY-MM-DD"}'</pre>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-window">
+            <div class="code-window-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span>Codex (~/.codex/config.toml)</span>
+            </div>
+            <pre class="code-body" style="font-size:12px">[mcp_servers.healthdock]
+command = "/Applications/HealthDock.app/Contents/MacOS/HealthDock"
+args = ["--mcp-stdio"]</pre>
+          </div>
+
+          <div class="code-window">
+            <div class="code-window-bar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span>Claude Desktop / Cursor (JSON)</span>
+            </div>
+            <pre class="code-body" style="font-size:12px">{
+  "mcpServers": {
+    "healthdock": {
+      "command": "/Applications/HealthDock.app/Contents/MacOS/HealthDock",
+      "args": ["--mcp-stdio"]
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>4. 网页版 AI（ChatGPT 对话、Claude 网页版等）</h3>
+        <p class="muted" style="margin:6px 0 0">
+          习惯在浏览器里用 ChatGPT、Claude 或其他网页版对话工具时，无需配置 MCP：点击 Mac 菜单栏健康坞图标里的 <strong>「复制给 AI」</strong>，直接粘贴到对话窗口即可开始分析。
+        </p>
+      </div>
+    </section>
+
+    <section id="compatibility" class="section-block">
+      <h2>客户端兼容表</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        下表按健康坞 1.3 在 macOS 上的实测结果整理；Cursor 与 VS Code 通过设置页内的一键安装（Deep Link）接入。
+      </p>
+      <div class="card" style="padding:18px 20px">
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>客户端</th>
+                <th>推荐连接方式</th>
+                <th>能力支持</th>
+                <th>状态与说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Claude Code</strong></td>
+                <td>复制提示词自动配置 / 手动命令 / 档案当项目</td>
+                <td>✅ 查询 + 6 个分析（<code>/</code>）</td>
+                <td>已实测</td>
+              </tr>
+              <tr>
+                <td><strong>Claude 桌面版（Code 页）</strong></td>
+                <td>复制提示词自动配置 / 档案当项目</td>
+                <td>✅ 查询 + 6 个分析（<code>/</code>）</td>
+                <td>已实测</td>
+              </tr>
+              <tr>
+                <td><strong>Claude 桌面版（对话页）</strong></td>
+                <td>复制 Claude Desktop 提示词贴给 Claude Code、Code 页或 Codex 代改配置</td>
+                <td>✅ 查询 + 6 个分析</td>
+                <td>已实测；重启后首次调用问「允许一次 / 始终允许」，6 个分析在输入框「+」→「插件」</td>
+              </tr>
+              <tr>
+                <td><strong>Codex CLI</strong></td>
+                <td>复制提示词自动配置 / 手动 TOML / 档案当项目</td>
+                <td>✅ 工具可用（<code>/</code> 不可用）</td>
+                <td>已实测；直接说「做一次周回顾」等即可</td>
+              </tr>
+              <tr>
+                <td><strong>ChatGPT 桌面版里的 Codex</strong></td>
+                <td>复用 Codex 配置 / 档案当项目</td>
+                <td>✅ 工具可用（<code>/</code> 不可用）</td>
+                <td>已实测；直接用自然语言提问</td>
+              </tr>
+              <tr>
+                <td><strong>Antigravity 桌面版</strong></td>
+                <td>「其他 AI」卡片的提示词自动配置 / 档案当项目</td>
+                <td>✅ 查询 + 6 个分析</td>
+                <td>已实测</td>
+              </tr>
+              <tr>
+                <td><strong>agy CLI</strong></td>
+                <td>「其他 AI」卡片的提示词自动配置 / <code>agy mcp add</code></td>
+                <td>✅ 查询 + 6 个分析</td>
+                <td>已实测</td>
+              </tr>
+              <tr>
+                <td><strong>Cursor</strong></td>
+                <td>一键安装（Deep Link）/ 档案当项目 / 手动 JSON</td>
+                <td>—</td>
+                <td>支持一键安装，未实测</td>
+              </tr>
+              <tr>
+                <td><strong>VS Code</strong></td>
+                <td>一键安装（Deep Link）/ 手动配置</td>
+                <td>—</td>
+                <td>支持一键安装，未实测</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>内置 MCP 工具一览</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        MCP 读取的底层数据都是你 Mac 健康档案里的普通文件（<code>context.md</code>、<code>daily/YYYY/YYYY-MM-DD.json</code>、<code>archive/</code>、<code>routes/*.json</code>、<code>ecg/*.json</code>、<code>journal/</code> 以及 <code>CLAUDE.md</code> / <code>AGENTS.md</code> / <code>DATA.md</code>），目录说明见<a href="../mac/">Mac 客户端介绍</a>。缺失字段表示当天无记录（绝不填 <code>0</code>）；若同时佩戴 Apple Watch 和智能戒指，每晚睡眠按单一主数据源合并，可在设置中调整。
+      </p>
+      <div class="card" style="padding:18px 20px">
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>工具名称</th>
+                <th>权限</th>
+                <th>用途</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>get_health_context</code></td>
+                <td>只读</td>
+                <td>获取近 7 天、30 天、90 天核心指标及个人基线对比摘要。</td>
+              </tr>
+              <tr>
+                <td><code>query_daily_range</code></td>
+                <td>只读</td>
+                <td>按起止日期范围拉取每日汇总指标。</td>
+              </tr>
+              <tr>
+                <td><code>get_day_detail</code></td>
+                <td>只读</td>
+                <td>查看单日明细，例如当天最高心率及具体发生时间。</td>
+              </tr>
+              <tr>
+                <td><code>get_metric_series</code></td>
+                <td>只读</td>
+                <td>拉取单个健康指标按日期排列的时间序列。</td>
+              </tr>
+              <tr>
+                <td><code>get_sleep_stages</code></td>
+                <td>只读</td>
+                <td>查看指定夜晚的深睡、REM、核心睡眠与中途清醒分段。</td>
+              </tr>
+              <tr>
+                <td><code>list_workouts</code></td>
+                <td>只读</td>
+                <td>列出体能训练记录、时长与运动类型信息。</td>
+              </tr>
+              <tr>
+                <td><code>list_events</code> / <code>list_goals</code></td>
+                <td>只读</td>
+                <td>读取本地档案中已记录的生活事件与个人习惯目标。</td>
+              </tr>
+              <tr>
+                <td><code>log_event</code>、<code>delete_event</code>、<br><code>set_goal</code>、<code>deactivate_goal</code></td>
+                <td><strong>可选写入</strong><br><span class="small">（默认关闭）</span></td>
+                <td>需单独打开设置里的 <strong>「允许 AI 记录事件和目标」</strong>，且 AI 记录前会先询问你。仅写入本地 <code>events/YYYY-MM.jsonl</code> 与 <code>goals.json</code>，<strong>绝不写回 Apple 健康</strong>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>使用示例：询问昨天最高心率出现的时间</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        在 Claude Code、Claude 桌面版或 Codex 中提问：<em>「昨天我心率最高是什么时候？当时在运动吗？」</em> AI 会直接调用本机 <code>get_day_detail</code>（必要时再调 <code>list_workouts</code>），下面是一个合成示例（非真实个人数据）：
+      </p>
+      <div class="code-window">
+        <div class="code-window-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>本地 MCP 调用与返回（合成示例，非真实数据）</span>
+        </div>
+        <pre class="code-body" style="font-size:12px">用户：「昨天我心率最高是什么时候？整体状态怎么样？」
+
+→ 助手调用 healthdock.get_day_detail({"date": "2026-11-21"})
+
+← 本机 MCP 返回（合成示例）：
+{
+  "date": "2026-11-21",
+  "resting_hr_avg": 56,
+  "hrv_sdnn_ms": 62,
+  "heart_rate_max": 171,
+  "heart_rate_max_at": "2026-11-21T17:38:12+08:00",
+  "steps": 11280,
+  "sleep_min": 450,
+  "workouts": [
+    { "type": "Outdoor Run", "start": "17:12", "end": "17:54", "duration_min": 42 }
+  ]
+}
+
+助手：「昨天（11 月 21 日）最高心率 171 bpm 出现在 17:38，正好在你 17:12–17:54 的
+42 分钟户外跑中间。全天静息心率 56 bpm，HRV 均值 62 ms，睡眠 7.5 小时。」</pre>
+      </div>
+      <p class="small" style="margin:12px 0 0">
+        除按需问答外，每天早上同步完成后，Mac 还会在本机按你自己的基线自动生成一份日报，系统通知里不含任何健康数值（英文详细说明见 <a href="../../en/ai-daily-health-report/">Daily Health Report</a> 与 <a href="../../en/log-life-events-health-data/">Life Events &amp; Goals</a>）。
+      </p>
+    </section>
+
+    <section class="section-block card">
+      <h2>隐私边界与使用说明</h2>
+      <p class="muted" style="margin:8px 0 0">
+        健康坞的 iPhone 到 Mac 同步仅走蓝牙与局域网 Wi-Fi 加密直传，无账号、无服务器、无统计埋点。本地 MCP 服务<strong>只在你的 Mac 本机运行</strong>（通过本地 <code>stdio</code> 或 <code>127.0.0.1</code>），健康坞自身不会向任何外部服务器上传数据。
+      </p>
+      <p class="muted" style="margin:12px 0 0">
+        <strong>关于 AI 服务商的隐私边界：</strong>当你使用 Claude、Codex、Antigravity、Cursor 等 AI 客户端调用 MCP 或读取档案目录时，<strong>返回给该客户端的查询内容会发送到你所选择的 AI 服务商</strong>（除非你运行纯离线本地模型），并受该服务商隐私政策约束。健康坞仅用于整理个人健康记录与日常趋势回顾，不提供医疗建议，也不能替代专业医生的判断。完整说明请查阅<a href="../../privacy.html">隐私政策</a>。
+      </p>
+    </section>
+
+    <div id="get-apps" class="funnel-banner">
+      <div class="funnel-copy">
+        <h3>下载健康坞，在 Mac 上把健康档案接入你的 AI</h3>
+        <p>
+          中国区和海外 App Store 均已上架（欧盟除外）。Mac 版免费；iPhone 版 7 天免费试用，之后年订 ¥28 或一次性买断 ¥98（中国区 App Store 价格）。也可以先用<a href="../">免费网页转换工具</a>体验本地生成的 <code>context.md</code>。
+        </p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-width:340px;flex:1 1 260px">
+        <div class="btn-row">
+          <a class="btn btn-primary btn-sm" href="https://apps.apple.com/cn/app/apple-store/id6835269846?pt=129807629&amp;ct=site-zh&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 iPhone 版</a>
+          <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/cn/app/apple-store/id6835271429?pt=129807629&amp;ct=site-zh&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 Mac 版（免费）</a>
+        </div>
+        <p class="waitlist-note" style="margin:0">中国区和海外 App Store 均已上架（欧盟除外）。</p>
+      </div>
+    </div>
+
+    <section id="faq" class="section-block">
+      <h2>常见问题</h2>
+      <details class="faq-item">
+        <summary>把健康档案当项目和开启本地 MCP，我应该先用哪个？</summary>
+        <p>想零配置直接提问，先用「把健康档案当项目」：在健康坞设置 → AI 工作区 →「开始用 AI 分析」中复制开场白，在 Claude Code、Claude 桌面版 Code 页、Codex、Antigravity 或 Cursor 里打开健康档案目录（如 <code>~/Documents/健康坞</code>）即可。需要平时在任意项目里随时问健康状态时，再打开本地 MCP。</p>
+      </details>
+      <details class="faq-item">
+        <summary>为什么 Claude 桌面版对话页不能直接贴提示词给自己配置？</summary>
+        <p>Claude 桌面版的对话页没有修改本机配置文件的权限。把 Claude Desktop 卡片里的「复制给 Claude Desktop，让它自己配置」提示词贴给 Claude Code、Claude 桌面版的 Code 页或 Codex，它会先备份原配置为 <code>.bak</code> 再添加 <code>healthdock</code>。重启 Claude 桌面版后，对话页即可正常调用，首次调用时选择「允许一次 / 始终允许」。</p>
+      </details>
+      <details class="faq-item">
+        <summary>6 个现成分析在各个客户端里怎么调用？</summary>
+        <p>健康坞提供周回顾、睡眠回顾、恢复检查、训练负荷、身体趋势、就诊准备 6 个分析。在 Claude Code 和 Claude 桌面版 Code 页输入 <code>/</code> 选择；在 Claude 桌面版对话页点输入框里的「+」→「插件」；Codex（含 ChatGPT 桌面版里的 Codex）不支持 <code>/</code>，直接说「做一次周回顾」即可。</p>
+      </details>
+      <details class="faq-item">
+        <summary>AI 会不会在没问我的情况下改写健康记录或写入 Apple 健康？</summary>
+        <p>不会。健康坞在 iPhone 端只读取 Apple 健康，从不写回。MCP 的写入工具（记录事件、目标）默认关闭，只有你在设置里单独打开「允许 AI 记录事件和目标」后才可用，而且 AI 记录前会先询问你，记录内容只写入你 Mac 本地健康档案文件夹里的 <code>events/YYYY-MM.jsonl</code> 和 <code>goals.json</code>。</p>
+      </details>
+      <details class="faq-item">
+        <summary>使用本地 MCP 后，数据还会发到云端 AI 吗？</summary>
+        <p>健康坞本身没有服务器，MCP 只在你的 Mac 本机运行。但当 AI 客户端调用 MCP 工具获取健康数据后，这些查询结果会发给该客户端背后使用的 AI 服务商，并受对应服务商的隐私政策约束。更多细节见<a href="../../privacy.html">隐私政策</a>。</p>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 健康坞 HealthDock · 纯本地 Apple 健康工具</div>
+      <div class="footer-disclaimer">本站与 Apple、Anthropic、OpenAI、Google 等公司无隶属关系。Apple 健康（Apple Health）是 Apple Inc. 的商标，其他产品名称归各自所有者。</div>
+      <div class="footer-links">
+        <a href="../">在线转换工具</a>
+        <a href="../mac/">Mac 客户端</a>
+        <a href="../../privacy.html">隐私政策</a>
+        <a href="../../llms.txt">llms.txt</a>
+        <a href="../../en/apple-health-mcp/" hreflang="en">English</a>
+        <a href="../../terms.html">服务条款</a>
+        <a href="../../refund.html">退款政策</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
