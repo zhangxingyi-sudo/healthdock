@@ -97,6 +97,7 @@ a:hover { text-decoration: underline; }
   background: linear-gradient(90deg, var(--a), var(--b));
   color: #fff;
   font-weight: 600;
+  white-space: nowrap;
 }
 .nav-links .nav-cta:hover { color: #fff; opacity: 0.92; }
 
@@ -236,6 +237,15 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.hero-app-note {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.hero-app-note a {
+  text-decoration: underline;
 }
 
 /* Cards & Grids */
@@ -441,6 +451,11 @@ textarea { width: 100%; resize: vertical; min-height: 64px; }
   margin-bottom: 18px;
 }
 @media (max-width: 680px) {
+  .topbar-inner { padding: 10px max(16px, env(safe-area-inset-left)); gap: 8px 12px; }
+  .nav-links { gap: 6px 12px; font-size: 13px; }
+  .nav-links a { white-space: nowrap; }
+  .nav-links .nav-cta { padding: 5px 11px; }
+  #app-sync { scroll-margin-top: 132px; }
   .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .stat-box {
@@ -637,6 +652,29 @@ tr:last-child td { border-bottom: 0; }
 }
 .waitlist-note.is-ok { color: var(--good); font-weight: 600; }
 .waitlist-note.is-err { color: var(--warn); }
+
+#app-sync {
+  flex-direction: column;
+  align-items: stretch;
+}
+#app-sync .funnel-copy,
+#app-sync .waitlist-form {
+  max-width: none;
+}
+#app-sync .waitlist-form {
+  flex: none;
+}
+#app-sync .btn-row {
+  flex-wrap: nowrap;
+}
+#app-sync .btn-row .btn {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  #app-sync .btn-row {
+    flex-wrap: wrap;
+  }
+}
 
 /* FAQ Accordion */
 details.faq-item {
