@@ -1153,6 +1153,11 @@ footer.site-footer {
   line-height: 1.45;
 }
 
+.fr-return-hint {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+}
+
 .fr-notice-ok {
   background: color-mix(in srgb, var(--good) 12%, var(--bg-elev));
   border: 1px solid color-mix(in srgb, var(--good) 35%, var(--line));
@@ -1457,6 +1462,9 @@ footer.site-footer {
     margin: 0 !important;
     background: #ffffff !important;
     color: #111111 !important;
+    /* Tile, table and chart colors must survive the browser's default "no background graphics" setting. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   html.fr-has-report .fr-page {
@@ -1467,6 +1475,39 @@ footer.site-footer {
     border-radius: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
+  }
+
+  /* Cover: one dark sheet. 236mm fits both A4 and US Letter inside the 14mm page margins. */
+  html.fr-has-report .fr-cover-page {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 236mm;
+    padding: 30mm 16mm 12mm !important;
+    border-radius: 10px !important;
+    background: #0b1b33 !important;
+    color: #ffffff !important;
+  }
+
+  html.fr-has-report .fr-cover-title {
+    font-size: 30pt;
+    margin-bottom: 8mm;
+  }
+
+  html.fr-has-report .fr-cover-page .fr-cover-line {
+    font-size: 13pt;
+    color: #c9d6ea !important;
+  }
+
+  html.fr-has-report .fr-cover-page .fr-cover-disclaimer {
+    border-top-color: #2a3d5c;
+    color: #9fb0c4 !important;
+  }
+
+  html.fr-has-report .fr-cover-page .fr-page-footer {
+    margin-top: auto;
+    border-top-color: #2a3d5c;
+    color: #9fb0c4 !important;
   }
 
   html.fr-has-report .fr-page + .fr-page {
@@ -1485,8 +1526,8 @@ footer.site-footer {
 
   html.fr-has-report .fr-stat-item,
   html.fr-has-report .fr-chart-card {
-    background: #ffffff !important;
-    border: 1px solid #cccccc !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
     color: #111111 !important;
   }
 
@@ -1559,25 +1600,32 @@ footer.site-footer {
     padding-top: 6px;
   }
 
+  /* Same palette as the sample preview shown before purchase. */
   html.fr-has-report .fr-svg-axis {
-    stroke: #666666 !important;
+    stroke: #94a3b8 !important;
   }
 
   html.fr-has-report .fr-svg-grid {
-    stroke: #cccccc !important;
+    stroke: #cbd5e1 !important;
   }
 
   html.fr-has-report .fr-svg-line {
-    stroke: #111111 !important;
+    stroke: #4f6bff !important;
   }
 
   html.fr-has-report .fr-svg-dot,
   html.fr-has-report .fr-svg-bar {
-    fill: #222222 !important;
+    fill: #4f6bff !important;
   }
 
   html.fr-has-report .fr-svg-tick {
-    fill: #333333 !important;
+    fill: #475569 !important;
+  }
+
+  /* Keeps a chart block on one sheet, so the last chart is not left alone on the next one. */
+  html.fr-has-report .fr-charts-grid {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   html.fr-has-report #fr-report {

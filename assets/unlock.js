@@ -259,6 +259,19 @@ const DODO = {
 
   const ready = init();
 
+  // Checkout opens in a new tab. When that tab stores the license, the tab that still holds the
+  // loaded export unlocks too. Reads local storage only; makes no request.
+  if (mode !== 'off' && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', (ev) => {
+      if (ev.key !== STORAGE_KEY) return;
+      const nowUnlocked = Boolean(readStoredRecord());
+      if (nowUnlocked === unlocked) return;
+      unlocked = nowUnlocked;
+      lastNotice = nowUnlocked ? 'unlocked' : null;
+      notify();
+    });
+  }
+
   const api = {
     getMode: () => mode,
     isUnlocked: () => unlocked,

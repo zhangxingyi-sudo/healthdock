@@ -434,7 +434,11 @@ function runUnlockInVm(opts = {}) {
     }
   }
 
+  const windowListeners = {};
   const sandbox = {
+    addEventListener(type, fn) {
+      (windowListeners[type] = windowListeners[type] || []).push(fn);
+    },
     fetch: fakeFetch,
     localStorage: storage,
     location: loc,
@@ -475,6 +479,8 @@ function runUnlockInVm(opts = {}) {
     events,
     fetchCalls,
     getSearchReadCount: () => searchReadCount,
+    dispatch: (type, ev) => (windowListeners[type] || []).forEach((fn) => fn(ev)),
+    listenerCount: (type) => (windowListeners[type] || []).length,
   };
 }
 
@@ -709,6 +715,40 @@ await test('unlock.js revalidation after >30 days handles valid:true, valid:fals
   await envErr.api.ready;
   assert.equal(envErr.api.isUnlocked(), true);
   assert.equal(JSON.parse(envErr.storage.getItem('hd_full_report')).checkedAt, thirtyOneDaysAgo);
+});
+
+// 13. Checkout runs in a second tab; the tab holding the loaded export follows it through the storage event
+await test('unlock.js follows a license stored or removed by another tab, without any fetch', async () => {
+  const env = runUnlockInVm({ hostname: 'gethealthdock.com' });
+  await env.api.ready;
+  assert.equal(env.api.isUnlocked(), false);
+  const snapshots = [];
+  env.api.subscribe((snap) => snapshots.push(snap));
+
+  // Unrelated keys are ignored
+  env.dispatch('storage', { key: 'something_else' });
+  assert.equal(snapshots.length, 0);
+
+  // Other tab activated and stored the record
+  env.storage.setItem('hd_full_report', JSON.stringify({ key: 'KEY-OTHER-TAB', instanceId: 'lki_other', checkedAt: Date.UTC(2026, 11, 9) }));
+  env.dispatch('storage', { key: 'hd_full_report' });
+  assert.equal(env.api.isUnlocked(), true);
+  assert.equal(env.api.getLastNotice(), 'unlocked');
+  assert.equal(snapshots.length, 1);
+  assert.equal(snapshots[0].unlocked, true);
+
+  // Other tab removed the record (license no longer valid)
+  env.storage.removeItem('hd_full_report');
+  env.dispatch('storage', { key: 'hd_full_report' });
+  assert.equal(env.api.isUnlocked(), false);
+  assert.equal(snapshots.length, 2);
+
+  assert.equal(env.fetchCalls.length, 0);
+
+  // Off mode registers no listener
+  const off = runUnlockInVm({ unlockMode: 'off', hostname: 'gethealthdock.com' });
+  await off.api.ready;
+  assert.equal(off.listenerCount('storage'), 0);
 });
 
 assert.deepEqual(securityViolations, [], 'unlock.js made a request outside the allowed endpoints or fields');

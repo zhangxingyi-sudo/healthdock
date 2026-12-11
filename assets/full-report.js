@@ -149,6 +149,7 @@
         keyPlaceholder: '粘贴你的授权码',
         unlockBtn: '解锁',
         unlockSuccess: '完整报告已在当前浏览器解锁。',
+        returnToTabHint: '如果付款前已经在另一个标签页载入了导出文件，回到那个标签页就能直接生成报告，不用重新选择文件。',
         invalidKey: '授权码无效，请核对确认邮件中的授权码，或发邮件至 support@gethealthdock.com。',
         limitReached: '该授权码已达到 5 个浏览器或设备的激活上限，发邮件至 support@gethealthdock.com 即可重置。',
         comingSoon: '暂未开放',
@@ -213,6 +214,7 @@
         keyPlaceholder: 'Paste your license key',
         unlockBtn: 'Unlock',
         unlockSuccess: 'Full Report unlocked on this browser.',
+        returnToTabHint: 'If you loaded your export in another tab before paying, go back to that tab to generate the report. No need to pick the file again.',
         invalidKey: 'Invalid license key. Check your confirmation email or contact support@gethealthdock.com.',
         limitReached: 'This license key has reached its 5-device limit. Email support@gethealthdock.com to have it reset.',
         comingSoon: 'Coming Soon',
@@ -966,6 +968,9 @@
         const okBox = el('p', 'fr-notice fr-notice-ok', COPY.unlockSuccess);
         okBox.setAttribute('role', 'status');
         panel.appendChild(okBox);
+        if (!datasetState || !datasetState.hasData) {
+          panel.appendChild(el('p', 'muted fr-return-hint', COPY.returnToTabHint));
+        }
       }
 
       const actions = el('div', 'btn-row fr-actions');
@@ -995,6 +1000,12 @@
         printBtn.type = 'button';
         printBtn.id = 'frPrintBtn';
         printBtn.addEventListener('click', () => {
+          // The browser uses the page title as the PDF file name and print header.
+          const pageTitle = document.title;
+          const range = currentReport.range;
+          const span = range && range.from && range.to ? ` ${range.from.slice(0, 4)}-${range.to.slice(0, 4)}` : '';
+          window.addEventListener('afterprint', () => { document.title = pageTitle; }, { once: true });
+          document.title = COPY.reportTitle + span;
           window.print();
         });
         actions.appendChild(printBtn);
@@ -1037,6 +1048,9 @@
         if (checkoutUrl) {
           const buyLink = el('a', 'btn btn-primary fr-buy-btn', COPY.buyBtn);
           buyLink.href = checkoutUrl;
+          // New tab: a file already loaded on this page stays loaded while the buyer pays.
+          buyLink.target = '_blank';
+          buyLink.rel = 'noopener';
           buyRow.appendChild(buyLink);
         } else {
           const disabledBtn = el('button', 'btn btn-primary fr-buy-btn', COPY.comingSoon);
