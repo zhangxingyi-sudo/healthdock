@@ -4,10 +4,10 @@
  * Never sends health data, file names, stats, or email addresses.
  */
 
-const UNLOCK_MODE = 'off';            // 'off' | 'test' | 'live'. Stays 'off' until the payment account is approved.
+const UNLOCK_MODE = 'live';           // 'off' | 'test' | 'live'. Live since 2026-12-11 (payment account approved).
 const DODO = {
   test: { api: 'https://test.dodopayments.com', checkout: 'https://test.checkout.dodopayments.com/buy/', product: 'pdt_0Ntik79J8tyqBZ4RYI88x' },
-  live: { api: 'https://live.dodopayments.com', checkout: 'https://checkout.dodopayments.com/buy/', product: '' },
+  live: { api: 'https://live.dodopayments.com', checkout: 'https://checkout.dodopayments.com/buy/', product: 'pdt_0Ntqsi0yZT8iBaARxNG5i' },
 };
 
 (() => {

@@ -353,6 +353,7 @@ await test('worker fullReport returns error without cache and report after sampl
 const unlockCode = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'unlock.js'), 'utf8');
 const ALLOWED_BODY_KEYS = new Set(['license_key', 'name', 'license_key_instance_id']);
 const TEST_API_PREFIX = 'https://test.dodopayments.com/licenses/';
+const LIVE_API_PREFIX = 'https://live.dodopayments.com/licenses/';
 
 function makeStorage(initial = {}) {
   const store = new Map(Object.entries(initial));
@@ -407,7 +408,9 @@ function runUnlockInVm(opts = {}) {
 
     // Record rule violations instead of throwing here: unlock.js catches fetch errors,
     // so an assert inside fetch would be swallowed. Checked once at the end of the file.
-    if (!String(url).startsWith(TEST_API_PREFIX)) securityViolations.push(`Unexpected fetch URL: ${url}`);
+    if (!String(url).startsWith(TEST_API_PREFIX) && !String(url).startsWith(LIVE_API_PREFIX)) {
+      securityViolations.push(`Unexpected fetch URL: ${url}`);
+    }
     let parsedBody = {};
     try {
       parsedBody = JSON.parse(init.body);
@@ -458,7 +461,13 @@ function runUnlockInVm(opts = {}) {
   sandbox.globalThis = sandbox;
 
   vm.createContext(sandbox);
-  vm.runInContext(unlockCode, sandbox, { filename: 'assets/unlock.js' });
+  // opts.unlockMode swaps the UNLOCK_MODE constant so the off switch stays tested while the file ships as live.
+  let code = unlockCode;
+  if (opts.unlockMode) {
+    code = code.replace(/const UNLOCK_MODE = '[a-z]+';/, `const UNLOCK_MODE = '${opts.unlockMode}';`);
+    assert.ok(code.includes(`const UNLOCK_MODE = '${opts.unlockMode}';`), 'UNLOCK_MODE constant not found');
+  }
+  vm.runInContext(code, sandbox, { filename: 'assets/unlock.js' });
 
   return {
     api: sandbox.HealthDockUnlock,
@@ -472,6 +481,7 @@ function runUnlockInVm(opts = {}) {
 // 7. unlock.js: off mode makes no fetch, does not read URL params
 await test('unlock.js off mode never calls fetch and does not read location.search', async () => {
   const env = runUnlockInVm({
+    unlockMode: 'off',
     hostname: 'gethealthdock.com',
     search: '?status=succeeded&license_key=KEY123&email=user@example.com&payment_id=pay_1',
   });
@@ -490,13 +500,38 @@ await test('unlock.js ignores hd_unlock_mode=test on non-localhost hostnames', a
     const env = runUnlockInVm({
       hostname: host,
       storage: { hd_unlock_mode: 'test' },
-      search: '?status=succeeded&license_key=KEY123',
     });
     await env.api.ready;
-    assert.equal(env.api.getMode(), 'off', `host ${host} must stay off`);
+    assert.equal(env.api.getMode(), 'live', `host ${host} must not switch to test`);
     assert.equal(env.fetchCalls.length, 0);
-    assert.equal(env.getSearchReadCount(), 0);
+    assert.ok(env.api.getCheckoutUrl().startsWith('https://checkout.dodopayments.com/buy/pdt_0Ntqsi0yZT8iBaARxNG5i?'));
   }
+});
+
+// 8b. unlock.js: shipped file is live; redirect return activates against the live API only
+await test('unlock.js live mode activates against live API and builds live checkout URL', async () => {
+  assert.ok(unlockCode.includes("const UNLOCK_MODE = 'live';"), 'shipped unlock.js must be live');
+  const env = runUnlockInVm({
+    hostname: 'gethealthdock.com',
+    search: '?status=succeeded&license_key=LIC_LIVE_1&email=buyer@example.com&payment_id=pay_1',
+    fetchHandler: async (url, init, body) => {
+      assert.equal(url, 'https://live.dodopayments.com/licenses/activate');
+      assert.deepEqual(Object.keys(body).sort(), ['license_key', 'name']);
+      return { status: 201, ok: true, async json() { return { id: 'lki_live_001' }; } };
+    },
+  });
+  await env.api.ready;
+  assert.equal(env.api.getMode(), 'live');
+  assert.equal(env.api.isUnlocked(), true);
+  assert.equal(env.fetchCalls.length, 1);
+  assert.equal(env.fetchCalls[0].url, 'https://live.dodopayments.com/licenses/activate');
+  const rawStored = env.storage.getItem('hd_full_report');
+  assert.equal(rawStored.includes('buyer@example.com'), false);
+  assert.equal(
+    env.api.getCheckoutUrl(),
+    'https://checkout.dodopayments.com/buy/pdt_0Ntqsi0yZT8iBaARxNG5i?quantity=1&redirect_url=' +
+      encodeURIComponent('https://gethealthdock.com/en/tools/apple-health-year-in-review/')
+  );
 });
 
 // 9. unlock.js: redirect return clears URL BEFORE fetch, discards email/payment_id, saves on 201
