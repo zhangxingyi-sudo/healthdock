@@ -13,11 +13,13 @@
   const Text = () => (isNode ? require('./year-card-text.js') : root.YearCardText);
 
   /* ---------- fonts ---------- */
-  const F_DISPLAY = '"Avenir Next Condensed", "Bahnschrift Condensed", "Roboto Condensed", "Arial Narrow", sans-serif';
-  const F_ZH = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
+  // "HD Card ..." are the small bundled fonts (assets/fonts, same origin). loadFonts() fetches one only where the
+  // system font before it in the stack is missing, so Apple devices keep Avenir Next Condensed and Didot.
+  const F_DISPLAY = '"Avenir Next Condensed", "HD Card Display", "Bahnschrift Condensed", "Roboto Condensed", "Arial Narrow", sans-serif';
+  const F_ZH = '"HD Card CJK", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
   const F_MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace';
   const F_MONO_ZH = 'ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", monospace';
-  const F_SERIF = 'Didot, "Bodoni 72", Georgia, serif';
+  const F_SERIF = 'Didot, "Bodoni 72", "HD Card Serif", Georgia, serif';
   const F_SERIF_ZH = '"Songti SC", "STSong", serif';
 
   /* ---------- color schemes ---------- */
@@ -254,8 +256,8 @@
       if (it.p.shadow) setShadow(ctx, it.p.shadow, 0, 10, 40);
       ctx.fillText(it.t, cx, y);
       if (it.p.shadow) clearShadow(ctx);
-      if (it.p.kind === 'display' && it.cjk) {
-        // Heavy Chinese: same-color stroke on top of the fill (~4% of the font size).
+      if (it.p.kind === 'display' && it.cjk && !cjkHeavyLoaded) {
+        // No heavy Chinese font available: same-color stroke on top of the fill (~4% of the font size).
         ctx.strokeStyle = it.p.color;
         ctx.lineWidth = it.s * 0.04;
         ctx.lineJoin = 'round';
@@ -1103,6 +1105,44 @@
     return layers.join(', ');
   }
 
+  /* ---------- bundled fonts ---------- */
+  let cjkHeavyLoaded = false;
+  let fontsPromise = null;
+
+  function hasLocalFont(family, weight) {
+    const ctx = root.document.createElement('canvas').getContext('2d');
+    const probe = 'HdCard 0123 RQGS';
+    ctx.font = `${weight} 72px monospace`;
+    const base = ctx.measureText(probe).width;
+    ctx.font = `${weight} 72px "${family}", monospace`;
+    return ctx.measureText(probe).width !== base;
+  }
+
+  // Resolves to true when at least one bundled font was loaded, so the caller knows to draw again.
+  function loadFonts(assetsBase, lang) {
+    if (fontsPromise) return fontsPromise;
+    if (isNode || !root.document || !root.document.fonts || typeof root.FontFace !== 'function') {
+      fontsPromise = Promise.resolve(false);
+      return fontsPromise;
+    }
+    const jobs = [];
+    const add = (family, file, desc, done) => {
+      const face = new root.FontFace(family, `url("${assetsBase}fonts/${file}")`, desc);
+      jobs.push(face.load().then(() => {
+        root.document.fonts.add(face);
+        if (done) done();
+        return true;
+      }).catch(() => false));
+    };
+    if (!hasLocalFont('Avenir Next Condensed', 800)) add('HD Card Display', 'card-display.woff', { weight: '100 900' });
+    if (lang !== 'zh' && !hasLocalFont('Didot', 400) && !hasLocalFont('Bodoni 72', 400)) {
+      add('HD Card Serif', 'card-serif-italic.woff', { style: 'italic', weight: '100 900' });
+    }
+    if (lang === 'zh') add('HD Card CJK', 'card-cjk-heavy.woff', { weight: '100 900' }, () => { cjkHeavyLoaded = true; });
+    fontsPromise = Promise.all(jobs).then((r) => r.some(Boolean));
+    return fontsPromise;
+  }
+
   const api = {
     THEMES,
     THEME_IDS,
@@ -1111,6 +1151,7 @@
     STORY_LOOK,
     draw,
     drawStory,
+    loadFonts,
     swatchCss,
     setCanvasFactory(fn) {
       canvasFactory = fn;

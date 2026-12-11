@@ -1116,6 +1116,16 @@
   buildPickers();
   buildStories();
 
+  // Bundled card fonts load in the background; cards already on screen are drawn again once they arrive.
+  if (cardsReady && typeof YCD.loadFonts === 'function') {
+    YCD.loadFonts(workerPath.replace(/[^/]*$/, ''), isZh ? 'zh' : 'en').then((loaded) => {
+      if (!loaded || !currentStats) return;
+      renderPickers();
+      drawCard();
+      if (cardSize === 'stories') drawStories();
+    });
+  }
+
   worker.onmessage = (e) => {
     const data = e.data || {};
     if (data.type === 'progress') {
