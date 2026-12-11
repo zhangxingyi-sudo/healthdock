@@ -820,6 +820,28 @@
     return Boolean(cardsReady && currentCard && YCC.hasStepData(currentCard));
   }
 
+  // Prefilled text for the system share sheet, built from the same numbers the cards show.
+  function buildShareText() {
+    const st = currentStats || {};
+    const km = currentCard && typeof currentCard.distanceKm === 'number' ? currentCard.distanceKm : null;
+    const unit = isZh ? 'km' : distUnit;
+    const unitName = isZh ? ' 公里' : unit === 'mi' ? ' mi' : ' km';
+    let persona = null;
+    if (currentPersona) {
+      const lines = YCT.persona.title[currentPersona.id](currentPersona.params || {});
+      persona = isZh ? lines.join('') : lines.map((w) => w.charAt(0) + w.slice(1).toLowerCase()).join(' ');
+    }
+    return YCT.ui.shareText({
+      year: currentYear,
+      days: YCC.groupDigits(st.days || 0),
+      steps: YCC.groupDigits(st.steps_total || 0),
+      distance: km !== null ? YCC.groupDigits(YCC.distanceIn(km, unit)) + unitName : null,
+      marathons: km !== null ? YCC.marathons(km) : 0,
+      workouts: st.workouts_count || 0,
+      persona,
+    });
+  }
+
   function currentStoryKinds() {
     return YCC.storyKinds(currentCard, currentStats || {}, currentPersona, includeEndCard);
   }
@@ -890,7 +912,7 @@
     }
     if (shareFiles) {
       try {
-        await navigator.share({ files, text: YCT.ui.shareText(currentYear) });
+        await navigator.share({ files, text: buildShareText() });
       } catch (err) {
         if (err && err.name !== 'AbortError') showError(err.message || String(err));
       }

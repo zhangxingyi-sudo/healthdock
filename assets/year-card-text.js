@@ -48,6 +48,12 @@
     'Functional Strength Training': 'LIFTS MOST',
   };
 
+  // Chinese persona titles exist only for these types; every other type falls back to a generic title.
+  const ZH_TYPE_TITLE = {
+    Running: '跑步', Cycling: '骑行', Walking: '步行', Hiking: '徒步', Swimming: '游泳', Yoga: '瑜伽',
+    'Traditional Strength Training': '力量', 'Functional Strength Training': '力量',
+  };
+
   const enType = (t) => String(t || 'Other').toUpperCase();
   const zhType = (t) => ZH_WORKOUTS[t] || t || ZH_WORKOUTS.Other;
   const plural = (n, one, many) => (n === 1 ? one : many);
@@ -138,7 +144,7 @@
         workoutsHours: (h) => `${h} ${plural(h, 'HOUR', 'HOURS')} IN TOTAL`,
         workoutRow: (type, n) => `${enType(type)} · ${n}`,
         endTitle: ['MAKE YOURS', 'IN 2 MINUTES'],
-        endLines: ['FREE · RUNS IN YOUR BROWSER', 'DAILY SYNC: HEALTHDOCK FOR IPHONE & MAC'],
+        endLines: ['FREE · RUNS LOCALLY IN YOUR BROWSER', 'DAILY SYNC: HEALTHDOCK FOR IPHONE & MAC'],
         endFoot: 'NOTHING UPLOADED',
       },
 
@@ -152,7 +158,12 @@
         saveOne: 'Save this one',
         saveAll: 'Save all',
         includeEnd: 'Include end card',
-        shareText: (year) => `My ${year} on foot, from my own Apple Health export. Made at gethealthdock.com/wrapped`,
+        // d: { year, days, steps, distance, marathons, workouts, persona }; steps and distance arrive formatted, missing ones are null.
+        shareText: (d) => {
+          const far = d.distance ? ` (${d.distance}${d.marathons >= 1 ? `, or ${d.marathons} ${plural(d.marathons, 'marathon', 'marathons')}` : ''})` : '';
+          const wk = d.workouts ? ` and ${d.workouts} ${plural(d.workouts, 'workout', 'workouts')}` : '';
+          return `My ${d.year} in Apple Health: ${d.steps} steps${far}${wk} across ${d.days} days. Built locally in my browser: gethealthdock.com/wrapped #AppleHealth`;
+        },
       },
     },
 
@@ -179,7 +190,7 @@
 
       poster: {
         top: (year) => `我的 ${year}`,
-        lead: '这一年我走了跑了',
+        lead: '这一年连走带跑',
         unitKm: '公里',
         unitMi: '英里',
         unitSteps: '步',
@@ -199,12 +210,12 @@
         chip: (year) => `我的 ${year} 称号`,
         eyebrow: () => '这一年，我是',
         title: {
-          month_peak: (p) => [ZH_MONTHS[p.month], '高峰型'],
-          weekend: () => ['周末', '出动派'],
-          weekday: () => ['工作日', '常走派'],
-          steady: () => ['步数', '平稳型'],
-          big_day: () => ['偶尔', '走很远'],
-          workout_type: (p) => (zhType(p.type).length <= 4 ? [zhType(p.type), '常客'] : ['训练', '常客']),
+          month_peak: (p) => [`${p.month + 1}月`, '活跃派'],
+          weekend: () => ['周末', '出门派'],
+          weekday: () => ['平日', '多走派'],
+          steady: () => ['步数', '稳定派'],
+          big_day: () => ['单日', '暴走派'],
+          workout_type: (p) => (ZH_TYPE_TITLE[p.type] ? [ZH_TYPE_TITLE[p.type], '专一派'] : ['训练', '常客']),
         },
         trait: {
           month_peak: (p) => `${p.month + 1} 月 +${p.pct}%`,
@@ -240,7 +251,7 @@
         workoutsHours: (h) => `共 ${h} 小时`,
         workoutRow: (type, n) => `${zhType(type)} · ${n}`,
         endTitle: ['做一张', '你自己的'],
-        endLines: ['免费 · 在浏览器本地生成', '每天自动同步：健康坞 IPHONE 和 MAC APP'],
+        endLines: ['免费 · 浏览器本地生成 · 不上传', '每天自动同步：健康坞 IPHONE 与 MAC 版'],
         endFoot: '数据不上传',
       },
 
@@ -248,13 +259,18 @@
         styleLabel: '卡片样式',
         themeLabel: '配色',
         styles: { orbit: '一年一圈', poster: '大数字', persona: '称号', classic: '经典' },
-        themes: { midnight: '深夜', sunset: '落日', cobalt: '钴蓝', forest: '森林', paper: '纸' },
+        themes: { midnight: '深夜', sunset: '落日', cobalt: '钴蓝', forest: '森林', paper: '素纸' },
         reasons: { no_steps: '步数记录不足 30 天', no_persona: '记录还不够，暂时没有称号' },
         stories: '连续几张',
         saveOne: '保存这一张',
         saveAll: '保存全部',
         includeEnd: '带上结尾卡',
-        shareText: (year) => `我的 ${year} 年步数和训练，用苹果健康导出文件在本地生成：gethealthdock.com/wrapped`,
+        // d: { year, days, steps, distance, marathons, workouts, persona }; steps and distance arrive formatted, missing ones are null.
+        shareText: (d) => {
+          const dist = d.distance ? `（${d.distance}）` : '';
+          const tail = d.persona ? `，年度称号是「${d.persona}」` : '';
+          return `把 ${d.year} 年苹果健康的数据导出来看了一眼：${d.days} 天走了 ${d.steps} 步${dist}${tail}。`;
+        },
       },
     },
   };
