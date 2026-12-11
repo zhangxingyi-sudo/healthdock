@@ -108,6 +108,11 @@ function computeYearReview(dataset, year) {
   let hrvQ4Sum = 0;
   let hrvQ4Days = 0;
 
+  // Share-card data: one slot per calendar day, null when the day has no step record.
+  const daysInYear = (targetYear % 4 === 0 && targetYear % 100 !== 0) || targetYear % 400 === 0 ? 366 : 365;
+  const yearStartDay = Math.round(Date.UTC(targetYear, 0, 1) / 86400000);
+  const dailySteps = new Array(daysInYear).fill(null);
+
   for (let i = 0; i < days.length; i++) {
     const d = days[i];
     if (!d || !isValidYmd(d.date) || d.date.slice(0, 4) !== yearStr) continue;
@@ -115,6 +120,10 @@ function computeYearReview(dataset, year) {
     const month = Number(d.date.slice(5, 7)); // 1..12
 
     if (v.steps !== undefined && v.steps !== null && Number.isFinite(v.steps)) {
+      const dayIdx = ymdToUtcDay(d.date) - yearStartDay;
+      if (dayIdx >= 0 && dayIdx < daysInYear) {
+        dailySteps[dayIdx] = (dailySteps[dayIdx] === null ? 0 : dailySteps[dayIdx]) + v.steps;
+      }
       stepsSum += v.steps;
       stepsCount += 1;
       if (!stepsBest || v.steps > stepsBest.value) {
@@ -290,6 +299,85 @@ function computeYearReview(dataset, year) {
     year: targetYear,
     years,
     stats,
+    card: buildYearCardData(dailySteps, stepsByMonth, yearWorkouts, distCount >= 30 ? distSum : null, targetYear),
+  };
+}
+
+/* Extra per-day / per-month data for the share cards (assets/year-card-*.js). */
+function buildYearCardData(dailySteps, stepsByMonth, yearWorkouts, distanceKm, targetYear) {
+  const daysInYear = dailySteps.length;
+  const startDow = new Date(Date.UTC(targetYear, 0, 1)).getUTCDay(); // 0=Sun..6=Sat
+
+  let bestDayIndex = null;
+  let weekendSum = 0;
+  let weekendDays = 0;
+  let weekdaySum = 0;
+  let weekdayDays = 0;
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < daysInYear; i++) {
+    const v = dailySteps[i];
+    if (v === null) continue;
+    if (bestDayIndex === null || v > dailySteps[bestDayIndex]) bestDayIndex = i;
+    const dow = (startDow + i) % 7;
+    if (dow === 0 || dow === 6) {
+      weekendSum += v;
+      weekendDays += 1;
+    } else {
+      weekdaySum += v;
+      weekdayDays += 1;
+    }
+    sum += v;
+    n += 1;
+  }
+
+  let weekendRatio = null;
+  if (weekendDays >= 8 && weekdayDays >= 8 && weekdaySum > 0) {
+    weekendRatio = (weekendSum / weekendDays) / (weekdaySum / weekdayDays);
+  }
+
+  let stepsCv = null;
+  if (n >= 30 && sum > 0) {
+    const mean = sum / n;
+    let sq = 0;
+    for (let i = 0; i < daysInYear; i++) {
+      const v = dailySteps[i];
+      if (v !== null) sq += (v - mean) * (v - mean);
+    }
+    stepsCv = Math.sqrt(sq / n) / mean;
+  }
+
+  const monthly = stepsByMonth.map((m) => ({
+    avgSteps: m.days >= 5 ? m.sum / m.days : null,
+    days: m.days,
+  }));
+
+  const byType = new Map();
+  for (let i = 0; i < yearWorkouts.length; i++) {
+    const w = yearWorkouts[i];
+    const mins = Number.isFinite(w.minutes) && w.minutes > 0 ? w.minutes : 0;
+    const typeName = w.typeName || 'Other';
+    let rec = byType.get(typeName);
+    if (!rec) {
+      rec = { typeName, count: 0, minutes: 0 };
+      byType.set(typeName, rec);
+    }
+    rec.count += 1;
+    rec.minutes += mins;
+  }
+  const workoutTypes = Array.from(byType.values())
+    .sort((a, b) => (b.count - a.count) || (b.minutes - a.minutes) || a.typeName.localeCompare(b.typeName))
+    .slice(0, 4);
+
+  return {
+    daysInYear,
+    dailySteps,
+    monthly,
+    bestDayIndex,
+    weekendRatio,
+    stepsCv,
+    workoutTypes,
+    distanceKm,
   };
 }
 

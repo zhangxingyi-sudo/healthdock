@@ -167,6 +167,31 @@
   const metricToggles = document.getElementById('metricToggles');
   const limitHint = document.getElementById('limitHint');
 
+  // New share-card styles (assets/year-card-*.js). "Classic" is the original card drawn by drawClassic().
+  const YCT = window.YearCardText ? window.YearCardText[isZh ? 'zh' : 'en'] : null;
+  const YCC = window.YearCardCore || null;
+  const YCD = window.YearCardDraw || null;
+  const cardsReady = Boolean(YCT && YCC && YCD);
+  const ycPickers = document.getElementById('ycPickers');
+  const yrLayout = document.querySelector('.yr-layout');
+  const brandIcon = document.querySelector('.topbar .brand img');
+  const STYLE_IDS = ['orbit', 'poster', 'persona', 'classic'];
+  const styleButtons = {};
+  const themeButtons = {};
+  let classicThumbSource = null;
+  let cardStyle = 'classic';
+  let styleTouched = false;
+  let cardTheme = 'midnight';
+  let themeTouched = false;
+  let currentCard = null;
+  let currentPersona = null;
+  // Story set (vertical slides)
+  const ycStories = document.getElementById('ycStories');
+  const previewCol = document.querySelector('.yr-preview-col');
+  const storyItems = [];
+  let storiesBtn = null;
+  let includeEndCard = true;
+
   // State
   let currentYear = new Date().getFullYear();
   let availableYears = [];
@@ -437,17 +462,16 @@
     return minPx;
   }
 
-  function drawCard() {
-    if (!cardCanvas) return;
+  function drawClassic(canvas, tall) {
+    if (!canvas) return;
     const W = 1080;
-    const H = cardSize === '9:16' ? 1920 : 1350;
-    if (cardCanvas.width !== W || cardCanvas.height !== H) {
-      cardCanvas.width = W;
-      cardCanvas.height = H;
+    const H = tall ? 1920 : 1350;
+    if (canvas.width !== W || canvas.height !== H) {
+      canvas.width = W;
+      canvas.height = H;
     }
-    cardCanvas.classList.toggle('is-tall', cardSize === '9:16');
 
-    const ctx = cardCanvas.getContext('2d');
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     // 1. Dark gradient background using site.css brand colors
@@ -614,12 +638,337 @@
     ctx.fillText(COPY.cardFooter, W / 2, footerY);
   }
 
-  function setSize(nextSize) {
+  /* ---------- new card styles: Orbit / Poster / Persona ---------- */
+  function cardAvailability() {
+    if (!cardsReady || !currentCard) return { orbit: 'no_steps', poster: 'no_steps', persona: 'no_steps', classic: null };
+    return YCC.templateAvailability(currentCard, currentPersona);
+  }
+
+  function activeStyle() {
+    return cardAvailability()[cardStyle] ? 'classic' : cardStyle;
+  }
+
+  function themeFor(style) {
+    return themeTouched ? cardTheme : YCD.DEFAULT_THEME[style];
+  }
+
+  function newCardOptions(style, w, h) {
+    return {
+      template: style,
+      theme: themeFor(style),
+      lang: isZh ? 'zh' : 'en',
+      unit: distUnit,
+      year: currentYear,
+      stats: currentStats || {},
+      card: currentCard,
+      persona: currentPersona,
+      width: w,
+      height: h,
+      iconImage: brandIcon,
+    };
+  }
+
+  function drawCard() {
+    if (!cardCanvas) return;
+    const stories = cardSize === 'stories';
+    if (previewCol) previewCol.classList.toggle('yc-story-mode', stories);
+    if (ycStories) ycStories.hidden = !stories;
+    if (stories) {
+      drawStories();
+      renderPickers();
+      return;
+    }
+    const tall = cardSize === '9:16';
+    const style = activeStyle();
+    if (style === 'classic') {
+      drawClassic(cardCanvas, tall);
+    } else {
+      YCD.draw(cardCanvas, newCardOptions(style, 1080, tall ? 1920 : 1350));
+    }
+    cardCanvas.classList.toggle('is-tall', tall);
+    renderPickers();
+  }
+
+  function drawThumb(id, canvas) {
+    if (!currentStats) return;
+    if (id === 'classic') {
+      if (!classicThumbSource) classicThumbSource = document.createElement('canvas');
+      drawClassic(classicThumbSource, false);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(classicThumbSource, 0, 0, canvas.width, canvas.height);
+      return;
+    }
+    YCD.draw(canvas, newCardOptions(id, canvas.width, canvas.height));
+  }
+
+  function renderPickers() {
+    if (!cardsReady || !ycPickers) return;
+    const avail = cardAvailability();
+    const style = activeStyle();
+    STYLE_IDS.forEach((id) => {
+      const item = styleButtons[id];
+      if (!item) return;
+      const reason = avail[id];
+      item.btn.disabled = Boolean(reason);
+      item.btn.setAttribute('aria-pressed', id === style ? 'true' : 'false');
+      item.note.textContent = reason ? YCT.ui.reasons[reason] : '';
+      item.note.hidden = !reason;
+      drawThumb(id, item.canvas);
+    });
+    const themeLocked = style === 'classic' || cardSize === 'stories';
+    YCD.THEME_IDS.forEach((id) => {
+      const btn = themeButtons[id];
+      if (!btn) return;
+      btn.disabled = themeLocked;
+      btn.setAttribute('aria-pressed', !themeLocked && themeFor(style) === id ? 'true' : 'false');
+    });
+    if (storiesBtn) storiesBtn.disabled = !storiesAvailable();
+    if (yrLayout) yrLayout.classList.toggle('yc-solo', style !== 'classic' || cardSize === 'stories');
+  }
+
+  function pickStyle(id) {
+    if (cardAvailability()[id]) return;
+    cardStyle = id;
+    styleTouched = true;
+    if (cardSize === 'stories') setSizeState('4:5');
+    drawCard();
+  }
+
+  function pickTheme(id) {
+    if (activeStyle() === 'classic') return;
+    cardTheme = id;
+    themeTouched = true;
+    drawCard();
+  }
+
+  function makePickerGroup(label, listClass) {
+    const group = document.createElement('div');
+    group.className = 'yc-group';
+    const title = document.createElement('span');
+    title.className = 'yc-group-label';
+    title.textContent = label;
+    const list = document.createElement('div');
+    list.className = listClass;
+    list.setAttribute('role', 'group');
+    list.setAttribute('aria-label', label);
+    group.appendChild(title);
+    group.appendChild(list);
+    ycPickers.appendChild(group);
+    return list;
+  }
+
+  function buildPickers() {
+    if (!cardsReady || !ycPickers) return;
+    ycPickers.hidden = false;
+    const styleList = makePickerGroup(YCT.ui.styleLabel, 'yc-style-list');
+    STYLE_IDS.forEach((id) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'yc-style';
+      btn.setAttribute('aria-pressed', 'false');
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 160;
+      canvas.setAttribute('aria-hidden', 'true');
+      const name = document.createElement('span');
+      name.className = 'yc-style-name';
+      name.textContent = YCT.ui.styles[id];
+      const note = document.createElement('span');
+      note.className = 'yc-style-note';
+      note.hidden = true;
+      btn.appendChild(canvas);
+      btn.appendChild(name);
+      btn.appendChild(note);
+      btn.addEventListener('click', () => pickStyle(id));
+      styleList.appendChild(btn);
+      styleButtons[id] = { btn, canvas, note };
+    });
+    const themeList = makePickerGroup(YCT.ui.themeLabel, 'yc-theme-list');
+    YCD.THEME_IDS.forEach((id) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'yc-swatch';
+      btn.setAttribute('aria-pressed', 'false');
+      const chip = document.createElement('i');
+      chip.style.background = YCD.swatchCss(id);
+      const name = document.createElement('span');
+      name.textContent = YCT.ui.themes[id];
+      btn.appendChild(chip);
+      btn.appendChild(name);
+      btn.addEventListener('click', () => pickTheme(id));
+      themeList.appendChild(btn);
+      themeButtons[id] = btn;
+    });
+    if (brandIcon && !brandIcon.complete) {
+      brandIcon.addEventListener('load', () => { if (currentStats) drawCard(); }, { once: true });
+    }
+  }
+
+  // New data for the selected year: default style is Orbit when there are steps, otherwise Classic.
+  function syncCardData(data) {
+    currentCard = cardsReady && data.card ? data.card : null;
+    currentPersona = currentCard ? YCC.computePersona(currentCard, currentStats) : null;
+    const avail = cardAvailability();
+    if (!styleTouched || avail[cardStyle]) cardStyle = avail.orbit ? 'classic' : 'orbit';
+    if (cardSize === 'stories' && !storiesAvailable()) setSizeState('4:5');
+  }
+
+  /* ---------- story set: vertical slides + end card ---------- */
+  function storiesAvailable() {
+    return Boolean(cardsReady && currentCard && YCC.hasStepData(currentCard));
+  }
+
+  function currentStoryKinds() {
+    return YCC.storyKinds(currentCard, currentStats || {}, currentPersona, includeEndCard);
+  }
+
+  function drawStories() {
+    const kinds = currentStoryKinds();
+    storyItems.forEach((item, i) => {
+      item.el.hidden = i >= kinds.length;
+      if (i >= kinds.length) return;
+      YCD.drawStory(item.canvas, {
+        kind: kinds[i],
+        index: i,
+        total: kinds.length,
+        lang: isZh ? 'zh' : 'en',
+        unit: distUnit,
+        year: currentYear,
+        stats: currentStats || {},
+        card: currentCard,
+        persona: currentPersona,
+        iconImage: brandIcon,
+        width: 1080,
+        height: 1920,
+      });
+    });
+  }
+
+  function storyFileName(i) {
+    return `healthdock-${currentYear}-${i + 1}.png`;
+  }
+
+  function canvasBlob(canvas) {
+    return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
+  }
+
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function saveStory(i) {
+    if (!currentStats) return;
+    drawStories();
+    const blob = await canvasBlob(storyItems[i].canvas);
+    if (blob) downloadBlob(blob, storyFileName(i));
+  }
+
+  async function saveAllStories() {
+    if (!currentStats) return;
+    drawStories();
+    const count = currentStoryKinds().length;
+    const blobs = await Promise.all(storyItems.slice(0, count).map((item) => canvasBlob(item.canvas)));
+    const files = [];
+    blobs.forEach((blob, i) => {
+      if (blob) files.push(new File([blob], storyFileName(i), { type: 'image/png' }));
+    });
+    if (!files.length) return;
+    let shareFiles = false;
+    try {
+      shareFiles = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files }) === true;
+    } catch {
+      shareFiles = false;
+    }
+    if (shareFiles) {
+      try {
+        await navigator.share({ files, text: YCT.ui.shareText(currentYear) });
+      } catch (err) {
+        if (err && err.name !== 'AbortError') showError(err.message || String(err));
+      }
+      return;
+    }
+    files.forEach((file, i) => setTimeout(() => downloadBlob(file, file.name), i * 400));
+  }
+
+  function buildStories() {
+    if (!cardsReady || !ycStories || !size45Btn || !size45Btn.parentNode) return;
+    storiesBtn = document.createElement('button');
+    storiesBtn.type = 'button';
+    storiesBtn.className = 'tab-btn yc-tab';
+    storiesBtn.setAttribute('data-size', 'stories');
+    storiesBtn.setAttribute('aria-pressed', 'false');
+    storiesBtn.textContent = YCT.ui.stories;
+    storiesBtn.disabled = true;
+    storiesBtn.addEventListener('click', () => setSize('stories'));
+    size45Btn.parentNode.appendChild(storiesBtn);
+
+    const strip = document.createElement('div');
+    strip.className = 'yc-story-strip';
+    for (let i = 0; i < 6; i++) {
+      const fig = document.createElement('figure');
+      fig.className = 'yc-story';
+      fig.hidden = true;
+      const canvas = document.createElement('canvas');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary btn-sm';
+      btn.textContent = YCT.ui.saveOne;
+      btn.addEventListener('click', () => saveStory(i));
+      fig.appendChild(canvas);
+      fig.appendChild(btn);
+      strip.appendChild(fig);
+      storyItems.push({ el: fig, canvas });
+    }
+
+    const bar = document.createElement('div');
+    bar.className = 'btn-row yc-story-bar';
+    const saveAll = document.createElement('button');
+    saveAll.type = 'button';
+    saveAll.className = 'btn btn-primary btn-sm';
+    saveAll.textContent = YCT.ui.saveAll;
+    saveAll.addEventListener('click', () => saveAllStories());
+    const label = document.createElement('label');
+    label.className = 'yc-check';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = true;
+    cb.addEventListener('change', () => {
+      includeEndCard = cb.checked;
+      drawCard();
+    });
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(YCT.ui.includeEnd));
+    bar.appendChild(saveAll);
+    bar.appendChild(label);
+
+    ycStories.appendChild(strip);
+    ycStories.appendChild(bar);
+  }
+
+  function setSizeState(nextSize) {
     cardSize = nextSize;
     size45Btn.classList.toggle('active', nextSize === '4:5');
     size45Btn.setAttribute('aria-pressed', nextSize === '4:5' ? 'true' : 'false');
     size916Btn.classList.toggle('active', nextSize === '9:16');
     size916Btn.setAttribute('aria-pressed', nextSize === '9:16' ? 'true' : 'false');
+    if (storiesBtn) {
+      storiesBtn.classList.toggle('active', nextSize === 'stories');
+      storiesBtn.setAttribute('aria-pressed', nextSize === 'stories' ? 'true' : 'false');
+    }
+  }
+
+  function setSize(nextSize) {
+    if (nextSize === 'stories' && !storiesAvailable()) return;
+    setSizeState(nextSize);
     drawCard();
   }
 
@@ -640,6 +989,7 @@
     if (!file) return;
     clearError();
     hasCustomizedSelection = false;
+    styleTouched = false;
     pendingInitialYearPick = true;
     limitHint.hidden = true;
     progressWrap.classList.add('visible');
@@ -681,6 +1031,7 @@
   sampleBtn.addEventListener('click', () => {
     clearError();
     hasCustomizedSelection = false;
+    styleTouched = false;
     pendingInitialYearPick = true;
     limitHint.hidden = true;
     progressWrap.classList.add('visible');
@@ -740,6 +1091,9 @@
     });
   }
 
+  buildPickers();
+  buildStories();
+
   worker.onmessage = (e) => {
     const data = e.data || {};
     if (data.type === 'progress') {
@@ -789,6 +1143,7 @@
 
       currentYear = data.year;
       currentStats = data.stats || {};
+      syncCardData(data);
       initSelectionForStats(currentStats);
       renderYearSelect();
       renderToggles();

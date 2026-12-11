@@ -966,6 +966,223 @@ footer.site-footer {
   margin: 12px 0 0;
 }
 
+/* Year card styles, colors and story set (yc-*) */
+.yc-pickers {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 18px;
+}
+
+.yc-pickers[hidden] {
+  display: none;
+}
+
+.yc-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 14px;
+}
+
+.yc-group-label {
+  flex: 0 0 auto;
+  min-width: 72px;
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+
+.yc-style-list,
+.yc-theme-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.yc-style {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 88px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.yc-style canvas {
+  display: block;
+  width: 64px;
+  height: 80px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+}
+
+.yc-style-name {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.yc-style-note {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink3);
+  text-align: center;
+}
+
+.yc-style-note[hidden] {
+  display: none;
+}
+
+.yc-style[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--b) 60%, var(--line));
+  background: color-mix(in srgb, var(--b) 10%, var(--bg-elev));
+}
+
+.yc-style:disabled {
+  cursor: not-allowed;
+}
+
+.yc-style:disabled canvas {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.yc-style:disabled .yc-style-name {
+  color: var(--ink3);
+}
+
+.yc-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.yc-swatch i {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.yc-swatch[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.yc-swatch[aria-pressed="true"] i {
+  outline: 2px solid var(--b);
+  outline-offset: 2px;
+}
+
+.yc-swatch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.yr-layout.yc-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.yr-layout.yc-solo .yr-picker-col {
+  display: none;
+}
+
+.yc-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.yr-preview-col.yc-story-mode .yr-canvas-frame,
+.yr-preview-col.yc-story-mode .yr-actions {
+  display: none;
+}
+
+.yr-preview-col.yc-story-mode {
+  min-width: 0;
+}
+
+.yc-stories {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.yc-stories[hidden] {
+  display: none;
+}
+
+.yc-story-strip {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scroll-snap-type: x proximity;
+}
+
+.yc-story {
+  flex: 0 0 auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  scroll-snap-align: start;
+}
+
+.yc-story[hidden] {
+  display: none;
+}
+
+.yc-story canvas {
+  display: block;
+  width: 160px;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.yc-story-bar {
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+
+.yc-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--ink2);
+  cursor: pointer;
+}
+
+.yc-check input {
+  margin: 0;
+  accent-color: var(--b);
+}
+
 /* Full Report (fr-*) */
 #full-report-slot {
   margin-top: 28px;
@@ -1630,5 +1847,26 @@ footer.site-footer {
 
   html.fr-has-report #fr-report {
     page: fr-report;
+  }
+}
+
+@media (max-width: 480px) {
+  .yc-style-list {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .yc-style {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding: 6px 3px;
+  }
+
+  .yc-style canvas {
+    width: 100%;
+    max-width: 64px;
+    height: auto;
+    aspect-ratio: 4 / 5;
   }
 }

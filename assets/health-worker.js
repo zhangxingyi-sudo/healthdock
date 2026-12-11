@@ -240,6 +240,7 @@ self.onmessage = async (event) => {
         year: result.year,
         years: result.years,
         stats: result.stats,
+        card: result.card,
       });
     } else if (msg.action === 'fullReport') {
       if (!cachedDataset) {
