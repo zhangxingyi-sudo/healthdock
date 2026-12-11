@@ -64,7 +64,7 @@
         "name": "Is any health data uploaded to a server?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Never. The site is pure static HTML and JavaScript with no backend, no accounts, and no analytics. You can disconnect from the internet after loading the page and the converter still runs locally."
+          "text": "Never. The site is pure static HTML and JavaScript with no backend and no accounts. The only measurement is cookie-free page-view counting by Cloudflare Web Analytics, which never sees your file. You can disconnect from the internet after loading the page and the converter still runs locally."
         }
       }
     ]
@@ -348,7 +348,7 @@
 
       <details class="faq-item">
         <summary>Does my Apple Health export.xml ever leave my computer?</summary>
-        <p>No. Parsing runs 100% locally in a browser Web Worker using 4MB file slices. There is no server, no API endpoint, no user account, and no tracking script.</p>
+        <p>No. Parsing runs 100% locally in a browser Web Worker using 4MB file slices. There is no server, no API endpoint and no user account. Page views are counted without cookies by Cloudflare Web Analytics, which never sees your file.</p>
       </details>
 
       <details class="faq-item">

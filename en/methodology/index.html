@@ -107,7 +107,7 @@
 
   <main class="container container-narrow">
     <section class="hero" style="padding-bottom:20px">
-      <div class="eyebrow"><span class="dot"></span>Browser Parser Specification · Single-File Web Worker · Zero Telemetry</div>
+      <div class="eyebrow"><span class="dot"></span>Browser Parser Specification · Single-File Web Worker · Zero Upload</div>
       <h1>How HealthDock Processes Apple Health Data — Methodology &amp; Data Dictionary</h1>
       <p class="lead">
         This page documents the exact parsing, de-duplication, aggregation, and export rules implemented in HealthDock’s browser-local Apple Health converter. Every rule below matches the code running on this site.
@@ -361,7 +361,7 @@
     <section class="section-block card" id="privacy-and-source">
       <h2>10. Privacy Boundary, Offline Verification &amp; Parser Source</h2>
       <p class="muted" style="margin:6px 0 10px">
-        All file reading, ZIP decompression, aggregation, and CSV/JSON/Markdown generation run strictly inside your browser tab via a local Web Worker. HealthDock sends zero health bytes to any server and loads no third-party analytics or tracking scripts.
+        All file reading, ZIP decompression, aggregation, and CSV/JSON/Markdown generation run strictly inside your browser tab via a local Web Worker. HealthDock sends zero health bytes to any server. The site counts page views with Cloudflare Web Analytics, which uses no cookies and receives nothing from your file.
       </p>
       <p class="muted" style="margin:0 0 10px">
         <strong>Privacy boundary:</strong> Once you copy <code>context.md</code> or upload a generated CSV/JSON file into a cloud AI service (such as ChatGPT, Claude, Gemini, Grok, or Perplexity), that AI provider receives the text you share under its own privacy policy.

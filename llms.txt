@@ -45,7 +45,7 @@
 
 ## Key Technical Properties
 
-- **Privacy**: 100% client-side JavaScript Web Worker. Zero server uploads, zero accounts, zero client-side tracking scripts.
+- **Privacy**: 100% client-side JavaScript Web Worker. Zero server uploads, zero accounts, zero cookies. Page views are counted with Cloudflare Web Analytics, which never receives health data.
 - **Large File Support**: Streams `export.xml` in 4MB slices and decompresses `export.zip` via native browser `DecompressionStream('deflate-raw')` without loading the XML DOM into RAM.
 - **Data Cleaning**: Merges overlapping sleep intervals (18:00–12:00 night windows), prevents Apple Watch + iPhone cumulative step double-counting, converts units (`lb` → `kg`, `kJ` → `kcal`, fractional `SpO2` → `%`), and filters anomalous future/zero-duration sleep records.
 
