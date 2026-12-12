@@ -46,7 +46,7 @@
         "name": "我的健康数据文件会上传吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "不会，export.zip 全程只在你的浏览器本地解析和计算，不会传到任何服务器。这个网页不需要注册账号。网站只统计页面访问量，不使用 Cookie，统计接触不到你的文件和数字。生成的图片卡片上同样不带你的姓名和设备名，睡眠、静息心率、HRV、活动能量默认也不会放上去。"
+          "text": "不会，export.zip 全程只在你的浏览器本地解析和计算，不会传到任何服务器。这个网页不需要注册账号。网站使用 A7s（不使用 Cookie、注重隐私的访问统计）统计匿名的页面访问量和来源页面。它不设置 Cookie，也不在浏览器里存储任何内容，接触不到你的文件和数字。生成的图片卡片上同样不带你的姓名和设备名，睡眠、静息心率、HRV、活动能量默认也不会放上去。"
         }
       },
       {
@@ -85,6 +85,7 @@
   }
   </script>
   <script src="../../assets/nav.js" defer></script>
+  <script defer data-cookieless data-site="A7S_SITE_ID" src="https://a7s.ai/js/a7s.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -114,7 +115,7 @@
     <section class="hero" style="padding-bottom:20px">
       <h1>把 2026 年的苹果健康记录，做成年度回顾卡片</h1>
       <p class="lead">从 iPhone「健康」App 导出 export.zip 拖进来，浏览器会在本地算出你这一年的步数、训练等统计，生成一张可以直接保存或发出去的图片卡片。卡片上只放你自己的数字，不带姓名和设备名，也不做任何健康评价。</p>
-      <p class="small yr-privacy-note">所有统计都在你的浏览器本地算完：文件不会上传，不用登录账号。网站只统计页面访问量，不使用 Cookie。</p>
+      <p class="small yr-privacy-note">所有统计都在你的浏览器本地算完：文件不会上传，不用登录账号。网站使用 A7s（不使用 Cookie、注重隐私的访问统计）统计匿名的页面访问量和来源页面，不设置 Cookie，也不在浏览器里存储任何内容。</p>
     </section>
 
     <section class="card" aria-label="2026 苹果健康年度回顾">
@@ -219,7 +220,7 @@
       <h2>常见问题</h2>
       <details class="faq-item">
         <summary>我的健康数据文件会上传吗？</summary>
-        <p>不会，export.zip 全程只在你的浏览器本地解析和计算，不会传到任何服务器。这个网页不需要注册账号。网站只统计页面访问量，不使用 Cookie，统计接触不到你的文件和数字。生成的图片卡片上同样不带你的姓名和设备名，睡眠、静息心率、HRV、活动能量默认也不会放上去。</p>
+        <p>不会，export.zip 全程只在你的浏览器本地解析和计算，不会传到任何服务器。这个网页不需要注册账号。网站使用 A7s（不使用 Cookie、注重隐私的访问统计）统计匿名的页面访问量和来源页面。它不设置 Cookie，也不在浏览器里存储任何内容，接触不到你的文件和数字。生成的图片卡片上同样不带你的姓名和设备名，睡眠、静息心率、HRV、活动能量默认也不会放上去。</p>
       </details>
       <details class="faq-item">
         <summary>怎么从 iPhone 导出健康数据？</summary>
