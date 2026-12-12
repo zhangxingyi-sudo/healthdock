@@ -64,6 +64,7 @@
   }
   </script>
   <script src="../../../assets/nav.js" defer></script>
+  <script defer data-cookieless data-site="A7S_SITE_ID" src="https://a7s.ai/js/a7s.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -222,7 +223,7 @@
       <h2>Privacy &amp; Technical FAQ</h2>
       <details class="faq-item">
         <summary>Is my health data really never uploaded?</summary>
-        <p>Yes. This is a pure static GitHub Pages site with zero backend APIs and zero cookies. All parsing happens in your own browser’s Web Worker. Apart from loading the page, the only request is a cookie-free page-view count. You can open DevTools → Network (or turn off Wi-Fi after the page loads) to verify your file never leaves your machine.</p>
+        <p>Yes. This is a pure static GitHub Pages site with zero backend APIs and zero cookies. All parsing happens in your own browser’s Web Worker. The website uses A7s, a cookieless, privacy-friendly analytics service, to count anonymous page views and referrers. It sets no cookies and stores nothing in the browser, and it never sees your file. You can open DevTools → Network (or turn off Wi-Fi after the page loads) to verify your file never leaves your machine.</p>
       </details>
       <details class="faq-item">
         <summary>Why is this better than pasting raw XML or CSV into Claude?</summary>

@@ -49,7 +49,7 @@
         "name": "我的 Apple 健康数据会被上传到服务器吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "不会。本站为纯静态页面，没有后端接口、不设账号；只统计页面访问量，不使用 Cookie，统计接触不到你的文件。所有解析都在你电脑浏览器的 Web Worker 中本地完成，页面加载完后甚至可以断开 Wi-Fi 使用。"
+          "text": "不会。本站为纯静态页面，没有后端接口、不设账号。网站使用 A7s（不使用 Cookie、注重隐私的访问统计）统计匿名的页面访问量和来源页面。它不设置 Cookie，也不在浏览器里存储任何内容，接触不到你的文件。所有解析都在你电脑浏览器的 Web Worker 中本地完成，页面加载完后甚至可以断开 Wi-Fi 使用。"
         }
       },
       {
@@ -72,6 +72,7 @@
   }
   </script>
   <script src="../assets/nav.js" defer></script>
+  <script defer data-cookieless data-site="A7S_SITE_ID" src="https://a7s.ai/js/a7s.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -243,7 +244,7 @@
         <div class="card">
           <h3>严格本地隐私，0 上传</h3>
           <p class="muted" style="margin:0">
-            纯静态前端页面，无服务器、无账号；只统计页面访问量，不使用 Cookie。页面打开后关掉 Wi-Fi 依然可以完整解析你的健康数据文件。
+            纯静态前端页面，无服务器、无账号。网站使用 A7s（不使用 Cookie、注重隐私的访问统计）统计匿名的页面访问量和来源页面，不设置 Cookie，也不在浏览器里存储任何内容，接触不到你的健康数据文件。页面打开后关掉 Wi-Fi 依然可以完整解析你的健康数据文件。
           </p>
         </div>
       </div>
