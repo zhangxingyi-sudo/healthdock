@@ -151,7 +151,7 @@
       ui: {
         styleLabel: 'Card style',
         themeLabel: 'Colors',
-        styles: { orbit: 'Orbit', poster: 'Poster', persona: 'Persona', classic: 'Classic' },
+        styles: { orbit: 'Orbit', poster: 'Poster', persona: 'Stamp', classic: 'Classic' },
         themes: { midnight: 'Midnight', sunset: 'Sunset', cobalt: 'Cobalt', forest: 'Forest', paper: 'Paper' },
         reasons: { no_steps: 'Needs 30+ days of steps', no_persona: 'Not enough records yet' },
         stories: 'Stories',
@@ -258,7 +258,7 @@
       ui: {
         styleLabel: '卡片样式',
         themeLabel: '配色',
-        styles: { orbit: '一年一圈', poster: '大数字', persona: '称号', classic: '经典' },
+        styles: { orbit: '年轮', poster: '海报', persona: '印章', classic: '经典' },
         themes: { midnight: '深夜', sunset: '落日', cobalt: '钴蓝', forest: '森林', paper: '素纸' },
         reasons: { no_steps: '步数记录不足 30 天', no_persona: '记录还不够，暂时没有称号' },
         stories: '连续几张',
