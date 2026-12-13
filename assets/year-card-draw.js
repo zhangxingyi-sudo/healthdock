@@ -917,9 +917,11 @@
     const C = Core();
     const { theme, T } = o;
     drawStoryFrame(ctx, o, T.story.coverKicker(o.year), T.story.coverFoot(C.groupDigits(o.stats.days || 0)));
-    drawRays(ctx, o, 108, 166, 84, 58, false);
+    // The whole ring stays inside the frame, the year sits in its center, the title goes below it.
+    drawRays(ctx, o, 108, 138, 58, 36, false);
+    drawParts(ctx, [disp(String(o.year), 34, theme.ink, { spacing: -0.01 })], 108, 150, 92, 'center');
     const t = T.story.coverTitle;
-    drawTwoLines(ctx, [[disp(t[0], 62, theme.ink)], [disp(t[1], 62, theme.accent)]], 16, 330, 62, LANG === 'zh' ? 1.08 : 0.84, 184, 'left', 'bottom');
+    drawTwoLines(ctx, [[disp(t[0], 50, theme.ink)], [disp(t[1], 50, theme.accent)]], 16, 338, 50, LANG === 'zh' ? 1.08 : 0.84, 184, 'left', 'bottom');
   }
 
   function storySteps(ctx, o) {
