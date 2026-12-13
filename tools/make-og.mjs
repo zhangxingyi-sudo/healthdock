@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Builds the share preview images (1200x630) for the two year-in-review pages:
- *   og-year.png     English page
- *   og-year-zh.png  Chinese page
+ * Builds the share preview images (1200x630) for the year-in-review pages:
+ *   og-year.png     English tool page
+ *   og-year-zh.png  Chinese tool page
+ *   og-wrapped.png  English Q&A page (/en/apple-health-wrapped/)
  *
  * The cards in the image are drawn by the site's own card code from the built-in synthetic sample year,
  * so no real health data is involved. Needs Google Chrome installed (headless screenshot). No network.
@@ -45,6 +46,19 @@ const COPY = {
     chips: ['免费', '年轮 · 海报 · 印章', '连续几张'],
     sample: '卡片为示例数据',
     unit: 'km',
+  },
+  qa: {
+    file: 'og-wrapped.png',
+    htmlLang: 'en',
+    cardLang: 'en',
+    brand: 'HealthDock',
+    pill: 'CHECKED DECEMBER 2026 · iOS 27.2',
+    line1: 'Does Apple Health',
+    line2: 'have a Wrapped?',
+    sub: 'No. Here are 5 ways to get a year in review, compared side by side.',
+    chips: ['5 options', 'Prices', 'Where data goes'],
+    sample: 'Cards show sample data',
+    unit: 'mi',
   },
 };
 
@@ -138,7 +152,7 @@ function page(lang) {
   <script src="/assets/year-card-draw.js"></script>
   <script>
     (async function () {
-      const lang = ${JSON.stringify(lang)};
+      const lang = ${JSON.stringify(c.cardLang || lang)};
       const review = computeYearReview(buildSyntheticYear(), 2026);
       const persona = YearCardCore.computePersona(review.card, review.stats);
       const icon = document.getElementById('icon');
@@ -163,7 +177,8 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   if (url.pathname === '/__og') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(page(url.searchParams.get('lang') === 'zh' ? 'zh' : 'en'));
+    const key = url.searchParams.get('lang');
+    res.end(page(COPY[key] ? key : 'en'));
     return;
   }
   const file = path.join(REPO_ROOT, path.normalize(url.pathname));

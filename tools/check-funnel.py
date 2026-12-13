@@ -17,6 +17,7 @@ GUIDE_FILES = {
     "en/ai-daily-health-report/index.html",
     "en/log-life-events-health-data/index.html",
     "en/methodology/index.html",
+    "en/apple-health-wrapped/index.html",
 }
 
 YEAR_REVIEW_FILES = {
@@ -26,6 +27,11 @@ YEAR_REVIEW_FILES = {
 
 CT_ORDER = ["site-home", "site-tools", "site-guides", "site-app", "site-zh", "site-year"]
 ALLOWED_APP_IDS = {"6835269846", "6835271429"}
+
+# Other developers' App Store pages cited as sources. Not funnel links: skipped by the checks and the counts.
+CITED_APP_IDS = {
+    "en/apple-health-wrapped/index.html": {"6739229787", "6739070492", "6445907634"},
+}
 
 # Matches direct App Store URLs and JS-concatenated URLs pointing to a specific app id.
 APP_LINK_RE = re.compile(
@@ -98,6 +104,9 @@ def main() -> int:
                 full_match = match.group(0)
                 app_id = match.group(1)
                 suffix = match.group(2)
+
+                if app_id in CITED_APP_IDS.get(rel, set()):
+                    continue
 
                 if app_id not in ALLOWED_APP_IDS:
                     errors.append(
