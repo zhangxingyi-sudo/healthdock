@@ -1319,6 +1319,24 @@ footer.site-footer {
   stroke: #e2e8f0;
 }
 
+/* Same dark cover as the printed report. */
+.fr-preview-paper .fr-cover-page {
+  background: #0b1b33;
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 28px 24px;
+}
+
+.fr-preview-paper .fr-cover-page .fr-cover-line {
+  color: #c9d6ea;
+}
+
+.fr-preview-paper .fr-cover-page .fr-cover-disclaimer,
+.fr-preview-paper .fr-cover-page .fr-page-footer {
+  border-top-color: #2a3d5c;
+  color: #9fb0c4;
+}
+
 .fr-preview-watermark {
   position: absolute;
   inset: 0;
@@ -1350,6 +1368,28 @@ footer.site-footer {
   padding-top: 18px;
   border-top: 1px solid var(--line);
   min-width: 0;
+}
+
+.fr-purchase .fr-preview-wrap {
+  margin-top: 16px;
+}
+
+/* Entry lines outside the block, filled by full-report.js */
+.fr-entry {
+  margin: 12px 0 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.yr-preview-col .fr-entry {
+  margin: 0;
+  text-align: center;
+}
+
+@media print {
+  .fr-entry {
+    display: none !important;
+  }
 }
 
 .fr-buy-row {

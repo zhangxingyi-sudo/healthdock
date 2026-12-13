@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Unit & integration tests for HealthDock Full Report (computeFullReport, worker action, unlock.js).
+ * Unit & integration tests for HealthDock Full Report (computeFullReport, worker action, unlock.js, full-report.js UI).
  * Uses only Node built-in modules. Zero network requests.
  *
  * Usage: node tools/test-full-report.mjs
@@ -749,6 +749,332 @@ await test('unlock.js follows a license stored or removed by another tab, withou
   const off = runUnlockInVm({ unlockMode: 'off', hostname: 'gethealthdock.com' });
   await off.api.ready;
   assert.equal(off.listenerCount('storage'), 0);
+});
+
+/* ---- full-report.js UI harness: minimal fake DOM, real unlock.js in the same context ---- */
+
+const fullReportCode = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'full-report.js'), 'utf8');
+
+class FakeNode {
+  constructor(tag) {
+    this.tagName = String(tag).toUpperCase();
+    this.childNodes = [];
+    this.attributes = {};
+    this.listeners = {};
+    this.ownText = '';
+    this.className = '';
+    this.id = '';
+    this.hidden = false;
+  }
+  appendChild(child) {
+    this.childNodes.push(child);
+    return child;
+  }
+  get textContent() {
+    return this.ownText + this.childNodes.map((c) => c.textContent).join('');
+  }
+  set textContent(v) {
+    this.childNodes = [];
+    this.ownText = String(v);
+  }
+  setAttribute(k, v) {
+    this.attributes[k] = String(v);
+  }
+  getAttribute(k) {
+    return k in this.attributes ? this.attributes[k] : null;
+  }
+  addEventListener(type, fn) {
+    (this.listeners[type] = this.listeners[type] || []).push(fn);
+  }
+}
+
+function walkNodes(node, out = []) {
+  out.push(node);
+  node.childNodes.forEach((c) => walkNodes(c, out));
+  return out;
+}
+
+function hasClass(node, cls) {
+  return (' ' + node.className + ' ').includes(' ' + cls + ' ');
+}
+
+const LICENSE_RECORD = JSON.stringify({ key: 'KEY-UI', instanceId: 'lki_ui', checkedAt: Date.now() });
+const OWN_FILE = {
+  hasData: true,
+  isSample: false,
+  years: [{ year: 2023, days: 40 }, { year: 2024, days: 12 }, { year: 2025, days: 365 }, { year: 2026, days: 300 }],
+};
+const SAMPLE_FILE = { hasData: true, isSample: true, years: [{ year: 2026, days: 343 }] };
+
+function runFullReportInVm(opts = {}) {
+  const storage = makeStorage(opts.storage || {});
+  const windowListeners = {};
+  const scrollLog = [];
+  const requests = [];
+  let datasetState = opts.datasetState || null;
+
+  function makeNode(tag) {
+    const node = new FakeNode(tag);
+    node.scrollIntoView = (o) => scrollLog.push({ id: node.id, opts: o });
+    return node;
+  }
+
+  const slot = makeNode('div');
+  slot.id = 'full-report-slot';
+  const entryTop = makeNode('p');
+  entryTop.id = 'frEntryTop';
+  entryTop.hidden = true;
+  const entryCard = makeNode('p');
+  entryCard.id = 'frEntryCard';
+  entryCard.hidden = true;
+  const staticEls = { 'full-report-slot': slot, frEntryTop: entryTop, frEntryCard: entryCard };
+
+  const doc = {
+    documentElement: { lang: opts.lang || 'en', classList: { toggle() {}, remove() {} } },
+    title: '',
+    createElement: (tag) => makeNode(tag),
+    createElementNS: (ns, tag) => makeNode(tag),
+    createTextNode: (text) => {
+      const n = makeNode('#text');
+      n.ownText = String(text);
+      return n;
+    },
+    getElementById: (id) => staticEls[id] || walkNodes(slot).find((n) => n.id === id) || null,
+  };
+
+  const sandbox = {
+    document: doc,
+    addEventListener(type, fn) {
+      (windowListeners[type] = windowListeners[type] || []).push(fn);
+    },
+    fetch: async (url, init) => {
+      if (!String(url).startsWith(LIVE_API_PREFIX)) securityViolations.push(`Unexpected fetch URL: ${url}`);
+      const body = JSON.parse(init.body);
+      for (const k of Object.keys(body)) {
+        if (!ALLOWED_BODY_KEYS.has(k)) securityViolations.push(`Unexpected request body key: ${k}`);
+      }
+      if (typeof opts.fetchHandler === 'function') return opts.fetchHandler(url, init, body);
+      throw new Error('Unexpected fetch');
+    },
+    localStorage: storage,
+    location: {
+      hostname: 'gethealthdock.com',
+      origin: 'https://gethealthdock.com',
+      pathname: '/en/tools/apple-health-year-in-review/',
+      search: '',
+    },
+    history: { replaceState() {} },
+    crypto: { getRandomValues(arr) { return arr.fill(7); } },
+    URLSearchParams,
+    matchMedia: (q) => ({ matches: Boolean(opts.reduceMotion) && q.includes('reduce') }),
+    print() {},
+    console,
+    __hdYearReview: {
+      getDatasetState: () => datasetState,
+      requestFullReport: () => requests.push('fullReport'),
+      showError() {},
+    },
+    computeFullReport,
+    buildSyntheticYear,
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+
+  let code = unlockCode;
+  if (opts.unlockMode) {
+    code = code.replace(/const UNLOCK_MODE = '[a-z]+';/, `const UNLOCK_MODE = '${opts.unlockMode}';`);
+  }
+  vm.runInContext(code, sandbox, { filename: 'assets/unlock.js' });
+  vm.runInContext(fullReportCode, sandbox, { filename: 'assets/full-report.js' });
+
+  const dispatch = (type, ev) => (windowListeners[type] || []).forEach((fn) => fn(ev));
+  return {
+    api: sandbox.HealthDockUnlock,
+    slot,
+    entryTop,
+    entryCard,
+    storage,
+    requests,
+    scrollLog,
+    dispatch,
+    indexOfClass: (cls) => walkNodes(slot).findIndex((n) => hasClass(n, cls)),
+    findClass: (cls) => walkNodes(slot).find((n) => hasClass(n, cls)) || null,
+    loadDataset(ds) {
+      datasetState = ds;
+      dispatch('hd:dataset-loaded', { detail: ds });
+    },
+    unlockFromOtherTab() {
+      storage.setItem('hd_full_report', LICENSE_RECORD);
+      dispatch('storage', { key: 'hd_full_report' });
+    },
+    lockFromOtherTab() {
+      storage.removeItem('hd_full_report');
+      dispatch('storage', { key: 'hd_full_report' });
+    },
+  };
+}
+
+// 14. Locked block order: price + buy button and the license key toggle come before the sample preview
+await test('full-report.js locked block puts price and buy button before the sample preview', () => {
+  const env = runFullReportInVm();
+  assert.equal(env.api.getMode(), 'live');
+  const order = () => ['fr-desc', 'fr-buy-row', 'fr-key-wrap', 'fr-preview-wrap', 'fr-fine-print', 'fr-legal-links']
+    .map((cls) => env.indexOfClass(cls));
+  let idx = order();
+  assert.ok(idx.every((i) => i !== -1), 'all locked sections render');
+  for (let i = 1; i < idx.length; i++) assert.ok(idx[i - 1] < idx[i], `section order at ${i}: ${idx}`);
+
+  // With an own file the coverage line sits between the description and the buy row
+  env.loadDataset(OWN_FILE);
+  idx = order();
+  const coverage = env.indexOfClass('fr-coverage');
+  assert.ok(idx[0] < coverage && coverage < idx[1]);
+  for (let i = 1; i < idx.length; i++) assert.ok(idx[i - 1] < idx[i]);
+
+  // Off mode: no key toggle, buy row still before the preview
+  const off = runFullReportInVm({ unlockMode: 'off' });
+  assert.equal(off.indexOfClass('fr-key-wrap'), -1);
+  assert.ok(off.indexOfClass('fr-buy-row') < off.indexOfClass('fr-preview-wrap'));
+});
+
+// 15. Off switch: neither entry line shows, and neither carries a price
+await test('full-report.js off mode keeps both entry lines hidden and price-free', () => {
+  for (const lang of ['en', 'zh-CN']) {
+    const env = runFullReportInVm({ unlockMode: 'off', lang });
+    const check = () => {
+      assert.equal(env.entryTop.hidden, true);
+      assert.equal(env.entryCard.hidden, true);
+      assert.equal(env.entryTop.textContent.includes('$'), false);
+      assert.equal(env.entryCard.textContent.includes('$'), false);
+    };
+    check();
+    env.loadDataset(OWN_FILE);
+    check();
+    env.loadDataset(SAMPLE_FILE);
+    check();
+  }
+});
+
+// 16. Live and locked: the pre-upload entry shows the price and links to the block; hidden once unlocked
+await test('full-report.js live locked shows the pre-upload entry with $6.99, hides it when unlocked', () => {
+  const env = runFullReportInVm();
+  assert.equal(env.entryTop.hidden, false);
+  assert.ok(env.entryTop.textContent.includes('$6.99'));
+  const link = env.entryTop.childNodes.find((n) => n.tagName === 'A');
+  assert.ok(link);
+  assert.equal(link.href, '#full-report-slot');
+  assert.equal(env.entryTop.textContent, "This page can also build a multi-year Full Report (PDF) from the same file: $6.99 one-time. See what's in it ↓");
+  env.unlockFromOtherTab();
+  assert.equal(env.entryTop.hidden, true);
+  assert.equal(env.entryTop.textContent, '');
+
+  const zh = runFullReportInVm({ lang: 'zh-CN' });
+  assert.equal(zh.entryTop.hidden, false);
+  assert.equal(zh.entryTop.textContent, '这一页还能用同一份文件生成多年的完整报告（PDF），$6.99 一次性购买。看看里面有什么 ↓');
+
+  // Already unlocked when the page opens
+  const pre = runFullReportInVm({ storage: { hd_full_report: LICENSE_RECORD } });
+  assert.equal(pre.api.isUnlocked(), true);
+  assert.equal(pre.entryTop.hidden, true);
+});
+
+// 17. Card entry: year count matches the coverage line; sample data gets the generic sentence
+await test('full-report.js card entry year count matches the coverage line; sample shows the generic line', () => {
+  const env = runFullReportInVm();
+  assert.equal(env.entryCard.hidden, true, 'hidden before any data');
+  env.loadDataset(OWN_FILE);
+  const coverage = env.findClass('fr-coverage').textContent;
+  assert.equal(coverage, 'Your file covers 3 years (2023–2026).');
+  assert.equal(env.entryCard.hidden, false);
+  assert.equal(env.entryCard.textContent, 'Your file has 3 years of records. See the Full Report ↓');
+  assert.equal(coverage.match(/\d+ years?/)[0], env.entryCard.textContent.match(/\d+ years?/)[0]);
+  assert.equal(env.entryCard.childNodes[0].tagName, 'A');
+  assert.equal(env.entryCard.childNodes[0].href, '#full-report-slot');
+
+  env.loadDataset({ hasData: true, isSample: false, years: [{ year: 2026, days: 30 }, { year: 2025, days: 29 }] });
+  assert.equal(env.findClass('fr-coverage').textContent, 'Your file covers 1 year (2026).');
+  assert.equal(env.entryCard.textContent, 'Your file has 1 year of records. See the Full Report ↓');
+
+  env.loadDataset({ hasData: true, isSample: false, years: [{ year: 2026, days: 29 }] });
+  assert.equal(env.findClass('fr-coverage'), null);
+  assert.equal(env.entryCard.hidden, true, 'no qualifying year: hidden');
+
+  env.loadDataset(SAMPLE_FILE);
+  assert.equal(env.findClass('fr-coverage'), null);
+  assert.equal(env.entryCard.hidden, false);
+  assert.equal(env.entryCard.textContent, 'With your own file you can also get a multi-year Full Report ↓');
+
+  // Still shown after unlocking (no price in it)
+  env.loadDataset(OWN_FILE);
+  env.unlockFromOtherTab();
+  assert.equal(env.entryCard.hidden, false);
+  assert.equal(env.entryCard.textContent.includes('$'), false);
+
+  const zh = runFullReportInVm({ lang: 'zh-CN' });
+  zh.loadDataset(OWN_FILE);
+  assert.equal(zh.findClass('fr-coverage').textContent, '你的文件覆盖 3 年（2023–2026）。');
+  assert.equal(zh.entryCard.textContent, '你的文件里有 3 年的记录。看看完整报告 ↓');
+  zh.loadDataset(SAMPLE_FILE);
+  assert.equal(zh.entryCard.textContent, '换成你自己的文件，还可以生成多年的完整报告 ↓');
+});
+
+// 18. Locked -> unlocked with data requests the report once and scrolls to it; no data or already unlocked: no request
+await test('full-report.js auto-generates once per locked->unlocked transition when data is loaded', async () => {
+  const sampleReport = computeFullReport(buildSyntheticYear());
+
+  // Other tab paid; this tab follows through the storage event
+  const env = runFullReportInVm();
+  env.loadDataset(OWN_FILE);
+  assert.equal(env.requests.length, 0);
+  env.unlockFromOtherTab();
+  assert.equal(env.requests.length, 1);
+  env.dispatch('hd:full-report', { detail: sampleReport });
+  assert.equal(env.scrollLog.length, 1);
+  assert.equal(env.scrollLog[0].id, 'fr-report');
+  assert.equal(env.scrollLog[0].opts.behavior, 'smooth');
+  // Re-renders do not request or scroll again
+  env.dispatch('hd:full-report', { detail: sampleReport });
+  env.dispatch('hd:worker-error', { detail: { message: 'x' } });
+  env.unlockFromOtherTab();
+  assert.equal(env.requests.length, 1);
+  assert.equal(env.scrollLog.length, 1);
+  // A new locked -> unlocked transition triggers once more
+  env.lockFromOtherTab();
+  env.unlockFromOtherTab();
+  assert.equal(env.requests.length, 2);
+
+  // License key entered on this page; reduced motion disables smooth scrolling
+  const inPage = runFullReportInVm({
+    reduceMotion: true,
+    fetchHandler: async () => ({ status: 201, ok: true, async json() { return { id: 'lki_ui_1' }; } }),
+  });
+  inPage.loadDataset(OWN_FILE);
+  inPage.findClass('fr-key-toggle').listeners.click[0]();
+  const form = inPage.findClass('fr-key-form');
+  inPage.findClass('fr-key-input').value = 'LIC-UI-1';
+  await form.listeners.submit[0]({ preventDefault() {} });
+  assert.equal(inPage.api.isUnlocked(), true);
+  assert.equal(inPage.requests.length, 1);
+  inPage.dispatch('hd:full-report', { detail: sampleReport });
+  assert.equal(inPage.scrollLog.length, 1);
+  assert.equal(inPage.scrollLog[0].opts.behavior, 'auto');
+
+  // No data: no request, the return-to-tab hint stays
+  const empty = runFullReportInVm();
+  empty.unlockFromOtherTab();
+  assert.equal(empty.requests.length, 0);
+  assert.ok(empty.findClass('fr-return-hint'));
+
+  // Already unlocked when the page opens: no automatic request
+  const pre = runFullReportInVm({ storage: { hd_full_report: LICENSE_RECORD }, datasetState: OWN_FILE });
+  pre.loadDataset(OWN_FILE);
+  assert.equal(pre.requests.length, 0);
+
+  // Manual generation does not scroll
+  pre.findClass('btn-primary').listeners.click[0]();
+  assert.equal(pre.requests.length, 1);
+  pre.dispatch('hd:full-report', { detail: sampleReport });
+  assert.equal(pre.scrollLog.length, 0);
 });
 
 assert.deepEqual(securityViolations, [], 'unlock.js made a request outside the allowed endpoints or fields');

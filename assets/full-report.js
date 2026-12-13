@@ -158,6 +158,12 @@
         verifying: '验证中…',
         loadFileFirst: '请先选择导出文件，或点击「先看示例数据」。',
         noQualifyingYears: '未找到记录满 30 天的年份。',
+        // Entry lines outside the block (drafts, to be replaced)
+        entryTopText: '这一页还能用同一份文件生成多年的完整报告（PDF），$6.99 一次性购买。',
+        entryTopSep: '',
+        entryTopLink: '看看里面有什么 ↓',
+        entryCardYears: (n) => `你的文件里有 ${n} 年的记录。看看完整报告 ↓`,
+        entryCardSample: '换成你自己的文件，还可以生成多年的完整报告 ↓',
       }
     : {
         // G1
@@ -223,6 +229,14 @@
         verifying: 'Verifying…',
         loadFileFirst: 'Load an export file or click Try Sample Data first.',
         noQualifyingYears: 'No year with at least 30 days of data found.',
+        // Entry lines outside the block (drafts, to be replaced)
+        entryTopText: 'This page can also build a multi-year Full Report (PDF) from the same file: $6.99 one-time.',
+        entryTopSep: ' ',
+        entryTopLink: 'See what\'s in it ↓',
+        entryCardYears: (n) => (n === 1
+          ? 'Your file has 1 year of records. See the Full Report ↓'
+          : `Your file has ${n} years of records. See the Full Report ↓`),
+        entryCardSample: 'With your own file you can also get a multi-year Full Report ↓',
       };
 
   const TERMS_HREF = '../../terms.html';
@@ -927,13 +941,73 @@
   let statusNotice = unlockApi.getLastNotice();
   let keyFormOpen = false;
   let frErrorMsg = '';
+  // Tracks the locked -> unlocked transition so auto-generation fires once per unlock, not per render.
+  let wasUnlocked = unlockApi.isUnlocked();
+  let scrollOnReport = false;
+
+  const entryTop = document.getElementById('frEntryTop');
+  const entryCard = document.getElementById('frEntryCard');
+
+  // Years with at least 30 recorded days, ascending. Shared by the coverage line and the card entry.
+  function getQualifyingYears(ds) {
+    if (!ds || !ds.hasData || ds.isSample || !Array.isArray(ds.years)) return [];
+    return ds.years.filter((y) => y.days >= 30).map((y) => y.year).sort((a, b) => a - b);
+  }
 
   function getCoverageLine(ds) {
-    if (!ds || !ds.hasData || ds.isSample || !Array.isArray(ds.years)) return '';
-    const qualifying = ds.years.filter((y) => y.days >= 30);
-    if (!qualifying.length) return '';
-    const nums = qualifying.map((y) => y.year).sort((a, b) => a - b);
+    const nums = getQualifyingYears(ds);
+    if (!nums.length) return '';
     return COPY.coversYears(nums.length, nums[0], nums[nums.length - 1]);
+  }
+
+  function getCardEntryText(ds) {
+    if (!ds || !ds.hasData) return '';
+    if (ds.isSample) return COPY.entryCardSample;
+    const n = getQualifyingYears(ds).length;
+    return n ? COPY.entryCardYears(n) : '';
+  }
+
+  function buildEntryLink(text) {
+    const link = el('a', '', text);
+    link.href = '#full-report-slot';
+    return link;
+  }
+
+  // The two entry lines outside the block. Both stay hidden while the switch is off.
+  function renderEntries() {
+    const off = unlockApi.getMode() === 'off';
+    if (entryTop) {
+      entryTop.textContent = '';
+      entryTop.hidden = off || unlockApi.isUnlocked();
+      if (!entryTop.hidden) {
+        entryTop.appendChild(document.createTextNode(COPY.entryTopText + COPY.entryTopSep));
+        entryTop.appendChild(buildEntryLink(COPY.entryTopLink));
+      }
+    }
+    if (entryCard) {
+      const text = off ? '' : getCardEntryText(datasetState);
+      entryCard.textContent = '';
+      entryCard.hidden = !text;
+      if (text) entryCard.appendChild(buildEntryLink(text));
+    }
+  }
+
+  // Same as clicking Generate, but silent when no file is loaded.
+  function autoGenerate() {
+    const bridge = window.__hdYearReview;
+    const ds = bridge ? bridge.getDatasetState() : datasetState;
+    if (!ds || !ds.hasData || !bridge || typeof bridge.requestFullReport !== 'function') return;
+    frErrorMsg = '';
+    scrollOnReport = true;
+    bridge.requestFullReport();
+  }
+
+  function scrollToReport() {
+    const reportEl = document.getElementById('fr-report');
+    if (!reportEl || typeof reportEl.scrollIntoView !== 'function') return;
+    const reduce = typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reportEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
 
   function noticeText(code) {
@@ -1029,9 +1103,7 @@
       panel.appendChild(reportContainer);
     } else {
       document.documentElement.classList.remove('fr-has-report');
-      // Locked state (with or without loaded file): sample preview + purchase section (Section D)
-      panel.appendChild(buildSamplePreview());
-
+      // Locked state (with or without loaded file): purchase first, then sample preview (Section D)
       const purchase = el('div', 'fr-purchase');
 
       // 1. Price and buy button
@@ -1061,14 +1133,7 @@
       }
       purchase.appendChild(buyRow);
 
-      // 2. Five fine-print lines (L4-1 through L4-5)
-      const fineList = el('ul', 'fr-fine-print');
-      COPY.finePrint.forEach((line) => {
-        fineList.appendChild(el('li', '', line));
-      });
-      purchase.appendChild(fineList);
-
-      // 3. Manual license key input ("Already purchased? Enter license key") — hidden in 'off' mode
+      // 2. Manual license key input ("Already purchased? Enter license key") — hidden in 'off' mode
       if (mode !== 'off') {
         const keyWrap = el('div', 'fr-key-wrap');
         const toggleLink = el('button', 'fr-key-toggle', COPY.alreadyPurchased);
@@ -1129,7 +1194,17 @@
         purchase.appendChild(keyWrap);
       }
 
-      // 4. Legal links (Terms of Service, Refund Policy — G3)
+      // 3. Sample preview
+      purchase.appendChild(buildSamplePreview());
+
+      // 4. Five fine-print lines (L4-1 through L4-5)
+      const fineList = el('ul', 'fr-fine-print');
+      COPY.finePrint.forEach((line) => {
+        fineList.appendChild(el('li', '', line));
+      });
+      purchase.appendChild(fineList);
+
+      // 5. Legal links (Terms of Service, Refund Policy — G3)
       const legalRow = el('div', 'fr-legal-links');
       const termsA = el('a', '', COPY.termsLink);
       termsA.href = TERMS_HREF;
@@ -1144,6 +1219,7 @@
     }
 
     slot.appendChild(panel);
+    renderEntries();
   }
 
   // Subscribe to license status changes
@@ -1152,6 +1228,9 @@
     if (!snapshot.unlocked) {
       currentReport = null;
     }
+    const justUnlocked = snapshot.unlocked && !wasUnlocked;
+    wasUnlocked = snapshot.unlocked;
+    if (justUnlocked) autoGenerate();
     render();
   });
 
@@ -1165,6 +1244,8 @@
 
   window.addEventListener('hd:full-report', (ev) => {
     const rep = ev.detail;
+    const shouldScroll = scrollOnReport;
+    scrollOnReport = false;
     if (!rep || !Array.isArray(rep.years) || !rep.years.length) {
       currentReport = null;
       frErrorMsg = COPY.noQualifyingYears;
@@ -1174,9 +1255,11 @@
     currentReport = rep;
     frErrorMsg = '';
     render();
+    if (shouldScroll) scrollToReport();
   });
 
   window.addEventListener('hd:worker-error', (ev) => {
+    scrollOnReport = false;
     if (unlockApi.isUnlocked() && ev.detail && ev.detail.message) {
       frErrorMsg = ev.detail.message;
       render();
