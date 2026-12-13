@@ -963,14 +963,14 @@ await test('full-report.js live locked shows the pre-upload entry with $6.99, hi
   const link = env.entryTop.childNodes.find((n) => n.tagName === 'A');
   assert.ok(link);
   assert.equal(link.href, '#full-report-slot');
-  assert.equal(env.entryTop.textContent, "This page can also build a multi-year Full Report (PDF) from the same file: $6.99 one-time. See what's in it ↓");
+  assert.equal(env.entryTop.textContent, "The card is free. You can also build a multi-year Full Report (PDF) from the same file ($6.99 one-time). See what's in it ↓");
   env.unlockFromOtherTab();
   assert.equal(env.entryTop.hidden, true);
   assert.equal(env.entryTop.textContent, '');
 
   const zh = runFullReportInVm({ lang: 'zh-CN' });
   assert.equal(zh.entryTop.hidden, false);
-  assert.equal(zh.entryTop.textContent, '这一页还能用同一份文件生成多年的完整报告（PDF），$6.99 一次性购买。看看里面有什么 ↓');
+  assert.equal(zh.entryTop.textContent, '卡片免费。也可生成多年完整报告 PDF（$6.99 一次性），查看说明 ↓');
 
   // Already unlocked when the page opens
   const pre = runFullReportInVm({ storage: { hd_full_report: LICENSE_RECORD } });

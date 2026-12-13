@@ -158,10 +158,10 @@
         verifying: '验证中…',
         loadFileFirst: '请先选择导出文件，或点击「先看示例数据」。',
         noQualifyingYears: '未找到记录满 30 天的年份。',
-        // Entry lines outside the block (drafts, to be replaced)
-        entryTopText: '这一页还能用同一份文件生成多年的完整报告（PDF），$6.99 一次性购买。',
+        // Entry lines outside the block
+        entryTopText: '卡片免费。也可生成多年完整报告 PDF（$6.99 一次性），',
         entryTopSep: '',
-        entryTopLink: '看看里面有什么 ↓',
+        entryTopLink: '查看说明 ↓',
         entryCardYears: (n) => `你的文件里有 ${n} 年的记录。看看完整报告 ↓`,
         entryCardSample: '换成你自己的文件，还可以生成多年的完整报告 ↓',
       }
@@ -229,8 +229,8 @@
         verifying: 'Verifying…',
         loadFileFirst: 'Load an export file or click Try Sample Data first.',
         noQualifyingYears: 'No year with at least 30 days of data found.',
-        // Entry lines outside the block (drafts, to be replaced)
-        entryTopText: 'This page can also build a multi-year Full Report (PDF) from the same file: $6.99 one-time.',
+        // Entry lines outside the block
+        entryTopText: 'The card is free. You can also build a multi-year Full Report (PDF) from the same file ($6.99 one-time).',
         entryTopSep: ' ',
         entryTopLink: 'See what\'s in it ↓',
         entryCardYears: (n) => (n === 1
