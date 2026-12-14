@@ -51,8 +51,13 @@ def is_in_html_attr(line: str, match: re.Match[str]) -> bool:
     return False
 
 
+# Privacy, terms and refund pages: Chinese at the site root, English under en/.
+ZH_LEGAL_FILES = {"privacy.html", "terms.html", "refund.html"}
+EN_LEGAL_FILES = {"en/privacy.html", "en/terms.html", "en/refund.html"}
+
+
 def expected_path_prefix(rel_path: str) -> str:
-    if rel_path.startswith("zh/") or rel_path == "app/index.html":
+    if rel_path.startswith("zh/") or rel_path == "app/index.html" or rel_path in ZH_LEGAL_FILES:
         return "/cn/app/apple-store/"
     return "/app/apple-store/"
 
@@ -64,11 +69,11 @@ def expected_ct(rel_path: str) -> str | None:
         return "site-home"
     if re.fullmatch(r"en/tools/[^/]+/index\.html", rel_path):
         return "site-tools"
-    if rel_path in GUIDE_FILES:
+    if rel_path in GUIDE_FILES or rel_path in EN_LEGAL_FILES:
         return "site-guides"
     if rel_path == "app/index.html":
         return "site-app"
-    if rel_path.startswith("zh/"):
+    if rel_path.startswith("zh/") or rel_path in ZH_LEGAL_FILES:
         return "site-zh"
     return None
 
