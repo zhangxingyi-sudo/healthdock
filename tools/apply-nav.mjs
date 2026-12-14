@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
 
-// Pages left alone for now. on-mac has a running search-title experiment; revisit after 2026-12-23.
-const SKIP = new Set(['en/apple-health-on-mac/index.html']);
+// Pages left alone. Empty: every page with a header shares the same navigation.
+const SKIP = new Set();
 
 const LANG_NAMES = { en: 'English', 'zh-Hans': '中文' };
 
@@ -70,7 +70,7 @@ function rel(fromFile, to, hash = '') {
 }
 
 function buildNav(file, html, oldInner) {
-  const lang = (/<html[^>]*\blang="([^"]+)"/.exec(html) || [])[1] === 'zh-Hans' ? 'zh-Hans' : 'en';
+  const lang = /^zh/.test((/<html[^>]*\blang="([^"]+)"/.exec(html) || [])[1] || '') ? 'zh-Hans' : 'en';
   const def = NAV[lang];
   const here = path.posix.dirname(file) === '.' ? '' : path.posix.dirname(file) + '/';
   const isHere = (it) => !it.hash && it.to === here;
@@ -106,7 +106,8 @@ function buildNav(file, html, oldInner) {
     lines.push(`${pad}<details class="nav-menu nav-lang">`);
     lines.push(`${pad}  <summary aria-label="${def.langLabel}">${LANG_NAMES[lang]}</summary>`);
     lines.push(`${pad}  <div class="nav-menu-list">`);
-    lines.push(`${pad}    <a class="active" aria-current="true" href="./" hreflang="${lang}">${LANG_NAMES[lang]}</a>`);
+    const self = path.posix.basename(file) === 'index.html' ? './' : './' + path.posix.basename(file);
+    lines.push(`${pad}    <a class="active" aria-current="true" href="${self}" hreflang="${lang}">${LANG_NAMES[lang]}</a>`);
     for (const o of others) lines.push(`${pad}    <a href="${o.href}" hreflang="${o.code}">${LANG_NAMES[o.code]}</a>`);
     lines.push(`${pad}  </div>`);
     lines.push(`${pad}</details>`);
