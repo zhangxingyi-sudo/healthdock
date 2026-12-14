@@ -100,6 +100,9 @@
         blockDesc: '用同一份导出文件生成一份多年 PDF 报告：每年一页、多年趋势、训练汇总，以及一页近 90 天与你本人基线的对比表。',
         coversYears: (n, from, to) => (n === 1 ? `你的文件覆盖 1 年（${from}）。` : `你的文件覆盖 ${n} 年（${from}–${to}）。`),
         sampleWatermark: '示例预览',
+        sampleExpand: '查看完整示例',
+        sampleCollapse: '收起示例',
+        sampleMoreYears: (from, to) => `示例里 ${from} 到 ${to} 年各有一页这样的内容，这里没有展开。`,
         generateBtn: '生成完整报告',
         printBtn: '存为 PDF',
         // G2
@@ -171,6 +174,9 @@
         blockDesc: 'A multi-year PDF report from the same file: one page per year, multi-year trends, a workout summary, and a table comparing your last 90 days with your own baseline.',
         coversYears: (n, from, to) => (n === 1 ? `Your file covers 1 year (${from}).` : `Your file covers ${n} years (${from}–${to}).`),
         sampleWatermark: 'Sample preview',
+        sampleExpand: 'See the full sample report',
+        sampleCollapse: 'Collapse the sample',
+        sampleMoreYears: (from, to) => `The sample has one page like this for each year, ${from} to ${to}. They are not shown here.`,
         generateBtn: 'Generate Full Report',
         printBtn: 'Save as PDF',
         // G2
@@ -904,26 +910,134 @@
     }
   }
 
-  function buildSamplePreview() {
-    const wrap = el('div', 'fr-preview-wrap');
-    const paper = el('div', 'fr-preview-paper');
-    paper.setAttribute('aria-hidden', 'true');
+  // Sample preview only: 2023-2025 are derived from the synthetic 2026 year, scaled so the trend reads like
+  // someone getting a little fitter each year. Deterministic, and never used for a loaded file.
+  const SAMPLE_PAST_YEARS = [
+    { year: 2023, steps: 0.78, sleep: 0.96, rhr: 1.07, hrv: 0.84, dropEvery: 4 },
+    { year: 2024, steps: 0.86, sleep: 0.97, rhr: 1.05, hrv: 0.90, dropEvery: 6 },
+    { year: 2025, steps: 0.93, sleep: 0.99, rhr: 1.02, hrv: 0.95, dropEvery: 10 },
+  ];
+  // Day value -> [factor, decimals]; decimals match how buildSyntheticYear() rounds each field.
+  const SAMPLE_FIELDS = {
+    steps: ['steps', 0],
+    distance_km: ['steps', 2],
+    active_kcal: ['steps', 0],
+    sleep_min: ['sleep', 0],
+    deep_min: ['sleep', 0],
+    rem_min: ['sleep', 0],
+    resting_hr_avg: ['rhr', 1],
+    hrv_sdnn_ms: ['hrv', 1],
+  };
 
-    if (typeof window.buildSyntheticYear === 'function' && typeof window.computeFullReport === 'function') {
-      const sampleReport = window.computeFullReport(window.buildSyntheticYear());
-      paper.appendChild(buildCoverPage(sampleReport));
-      if (sampleReport.years && sampleReport.years.length) {
-        paper.appendChild(buildYearPage(sampleReport.years[0]));
+  function buildSampleDataset() {
+    const base = window.buildSyntheticYear();
+    const byMonthDay = new Map();
+    base.days.forEach((d) => byMonthDay.set(d.date.slice(5), d));
+    const days = [];
+    const workouts = [];
+
+    SAMPLE_PAST_YEARS.forEach((spec) => {
+      const yearWorkouts = [];
+      for (let ms = Date.UTC(spec.year, 0, 1); ms <= Date.UTC(spec.year, 11, 31); ms += 86400000) {
+        const date = new Date(ms).toISOString().slice(0, 10);
+        const md = date.slice(5);
+        let src = byMonthDay.get(md);
+        // 2026 ends on Dec 9: Dec 10-31 reuse the same day of November (Dec 31 takes Nov 30).
+        if (!src && md.slice(0, 2) === '12') {
+          src = byMonthDay.get(`11-${String(Math.min(Number(md.slice(3)), 30)).padStart(2, '0')}`);
+        }
+        if (!src) continue; // Feb 29
+        const values = {};
+        Object.keys(src.values).forEach((k) => {
+          const v = src.values[k];
+          const f = SAMPLE_FIELDS[k];
+          values[k] = f && Number.isFinite(v) ? Number((v * spec[f[0]]).toFixed(f[1])) : v;
+        });
+        const day = { date, values, workouts: [] };
+        (src.workouts || []).forEach((w) => {
+          yearWorkouts.push({ day, w: Object.assign({}, w, { date, start: date + String(w.start || '').slice(10) }) });
+        });
+        days.push(day);
       }
-    }
+      // Fewer workouts in earlier years: drop every n-th one, by position.
+      yearWorkouts.forEach((item, idx) => {
+        if ((idx + 1) % spec.dropEvery === 0) return;
+        item.day.workouts.push(item.w);
+        workouts.push(item.w);
+      });
+    });
+
+    base.days.forEach((d) => days.push(d));
+    base.workouts.forEach((w) => workouts.push(w));
+    workouts.sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : 0));
+    return Object.assign({}, base, {
+      days,
+      workouts,
+      dateBounds: { min: days[0].date, max: base.dateBounds.max },
+    });
+  }
+
+  let sampleReport = null;
+  let sampleExpanded = false;
+
+  function buildSamplePreview() {
+    const wrap = el('div', sampleExpanded ? 'fr-preview-wrap fr-preview-open' : 'fr-preview-wrap');
 
     const watermark = el('div', 'fr-preview-watermark');
     watermark.appendChild(el('span', 'fr-watermark-pill', COPY.sampleWatermark));
-
-    wrap.appendChild(paper);
     wrap.appendChild(watermark);
+
+    const paper = el('div', 'fr-preview-paper');
+    paper.id = 'fr-preview-paper';
+
+    if (typeof window.buildSyntheticYear === 'function' && typeof window.computeFullReport === 'function') {
+      if (!sampleReport) sampleReport = window.computeFullReport(buildSampleDataset());
+      const report = sampleReport;
+      const years = Array.isArray(report.years) ? report.years : [];
+      const latest = years.reduce((best, y) => (!best || y.year > best.year ? y : best), null);
+      const otherYears = years.filter((y) => y !== latest).map((y) => y.year);
+
+      if (report.trend && report.trend.length) {
+        paper.appendChild(buildTrendPage(report));
+      }
+      if (latest) {
+        paper.appendChild(buildYearPage(latest));
+      }
+      if (otherYears.length) {
+        paper.appendChild(el('p', 'fr-preview-more', COPY.sampleMoreYears(Math.min(...otherYears), Math.max(...otherYears))));
+      }
+      if (report.workoutTypes && report.workoutTypes.length) {
+        paper.appendChild(buildWorkoutsPage(report));
+      }
+      if (report.recent && Array.isArray(report.recent.metrics) && report.recent.metrics.length) {
+        paper.appendChild(buildRecentPage(report));
+      }
+    }
+    wrap.appendChild(paper);
+
+    const actions = el('div', 'fr-preview-actions');
+    const toggle = el('button', 'btn btn-secondary btn-sm fr-preview-toggle', sampleExpanded ? COPY.sampleCollapse : COPY.sampleExpand);
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', paper.id);
+    toggle.setAttribute('aria-expanded', sampleExpanded ? 'true' : 'false');
+    toggle.addEventListener('click', () => {
+      sampleExpanded = !sampleExpanded;
+      wrap.className = sampleExpanded ? 'fr-preview-wrap fr-preview-open' : 'fr-preview-wrap';
+      toggle.textContent = sampleExpanded ? COPY.sampleCollapse : COPY.sampleExpand;
+      toggle.setAttribute('aria-expanded', sampleExpanded ? 'true' : 'false');
+      if (!sampleExpanded && typeof wrap.scrollIntoView === 'function') {
+        const reduce = typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        wrap.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+    actions.appendChild(toggle);
+    wrap.appendChild(actions);
     return wrap;
   }
+
+  // Read-only hook for tools/test-full-report.mjs.
+  window.__hdFullReportSample = { buildSampleDataset };
 
   /* ---- UI State & Rendering ---- */
 

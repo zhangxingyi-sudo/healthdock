@@ -890,6 +890,7 @@ function runFullReportInVm(opts = {}) {
   const dispatch = (type, ev) => (windowListeners[type] || []).forEach((fn) => fn(ev));
   return {
     api: sandbox.HealthDockUnlock,
+    sample: sandbox.__hdFullReportSample,
     slot,
     entryTop,
     entryCard,
@@ -1075,6 +1076,107 @@ await test('full-report.js auto-generates once per locked->unlocked transition w
   assert.equal(pre.requests.length, 1);
   pre.dispatch('hd:full-report', { detail: sampleReport });
   assert.equal(pre.scrollLog.length, 0);
+});
+
+// 19. Sample preview data: 2023-2025 derived from the synthetic 2026 year, deterministic
+await test('full-report.js sample dataset has 4 years, whole earlier years, a rising step trend, and is deterministic', () => {
+  const env = runFullReportInVm();
+  const ds = env.sample.buildSampleDataset();
+  const daysByYear = {};
+  ds.days.forEach((d) => {
+    const y = d.date.slice(0, 4);
+    daysByYear[y] = (daysByYear[y] || 0) + 1;
+  });
+  assert.deepEqual(Object.keys(daysByYear).sort(), ['2023', '2024', '2025', '2026']);
+  for (const y of ['2023', '2024', '2025']) assert.ok(daysByYear[y] >= 360, `${y} has ${daysByYear[y]} days`);
+
+  const report = computeFullReport(ds);
+  // Same order rules as a real report: trend ascending, year pages descending
+  assert.equal(report.trend.length, 4);
+  assert.deepEqual(report.trend.map((t) => t.year), [2023, 2024, 2025, 2026]);
+  assert.deepEqual(report.years.map((y) => y.year), [2026, 2025, 2024, 2023]);
+  const t2023 = report.trend.find((t) => t.year === 2023);
+  const t2026 = report.trend.find((t) => t.year === 2026);
+  assert.ok(t2023.stepsAvg < t2026.stepsAvg, `${t2023.stepsAvg} < ${t2026.stepsAvg}`);
+  assert.ok(t2023.workouts < t2026.workouts);
+
+  // The 2026 part is the untouched synthetic year
+  // (spread first: ds.days is an array from the VM context, so it has a different prototype)
+  assert.deepEqual([...ds.days].filter((d) => d.date.startsWith('2026')), buildSyntheticYear().days);
+
+  assert.deepEqual(env.sample.buildSampleDataset(), ds);
+});
+
+// 20. Locked preview: trend and latest year page, no cover, readable by screen readers, expand/collapse button
+await test('full-report.js locked preview shows trend and year pages without a cover and toggles open and closed', () => {
+  const cases = [
+    {
+      lang: 'en',
+      titles: ['Multi-year trends', '2026', 'Workouts', 'Last 90 days vs. your baseline'],
+      more: 'The sample has one page like this for each year, 2023 to 2025. They are not shown here.',
+      expand: 'See the full sample report',
+      collapse: 'Collapse the sample',
+    },
+    {
+      lang: 'zh-CN',
+      titles: ['多年趋势', '2026 年', '训练汇总', '近 90 天与你的基线'],
+      more: '示例里 2023 到 2025 年各有一页这样的内容，这里没有展开。',
+      expand: '查看完整示例',
+      collapse: '收起示例',
+    },
+  ];
+  for (const c of cases) {
+    const env = runFullReportInVm({ lang: c.lang });
+    let wrap = env.findClass('fr-preview-wrap');
+    const nodes = walkNodes(wrap);
+    assert.equal(nodes.some((n) => hasClass(n, 'fr-cover-page')), false, 'no cover page');
+    assert.deepEqual(nodes.filter((n) => hasClass(n, 'fr-page-title')).map((n) => n.textContent), c.titles);
+    assert.equal(nodes.find((n) => hasClass(n, 'fr-preview-more')).textContent, c.more);
+    assert.ok(nodes.find((n) => hasClass(n, 'fr-watermark-pill')));
+    assert.equal(nodes.some((n) => n.getAttribute('aria-hidden') === 'true'), false, 'preview is not hidden from screen readers');
+    // Trend table has one row per year
+    const trendTable = nodes.find((n) => n.tagName === 'TABLE');
+    assert.equal(trendTable.childNodes[1].childNodes.length, 4);
+
+    let btn = nodes.find((n) => hasClass(n, 'fr-preview-toggle'));
+    assert.equal(btn.tagName, 'BUTTON');
+    assert.equal(btn.type, 'button');
+    assert.equal(btn.getAttribute('aria-expanded'), 'false');
+    assert.equal(btn.textContent, c.expand);
+    assert.equal(hasClass(wrap, 'fr-preview-open'), false);
+
+    btn.listeners.click[0]();
+    assert.equal(btn.getAttribute('aria-expanded'), 'true');
+    assert.equal(btn.textContent, c.collapse);
+    assert.equal(hasClass(wrap, 'fr-preview-open'), true);
+    assert.equal(env.scrollLog.length, 0);
+
+    // A re-render keeps the open state
+    env.loadDataset(OWN_FILE);
+    wrap = env.findClass('fr-preview-wrap');
+    btn = env.findClass('fr-preview-toggle');
+    assert.equal(hasClass(wrap, 'fr-preview-open'), true);
+    assert.equal(btn.getAttribute('aria-expanded'), 'true');
+
+    // Collapsing scrolls the preview back into view
+    btn.listeners.click[0]();
+    assert.equal(btn.getAttribute('aria-expanded'), 'false');
+    assert.equal(btn.textContent, c.expand);
+    assert.equal(hasClass(wrap, 'fr-preview-open'), false);
+    assert.equal(env.scrollLog.length, 1);
+  }
+});
+
+// 21. The eight sample card images exist and have a sensible size
+await test('assets/samples has the 8 sample card images, each between 10 KB and 200 KB', () => {
+  for (const lang of ['en', 'zh']) {
+    for (const name of ['orbit', 'poster', 'persona', 'orbit-paper']) {
+      const file = path.join(REPO_ROOT, 'assets', 'samples', `card-${name}-${lang}.webp`);
+      assert.ok(fs.existsSync(file), `${file} exists`);
+      const size = fs.statSync(file).size;
+      assert.ok(size > 10 * 1024 && size < 200 * 1024, `${file}: ${size} bytes`);
+    }
+  }
 });
 
 assert.deepEqual(securityViolations, [], 'unlock.js made a request outside the allowed endpoints or fields');
