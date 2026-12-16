@@ -25,7 +25,12 @@ YEAR_REVIEW_FILES = {
     "zh/year-in-review/index.html",
 }
 
-CT_ORDER = ["site-home", "site-tools", "site-guides", "site-app", "site-zh", "site-year"]
+CT_ORDER = ["site-home", "site-tools", "site-guides", "site-app", "site-zh", "site-year", "site-sync"]
+# Pages that also carry the "one export vs daily sync" block, whose buttons use ct=site-sync.
+SYNC_COMPARE_FILES = {
+    "en/tools/apple-health-to-chatgpt/index.html",
+    "en/tools/apple-health-to-claude/index.html",
+}
 ALLOWED_APP_IDS = {"6835269846", "6835271429"}
 
 # Other developers' App Store pages cited as sources. Not funnel links: skipped by the checks and the counts.
@@ -164,12 +169,13 @@ def main() -> int:
                     errors.append(
                         f"{rel}:{lineno}: expected mt=8, got {qs.get('mt')}: {full_match}"
                     )
-                if qs.get("ct") != [exp_ct]:
+                is_sync = qs.get("ct") == ["site-sync"] and rel in SYNC_COMPARE_FILES
+                if not is_sync and qs.get("ct") != [exp_ct]:
                     errors.append(
                         f"{rel}:{lineno}: expected ct={exp_ct}, got {qs.get('ct')}: {full_match}"
                     )
 
-                counts[exp_ct] += 1
+                counts["site-sync" if is_sync else exp_ct] += 1
 
             # 3. Check deprecated regional copy
             if "Works outside the US (UK, EU" in line:
