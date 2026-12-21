@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to Open Apple Health export.zip on Mac (Files Explained)</title>
+  <meta name="description" content="Export Apple Health export.zip from iPhone, unzip it on Mac, and understand export.xml, export_cda.xml, workout-routes, and ECG files—even on 1GB+ exports.">
+  <link rel="canonical" href="https://gethealthdock.com/en/open-apple-health-export-zip-mac/">
+  <link rel="alternate" hreflang="en" href="https://gethealthdock.com/en/open-apple-health-export-zip-mac/">
+  <link rel="alternate" hreflang="x-default" href="https://gethealthdock.com/en/open-apple-health-export-zip-mac/">
+  <link rel="icon" href="../../icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="How to Open Apple Health export.zip on Mac (Files Explained)">
+  <meta property="og:description" content="Export Apple Health export.zip from iPhone, unzip it on Mac, and understand export.xml, export_cda.xml, workout-routes, and ECG files—even on 1GB+ exports.">
+  <meta property="og:url" content="https://gethealthdock.com/en/open-apple-health-export-zip-mac/">
+  <meta property="og:image" content="https://gethealthdock.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Open Apple Health export.zip on Mac (Files Explained)">
+  <meta name="twitter:description" content="Export Apple Health export.zip from iPhone, unzip it on Mac, and understand export.xml, export_cda.xml, workout-routes, and ECG files—even on 1GB+ exports.">
+  <meta name="twitter:image" content="https://gethealthdock.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to Open Apple Health export.zip on a Mac (and What Every File Inside Means)",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "publisher": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "mainEntityOfPage": "https://gethealthdock.com/en/open-apple-health-export-zip-mac/",
+    "image": "https://gethealthdock.com/og.png"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is the difference between export.xml and export_cda.xml inside export.zip?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "export.xml is Apple Health's main HealthKit archive containing your recorded steps, heart rate readings, sleep stages, workouts, and body measurements. export_cda.xml uses the HL7 Clinical Document Architecture (CDA) format intended for clinical medical record systems and omits many everyday fitness details, so personal spreadsheets and analyzers generally use export.xml."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why can my unzipped apple_health_export folder exceed 1GB when export.zip was under 100MB?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "export.xml repeats long XML attribute strings such as HKQuantityTypeIdentifierHeartRate and device metadata across millions of lines. Actual expansion depends on your mix of XML records, GPX routes, and ECG files, though repetitive plain text compresses heavily in ZIP format—for example, a 60MB-70MB export.zip can expand to around 1GB on disk."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I inspect a 1GB export.xml on Mac without freezing TextEdit or Excel?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Either drop export.zip straight into HealthDock's free Large export.xml Opener & Slicer (which streams the archive locally in a Web Worker without loading the entire XML into memory or uploading anything), or open macOS Terminal and run head -n 40 ~/Downloads/apple_health_export/export.xml to preview lines safely."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I open the files in workout-routes and electrocardiograms on a Mac?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "When present in your export, files inside workout-routes/ are standard .gpx GPS tracks that open in GPS viewers, mapping apps, or text editors. Files inside electrocardiograms/ (when recorded) are plain .csv tables containing metadata rows followed by single-lead voltage samples in microvolts, which open directly in Excel, Apple Numbers, or Python."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I keep Apple Health data updated on my Mac without exporting export.zip manually?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. HealthDock's iPhone app and free Mac menu bar app pair once via QR code and sync Apple Health data over Bluetooth and local Wi-Fi into daily JSON, monthly Markdown, ECG and GPS route files (when present), and an AI-ready context.md—with zero cloud servers. The 7-day trial syncs your last 14 days, and paid access unlocks full available history for supported, authorized data types."
+        }
+      }
+    ]
+  }
+  </script>
+  <script src="../../assets/nav.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <img src="../../icon.png" alt="HealthDock icon">
+        <span>HealthDock</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../tools/apple-health-year-in-review/">Year in Review</a>
+        <details class="nav-menu">
+          <summary>AI Tools</summary>
+          <div class="nav-menu-list">
+            <a href="../tools/apple-health-to-claude/">Apple Health to Claude</a>
+            <a href="../tools/apple-health-to-chatgpt/">Apple Health to ChatGPT</a>
+            <a href="../tools/apple-health-to-gemini/">Apple Health to Gemini</a>
+            <a href="../tools/xml-to-csv/">XML → CSV</a>
+            <a href="../tools/apple-health-hrv-sleep-analyzer/">HRV &amp; Sleep Analyzer</a>
+            <a href="../../#all-tools">All tools</a>
+          </div>
+        </details>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../apple-health-mcp/">MCP</a>
+        <a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow">
+    <section class="hero" style="padding-bottom:24px">
+      <div class="eyebrow"><span class="dot"></span>macOS Guide · Unpack <code>export.zip</code> · Handle 500MB–2GB+ Health Archives</div>
+      <h1>How to Open Apple Health <code>export.zip</code> on a Mac</h1>
+      <p class="lead">
+        Because macOS has no native Apple Health app, Apple's built-in way to move your health records onto a Mac is exporting <code>export.zip</code> from your iPhone. Unpacking the ZIP takes one double-click in Finder—the harder step is reading a large <code>export.xml</code> inside without bogging down TextEdit, Safari, or Excel.
+      </p>
+      <div class="btn-row" style="margin-top:20px">
+        <a class="btn btn-primary" href="../tools/xml-to-csv/">Convert export.zip to CSV / JSON →</a>
+        <a class="btn btn-secondary" href="../../#app-sync">Get Automatic Mac Sync ↓</a>
+      </div>
+      <div class="trust-strip">
+        <span>🗜️ Browser converter reads <code>export.zip</code> without unzipping</span>
+        <span>⚡ Streams large archives locally in a Web Worker</span>
+        <span>🔒 Zero server upload · works offline</span>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>Step 1: Export on iPhone, Transfer to Mac &amp; Unzip</h2>
+      <p class="muted" style="margin:8px 0 0">
+        You do not need any third-party software to create or extract the archive. Following <a href="https://support.apple.com/guide/iphone/share-your-health-data-iph5ede58c3d/ios" target="_blank" rel="noopener noreferrer">Apple's official iPhone Health export guide</a>:
+      </p>
+      <ol style="padding-left:20px;margin:12px 0 0;display:grid;gap:9px;font-size:14.5px;color:var(--ink2)">
+        <li><strong>Generate the ZIP in Apple Health:</strong> Open the <strong>Health</strong> app on your iPhone, tap your profile picture or initials in the top-right corner, scroll to the bottom, and tap <strong>Export All Health Data → Export</strong>.</li>
+        <li><strong>Send to your Mac via AirDrop:</strong> When the iOS Share Sheet appears after preparation finishes, choose your Mac under <strong>AirDrop</strong> (avoid email, which typically rejects large multi-megabyte attachments) so the file saves to <code>~/Downloads/export.zip</code>.</li>
+        <li><strong>Unzip in Finder:</strong> Double-click <code>export.zip</code> in Finder. macOS Archive Utility extracts an <code>apple_health_export</code> folder next to it. Actual unzipped size depends on your archive contents—for example, a 50MB–100MB ZIP with several years of XML logs can expand to hundreds of megabytes or over 1GB on disk.</li>
+      </ol>
+      <div class="card-subtle" style="margin-top:14px">
+        <p class="small" style="margin:0">
+          <strong>Practical tip for multi-year Apple Watch histories (optional, not part of Apple's official steps):</strong> Preparing years of sensor records can take several minutes. Temporarily setting <strong>Settings → Display &amp; Brightness → Auto-Lock → Never</strong> keeps the screen awake while iOS builds the ZIP—remember to restore Auto-Lock afterward.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Step 2: What Every File Inside <code>apple_health_export/</code> Contains</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        Depending on whether you wear an Apple Watch, record outdoor GPS workouts, or take wrist ECG readings, your extracted folder contains <code>export.xml</code>, <code>export_cda.xml</code>, and optional subfolders:
+      </p>
+      <div class="grid-2">
+        <div class="code-window">
+          <div class="code-window-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span>~/Downloads/apple_health_export/</span>
+          </div>
+          <pre class="code-body" style="font-size:12px">apple_health_export/
+├── export.xml               # Main HealthKit log
+├── export_cda.xml           # HL7 clinical XML format
+├── workout-routes/          # Outdoor GPS tracks (.gpx, when available)
+│   ├── route_2026-10-18_7.42am.gpx
+│   └── route_2026-10-21_6.15pm.gpx
+└── electrocardiograms/      # Apple Watch ECG CSVs (when available)
+    └── ecg_2026-09-14.csv</pre>
+        </div>
+
+        <div class="code-window">
+          <div class="code-window-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span>export.xml structure (synthetic sample)</span>
+          </div>
+          <pre class="code-body" style="font-size:12px">&lt;HealthData locale="en_US"&gt;
+  &lt;Record type="HKQuantityTypeIdentifierHeartRate"
+    sourceName="Alex's Apple Watch" unit="count/min"
+    startDate="2026-10-21 18:22:04 +0000"
+    endDate="2026-10-21 18:22:04 +0000" value="154"/&gt;
+  &lt;Record type="HKQuantityTypeIdentifierStepCount"
+    sourceName="Alex's Apple Watch" unit="count"
+    startDate="2026-10-21 18:20:00 +0000"
+    endDate="2026-10-21 18:25:00 +0000" value="682"/&gt;
+  &lt;Workout workoutActivityType="HKWorkoutActivityTypeRunning"
+    duration="38.5" durationUnit="min"/&gt;
+&lt;/HealthData&gt;</pre>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;padding:18px 20px">
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>File or Subfolder</th>
+                <th>What Is Inside</th>
+                <th>How to Open It on Mac</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>export.xml</code></td>
+                <td>Every exported HealthKit <code>&lt;Record&gt;</code>, <code>&lt;Workout&gt;</code>, and <code>&lt;ActivitySummary&gt;</code> (heart rate, HRV, sleep stages, steps, SpO₂, VO₂max, weight, blood pressure).</td>
+                <td>Convert locally to CSV or JSON (<a href="../tools/xml-to-csv/">XML → CSV &amp; JSON Converter</a>) or an AI-ready Markdown summary (<a href="../../">context.md Converter</a>); avoid double-clicking large files in TextEdit or Excel.</td>
+              </tr>
+              <tr>
+                <td><code>export_cda.xml</code></td>
+                <td>Clinical Document Architecture (HL7 CDA) representation geared toward clinical EHR interchange rather than fitness analysis.</td>
+                <td>Usually skipped for personal tracking; trends and workout metrics are already in <code>export.xml</code>.</td>
+              </tr>
+              <tr>
+                <td><code>workout-routes/*.gpx</code><br><span class="small">(when available)</span></td>
+                <td>Timestamped latitude, longitude, and elevation waypoints for outdoor runs, walks, hikes, and rides.</td>
+                <td>Opens directly in standard GPX mapping viewers, route planners, Python scripts, or any plain text editor.</td>
+              </tr>
+              <tr>
+                <td><code>electrocardiograms/*.csv</code><br><span class="small">(when available)</span></td>
+                <td>Header metadata (classification, sample rate in Hz, software version) followed by raw single-lead microvolt samples from the Apple Watch ECG app.</td>
+                <td>Small individual CSV files—double-click directly in Apple Numbers, Microsoft Excel, or plot in Python.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>Step 3: What to Do When <code>export.xml</code> Is Too Large to Open</h2>
+      <p class="muted" style="margin:8px 0 0">
+        Opening a several-hundred-megabyte <code>export.xml</code> directly in TextEdit, Safari, Chrome, Numbers, or Excel can cause high memory usage and UI freezes—depending on file size and how each app loads text or XML, RAM usage can climb by several gigabytes (for example, 8GB+ on multi-year Watch archives) and stall the window. Two lighter alternatives (the browser option needs a modern browser):
+      </p>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card-subtle">
+          <h3>Option A: Stream <code>export.zip</code> in Your Browser ($0)</h3>
+          <p class="muted" style="margin:0 0 10px">
+            Drop the original <code>export.zip</code> (or unzipped <code>export.xml</code>) into HealthDock's free <a href="../tools/apple-health-export-xml-too-large/">Large export.xml Opener &amp; Slicer</a> or <a href="../tools/xml-to-csv/">XML to CSV &amp; JSON Converter</a>. It streams the archive locally in a Web Worker without loading the entire XML into memory—deduplicating Watch + iPhone steps, merging overnight sleep, and slicing by year—with zero upload. Follow our <a href="../apple-health-to-excel/">Excel &amp; Google Sheets walkthrough</a> if you want PivotTables next.
+          </p>
+        </div>
+        <div class="card-subtle">
+          <h3>Option B: Peek Safely With macOS Terminal</h3>
+          <p class="muted" style="margin:0 0 10px">
+            If you just want to inspect raw XML tags without opening a browser tool, read only the first lines in Terminal instead of loading the file into a GUI editor:
+          </p>
+          <pre style="margin:0;padding:10px 12px;border-radius:10px;background:#0d1520;color:#dbe7f3;font-size:12px;overflow-x:auto">head -n 40 ~/Downloads/apple_health_export/export.xml</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>Skip Manual <code>export.zip</code> Transfers With Automatic Local Mac Sync</h2>
+      <p class="muted" style="margin:8px 0 0">
+        Manual exports always rebuild your entire HealthKit history from scratch—there is no "export last 7 days only" option in iOS Health. If you want your Mac updated automatically without repeating large AirDrop exports, see our <a href="../apple-health-on-mac/">Apple Health on Mac guide</a>.
+      </p>
+      <p class="muted" style="margin:12px 0 0">
+        <strong>HealthDock</strong> pairs your iPhone and Mac once via QR code, transfers historical HealthKit records over local Wi-Fi, and syncs new records over Bluetooth into a plain Finder folder you choose (<code>context.md</code>, <code>daily/</code> JSON, <code>archive/</code> monthly Markdown, and when recorded, <code>ecg/</code> and <code>routes/</code>—with zero cloud servers and no account). <strong>Trial &amp; history scope:</strong> the 7-day free trial syncs your last 14 days; paid access unlocks full available history and ongoing sync for supported, authorized data types. The Mac app runs in your menu bar with no chart dashboard and no in-app PDF export. HealthDock itself never uploads your files; if you open the folder in a desktop AI tool, queried data is governed by that tool's model and privacy settings (see our <a href="../privacy.html">Privacy Policy</a>).
+      </p>
+    </section>
+
+    <div id="app-sync" class="funnel-banner">
+      <div class="funnel-copy">
+        <h3>Open <code>export.zip</code> Right Now — Or Automate Daily Mac Sync</h3>
+        <p>
+          Drop <code>export.zip</code> into our <strong>free 100% browser-local converter</strong> today, or install the HealthDock iPhone &amp; Mac apps so you do not have to unpack large XML archives by hand each week.
+        </p>
+      </div>
+      <div class="waitlist-form">
+        <div class="btn-row" style="margin:0">
+          <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the iPhone app</a>
+          <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/app/apple-store/id6835271429?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the Mac app (free)</a>
+        </div>
+        <p class="waitlist-note">iPhone: 7-day free trial (syncs last 14 days), then $9.99/year or $24.99 once for full history (US prices). The apps are currently not available in the EU, but the free web converter works there. Full Report on the web: $6.99 one-time.</p>
+      </div>
+    </div>
+
+    <section class="section-block">
+      <h2>Related Guides</h2>
+      <div class="grid-3" style="margin-top:14px">
+        <a class="card" href="../apple-health-to-excel/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Apple Health to Excel →</h3>
+          <p class="muted small" style="margin:0">Import converted CSV files into Excel or Google Sheets and build monthly PivotTables.</p>
+        </a>
+        <a class="card" href="../apple-health-on-mac/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Apple Health on Mac →</h3>
+          <p class="muted small" style="margin:0">Compare manual export.zip, iCloud sync apps, and local Bluetooth/Wi-Fi sync.</p>
+        </a>
+        <a class="card" href="../best-apple-health-export-apps/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">6 Export Apps Compared →</h3>
+          <p class="muted small" style="margin:0">Side-by-side look at dedicated CSV, JSON, Markdown, FIT, and PDF export apps.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Opening Apple Health <code>export.zip</code> on Mac FAQ</h2>
+      <details class="faq-item">
+        <summary>What is the difference between export.xml and export_cda.xml inside export.zip?</summary>
+        <p><code>export.xml</code> is Apple Health's main HealthKit archive containing your recorded steps, heart rate readings, sleep stages, workouts, and body measurements. <code>export_cda.xml</code> uses the HL7 Clinical Document Architecture (CDA) format intended for clinical medical record systems and omits many everyday fitness details, so personal spreadsheets and analyzers generally use <code>export.xml</code>.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why can my unzipped apple_health_export folder exceed 1GB when export.zip was under 100MB?</summary>
+        <p><code>export.xml</code> repeats long XML attribute strings such as <code>HKQuantityTypeIdentifierHeartRate</code> and device metadata across millions of lines. Actual expansion depends on your mix of XML records, GPX routes, and ECG files, though repetitive plain text compresses heavily in ZIP format—for example, a 60MB-70MB <code>export.zip</code> can expand to around 1GB on disk.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How can I inspect a 1GB export.xml on Mac without freezing TextEdit or Excel?</summary>
+        <p>Either drop <code>export.zip</code> straight into HealthDock's free <a href="../tools/apple-health-export-xml-too-large/">Large export.xml Opener &amp; Slicer</a> (which streams the archive locally in a Web Worker without loading the entire XML into memory or uploading anything), or open macOS Terminal and run <code>head -n 40 ~/Downloads/apple_health_export/export.xml</code> to preview lines safely.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I open the files in workout-routes and electrocardiograms on a Mac?</summary>
+        <p>When present in your export, files inside <code>workout-routes/</code> are standard <code>.gpx</code> GPS tracks that open in GPS viewers, mapping apps, or text editors. Files inside <code>electrocardiograms/</code> (when recorded) are plain <code>.csv</code> tables containing metadata rows followed by single-lead voltage samples in microvolts, which open directly in Excel, Apple Numbers, or Python.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I keep Apple Health data updated on my Mac without exporting export.zip manually?</summary>
+        <p>Yes. HealthDock's iPhone app and free Mac menu bar app pair once via QR code and sync Apple Health data over Bluetooth and local Wi-Fi into daily JSON, monthly Markdown, ECG and GPS route files (when present), and an AI-ready <code>context.md</code>—with zero cloud servers. The 7-day trial syncs your last 14 days, and paid access unlocks full available history for supported, authorized data types.</p>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 HealthDock · Private, local-only Apple Health tools</div>
+      <div class="footer-disclaimer">Not affiliated with Apple Inc. or Microsoft Corporation. Apple Health, Apple Watch, Finder, and macOS are trademarks of Apple Inc.</div>
+      <div class="footer-links">
+        <a href="../../">Converter</a>
+        <a href="../tools/xml-to-csv/">XML → CSV</a>
+        <a href="../tools/apple-health-export-xml-too-large/">Large XML</a>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../apple-health-mcp/">MCP Server</a>
+        <a href="../tools/apple-health-to-claude/">Claude</a>
+        <a href="../tools/apple-health-to-chatgpt/">ChatGPT</a>
+        <a href="../methodology/">Methodology</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../refund.html">Refunds</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

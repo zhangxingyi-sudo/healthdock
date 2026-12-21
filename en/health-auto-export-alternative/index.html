@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Health Auto Export vs HealthDock: Mac &amp; Local AI Comparison</title>
+  <meta name="description" content="Comparing Health Auto Export and HealthDock for Apple Health: pricing, formats, REST/Home Assistant automations, iCloud vs Bluetooth Mac sync, and local MCP.">
+  <link rel="canonical" href="https://gethealthdock.com/en/health-auto-export-alternative/">
+  <link rel="alternate" hreflang="en" href="https://gethealthdock.com/en/health-auto-export-alternative/">
+  <link rel="alternate" hreflang="x-default" href="https://gethealthdock.com/en/health-auto-export-alternative/">
+  <link rel="icon" href="../../icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Health Auto Export vs HealthDock: Mac &amp; Local AI Comparison">
+  <meta property="og:description" content="Comparing Health Auto Export and HealthDock for Apple Health: pricing, formats, REST/Home Assistant automations, iCloud vs Bluetooth Mac sync, and local MCP.">
+  <meta property="og:url" content="https://gethealthdock.com/en/health-auto-export-alternative/">
+  <meta property="og:image" content="https://gethealthdock.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Health Auto Export vs HealthDock: Mac &amp; Local AI Comparison">
+  <meta name="twitter:description" content="Comparing Health Auto Export and HealthDock for Apple Health: pricing, formats, REST/Home Assistant automations, iCloud vs Bluetooth Mac sync, and local MCP.">
+  <meta name="twitter:image" content="https://gethealthdock.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Health Auto Export vs. HealthDock: Choosing the Right Apple Health Workflow",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "publisher": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "mainEntityOfPage": "https://gethealthdock.com/en/health-auto-export-alternative/",
+    "image": "https://gethealthdock.com/og.png"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do I need either paid app if I just want a one-time CSV or Markdown export?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. You can export export.zip directly from the iPhone Health app for free and drop it into HealthDock's browser-local XML to CSV & JSON converter for Daily CSV, Workouts CSV, or JSON, or use HealthDock's homepage converter to generate an AI-ready context.md Markdown summary with zero upload and zero cost."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When is Health Auto Export a better fit than HealthDock?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Health Auto Export is stronger if you want automated pushes to a REST API, Home Assistant, MQTT, Google Drive, Dropbox, Email, or iOS Calendar; an open-source self-hosted Node.js/Grafana dashboard; an MCP server running directly on iPhone or iPad over local Wi-Fi; in-app charts, widgets, PDF reports, or GPX/FIT exports; EU App Store availability; or lower entry pricing ($2.99 Basic once, or Premium from $1.99/month and $6.99/year)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Mac syncing differ between Health Auto Export and HealthDock?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Health Auto Export's Sync to Mac feature (Premium) transfers HealthKit data from your iPhone to its Mac dashboard app through your iCloud Drive, syncing older history progressively and letting you trigger manual historical date ranges. HealthDock pairs your iPhone and Mac once via QR code and transfers encrypted records directly over Bluetooth and local Wi-Fi into a Finder folder you pick—no iCloud required (choose a local folder not synced by iCloud Drive, Dropbox, or other cloud storage if you want files kept on local disk only) and no chart dashboard."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do both Health Auto Export and HealthDock support MCP for AI assistants?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, with different architectures. Health Auto Export (Premium) includes a built-in local-network MCP server that can run on iPhone, iPad, or Mac, allowing AI clients on the same LAN (including Windows or Linux computers) to query your health data. HealthDock 1.3 runs a local-only Mac MCP server (--mcp-stdio or loopback 127.0.0.1) alongside pre-built archive files (context.md, CLAUDE.md, AGENTS.md, DATA.md) for Mac coding agents."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does HealthDock upload my Apple Health data when I connect an AI client?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HealthDock itself operates no servers and never uploads your data anywhere. Once an AI tool reads your local archive or calls an MCP tool and sends that content to a cloud model, the queried data leaves your Mac and is governed by that model provider's privacy policy. See HealthDock's Privacy Policy."
+        }
+      }
+    ]
+  }
+  </script>
+  <script src="../../assets/nav.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <img src="../../icon.png" alt="HealthDock icon">
+        <span>HealthDock</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../tools/apple-health-year-in-review/">Year in Review</a>
+        <details class="nav-menu">
+          <summary>AI Tools</summary>
+          <div class="nav-menu-list">
+            <a href="../tools/apple-health-to-claude/">Apple Health to Claude</a>
+            <a href="../tools/apple-health-to-chatgpt/">Apple Health to ChatGPT</a>
+            <a href="../tools/apple-health-to-gemini/">Apple Health to Gemini</a>
+            <a href="../tools/xml-to-csv/">XML → CSV</a>
+            <a href="../tools/apple-health-hrv-sleep-analyzer/">HRV &amp; Sleep Analyzer</a>
+            <a href="../../#all-tools">All tools</a>
+          </div>
+        </details>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../apple-health-mcp/">MCP</a>
+        <a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow">
+    <section class="hero" style="padding-bottom:24px">
+      <div class="eyebrow"><span class="dot"></span>Side-by-Side Comparison · Checked December 21, 2026 · Compiled by HealthDock</div>
+      <h1>Health Auto Export vs. HealthDock: Which Fits Your Workflow?</h1>
+      <p class="lead">
+        <strong>Health Auto Export</strong> (<code>Health Auto Export - JSON+CSV</code> by HealthyApps) is a full-featured Apple Health exporter built for multi-format schedules, dashboards, webhooks, and local-network MCP. <strong>HealthDock</strong> focuses on syncing Apple Health records directly from iPhone to a plain local Mac folder over Bluetooth and local Wi-Fi—ready for Finder and Mac AI coding tools with no iCloud required.
+      </p>
+      <div class="btn-row" style="margin-top:20px">
+        <a class="btn btn-primary" href="#comparison-table">Compare Feature by Feature ↓</a>
+        <a class="btn btn-secondary" href="#get-apps">Try HealthDock</a>
+        <a class="btn btn-ghost" href="../../">Free Browser Converter →</a>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>First: What Is Health Auto Export—and Do You Need an App at All?</h2>
+      <p class="muted" style="margin:8px 0 0">
+        For a one-time export, you do not need a paid app: tap <strong>Health → Profile → Export All Health Data</strong> on your iPhone and drop <code>export.zip</code> into HealthDock's <a href="../tools/xml-to-csv/">free browser-local XML → CSV &amp; JSON converter</a> (or <a href="../../">AI context.md converter</a>) for $0 and zero upload.
+      </p>
+      <p class="muted" style="margin:12px 0 0">
+        Dedicated apps help when you want recurring exports without unpacking large ZIP archives manually. Per HealthyApps' documentation and US App Store listing (checked December 21, 2026), <strong>Health Auto Export</strong> runs on iPhone, iPad, Mac, and Apple Vision Pro with no user account—reading 150+ HealthKit metrics on iOS/iPadOS (and syncing from iPhone to its Mac app via iCloud Drive) to export JSON, CSV, Markdown, GPX, FIT, or PDF files.
+      </p>
+    </section>
+
+    <section id="comparison-table" class="section-block">
+      <h2>Health Auto Export vs. HealthDock at a Glance</h2>
+      <div class="card" style="margin-top:14px;padding:18px 20px">
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Health Auto Export</th>
+                <th>HealthDock</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Price (US App Store)</strong></td>
+                <td>7-day free trial; Free tier (widgets &amp; statistics charts); <strong>Basic $2.99 once</strong> (manual exports &amp; Shortcuts); <strong>Premium $1.99/month, $6.99/year, or $24.99 lifetime</strong>.</td>
+                <td><strong>Free web converter</strong> (worldwide, incl. EU; optional web Full Report $6.99 once). <strong>Mac app: free.</strong> iPhone app: 7-day free trial (syncs last 14 days), then <strong>$9.99/year or $24.99 once</strong> (not in EU).</td>
+              </tr>
+              <tr>
+                <td><strong>Platforms</strong></td>
+                <td>iPhone, iPad, Mac, Apple Vision Pro (exports standalone on iPhone/iPad; Mac app receives HealthKit data synced from iPhone via Sync to Mac).</td>
+                <td>iPhone (iOS 17+) paired with Mac menu bar app (macOS 14+); web converter runs in any modern desktop browser.</td>
+              </tr>
+              <tr>
+                <td><strong>Export Formats</strong></td>
+                <td>JSON, CSV, Markdown, GPX, FIT, and PDF reports.</td>
+                <td>Mac archive writes <code>context.md</code>, daily JSON, monthly Markdown, ECG &amp; GPS route JSON (when recorded), <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>DATA.md</code> (no PDF export in the app). Web: <code>context.md</code>, CSV, JSON.</td>
+              </tr>
+              <tr>
+                <td><strong>Automation &amp; Sync Method</strong></td>
+                <td>Background scheduled automations (Premium), iOS Shortcuts, REST API webhooks, Home Assistant, MQTT, Google Drive, Dropbox, iOS Calendar, Email, and Sync to Mac via iCloud Drive.</td>
+                <td>One-time QR pairing, then automatic background sync over <strong>Bluetooth</strong> and history transfer over <strong>local Wi-Fi</strong>—no iCloud required and no webhook setup.</td>
+              </tr>
+              <tr>
+                <td><strong>Historical Data Backfill</strong></td>
+                <td>Both apps support historical backfill: Manual Export supports custom ranges or All Time; Sync to Mac syncs older history progressively and accepts manual date ranges; REST API includes Manual Upload (with Batch Requests for REST JSON payloads).</td>
+                <td>Both apps support historical backfill: the <strong>7-day trial syncs your last 14 days</strong>; <strong>paid access unlocks full available history</strong> over local Wi-Fi for supported, authorized data types, followed by incremental updates.</td>
+              </tr>
+              <tr>
+                <td><strong>Where Data Goes &amp; AI / UI</strong></td>
+                <td>No account; direct device exports to Files, iCloud Drive, Google Drive, Dropbox, or your own REST/MQTT server (Email automations relay via HealthyApps' server and Resend without retaining files after delivery attempt). Includes charts, Mac dashboard, open-source Node.js/Grafana server stack, and MCP server on iOS/iPadOS &amp; Mac.</td>
+                <td>Plain local folder you pick on your Mac; zero HealthDock servers, no account, no iCloud required (choose a local folder not synced by iCloud Drive or other cloud storage to keep files on local disk only). Menu bar app (<strong>no chart dashboard</strong>) with local Mac <code>--mcp-stdio</code> server.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="small muted" style="margin:10px 0 0">Health Auto Export facts checked against healthyapps.dev, help.healthyapps.dev, and its US App Store listing on December 21, 2026.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Where Health Auto Export Is Stronger</h2>
+          <ul style="padding-left:18px;margin:10px 0 0;display:grid;gap:9px;font-size:14.5px;color:var(--ink2)">
+            <li><strong>Webhooks, Home Assistant &amp; open self-hosted dashboards:</strong> Native pushes to REST APIs, MQTT brokers, and Home Assistant, plus an official open-source Node.js + Grafana self-hosted dashboard stack across macOS, Windows, and Linux.</li>
+            <li><strong>iPhone/iPad-hosted MCP &amp; cloud-drive workflows:</strong> Runs an MCP server directly on iPhone or iPad over local Wi-Fi (so Windows or Linux PCs can query it without a Mac) and saves directly to Google Drive, Dropbox, iCloud Drive, or Files.</li>
+            <li><strong>Visual charts &amp; broader file formats:</strong> Includes Home Screen widgets, statistics dashboards on iOS and Mac, printable PDF summaries, and FIT/GPX workout exports.</li>
+            <li><strong>Lower entry tiers &amp; EU App Store availability:</strong> Offers a $2.99 one-time Basic tier and Premium from $1.99/month or $6.99/year ($24.99 lifetime matches HealthDock's one-time price), and is available in EU App Stores.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>When HealthDock Fits Better</h2>
+          <ul style="padding-left:18px;margin:10px 0 0;display:grid;gap:9px;font-size:14.5px;color:var(--ink2)">
+            <li><strong>Direct peer-to-peer Mac sync (no iCloud required):</strong> Data travels directly from iPhone to Mac over Bluetooth and local Wi-Fi. To keep files on local disk only, choose a local folder that is not synced by iCloud Drive (including macOS Desktop &amp; Documents sync), Dropbox, or other cloud storage—such as <code>~/HealthDock/</code>.</li>
+            <li><strong>Pre-built AI workspace files out of the box:</strong> Computes a ~2KB <code>context.md</code> with 7d/30d/90d personal baselines and ≥2 SD unusual days, plus <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and <code>DATA.md</code> so <a href="../apple-health-claude-code/">Claude Code</a> or <a href="../apple-health-codex/">Codex</a> can read or script the folder immediately.</li>
+            <li><strong>Headless Mac <code>--mcp-stdio</code> &amp; menu bar footprint:</strong> STDIO MCP queries your local Mac database without requiring your iPhone to be awake on Wi-Fi at query time, and without running a separate chart dashboard window.</li>
+            <li><strong>Free 100% browser-local converter included:</strong> Works worldwide (including the EU) on large <code>export.zip</code> archives without installing anything.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>How Setting Up HealthDock on Mac &amp; iPhone Works</h2>
+      <ol style="padding-left:20px;margin:10px 0 0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+        <li>Install <strong>HealthDock</strong> on your Mac (free) and iPhone, choose a local folder in Finder for your archive (not synced by iCloud Drive, Dropbox, or other cloud storage if you prefer local-only storage), and scan the Mac menu bar QR code from your iPhone.</li>
+        <li>Keep HealthDock open on your iPhone on the same Wi-Fi network during initial history transfer. The 7-day trial syncs your last 14 days; paid access transfers your full available history for supported, authorized data types (transfer duration depends on archive size and years of workouts).</li>
+        <li>After initial catch-up, incremental sync updates <code>context.md</code> and <code>daily/YYYY/YYYY-MM-DD.json</code> over Bluetooth when your iPhone is near your Mac, subject to device power state and iOS background scheduling.</li>
+        <li>Open your archive folder as a project in your desktop AI tool, click <strong>Copy for AI</strong> in the Mac menu bar, or enable the <a href="../apple-health-mcp/">built-in local MCP server</a> in <strong>Settings → AI Workspace</strong>.</li>
+      </ol>
+      <p class="small" style="margin:12px 0 0">
+        <strong>Privacy note when connecting AI:</strong> HealthDock itself runs no servers and never uploads your health data. Once an AI tool reads your archive or calls an MCP tool and sends content to a cloud model, that data leaves your Mac under that service's privacy policy. Review our <a href="../privacy.html">Privacy Policy</a>.
+      </p>
+    </section>
+
+    <div id="get-apps" class="funnel-banner">
+      <div class="funnel-copy">
+        <h3>Try HealthDock Free for 7 Days — Or Use the Web Converter</h3>
+        <p>
+          Test direct Bluetooth &amp; local Wi-Fi sync into a plain Mac folder with the iPhone and Mac apps, or try a one-time <code>export.zip</code> conversion right in your browser for $0.
+        </p>
+      </div>
+      <div class="waitlist-form">
+        <div class="btn-row" style="margin:0">
+          <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the iPhone app</a>
+          <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/app/apple-store/id6835271429?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the Mac app (free)</a>
+        </div>
+        <p class="waitlist-note">iPhone: 7-day free trial (syncs last 14 days), then $9.99/year or $24.99 once for full history (US prices). The apps are currently not available in the EU, but the free web converter works there. Full Report on the web: $6.99 one-time.</p>
+      </div>
+    </div>
+
+    <section class="section-block">
+      <h2>Related Guides</h2>
+      <div class="grid-3" style="margin-top:14px">
+        <a class="card" href="../best-apple-health-export-apps/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">6 Export Apps Compared →</h3>
+          <p class="muted small" style="margin:0">See how Health Auto Export, Health.md, HealthFit, HealthDock, and CSV/PDF tools compare.</p>
+        </a>
+        <a class="card" href="../apple-health-on-mac/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Apple Health on Mac →</h3>
+          <p class="muted small" style="margin:0">What your local Mac health archive folder looks like in Finder.</p>
+        </a>
+        <a class="card" href="../apple-health-mcp/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Local MCP Server Guide →</h3>
+          <p class="muted small" style="margin:0">Connect Claude Code, Claude Desktop, Codex, Cursor, and VS Code on macOS.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Health Auto Export vs. HealthDock FAQ</h2>
+      <details class="faq-item">
+        <summary>Do I need either paid app if I just want a one-time CSV or Markdown export?</summary>
+        <p>No. You can export <code>export.zip</code> directly from the iPhone Health app for free and drop it into HealthDock's browser-local <a href="../tools/xml-to-csv/">XML to CSV &amp; JSON converter</a> for Daily CSV, Workouts CSV, or JSON, or use HealthDock's <a href="../../">homepage converter</a> to generate an AI-ready <code>context.md</code> Markdown summary with zero upload and zero cost.</p>
+      </details>
+      <details class="faq-item">
+        <summary>When is Health Auto Export a better fit than HealthDock?</summary>
+        <p>Health Auto Export is stronger if you want automated pushes to a REST API, Home Assistant, MQTT, Google Drive, Dropbox, Email, or iOS Calendar; an open-source self-hosted Node.js/Grafana dashboard; an MCP server running directly on iPhone or iPad over local Wi-Fi; in-app charts, widgets, PDF reports, or GPX/FIT exports; EU App Store availability; or lower entry pricing ($2.99 Basic once, or Premium from $1.99/month and $6.99/year).</p>
+      </details>
+      <details class="faq-item">
+        <summary>How does Mac syncing differ between Health Auto Export and HealthDock?</summary>
+        <p>Health Auto Export's Sync to Mac feature (Premium) transfers HealthKit data from your iPhone to its Mac dashboard app through your iCloud Drive, syncing older history progressively and letting you trigger manual historical date ranges. HealthDock pairs your iPhone and Mac once via QR code and transfers encrypted records directly over Bluetooth and local Wi-Fi into a Finder folder you pick—no iCloud required (choose a local folder not synced by iCloud Drive, Dropbox, or other cloud storage if you want files kept on local disk only) and no chart dashboard.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do both Health Auto Export and HealthDock support MCP for AI assistants?</summary>
+        <p>Yes, with different architectures. Health Auto Export (Premium) includes a built-in local-network MCP server that can run on iPhone, iPad, or Mac, allowing AI clients on the same LAN (including Windows or Linux computers) to query your health data. HealthDock 1.3 runs a local-only Mac MCP server (<code>--mcp-stdio</code> or loopback <code>127.0.0.1</code>) alongside pre-built archive files (<code>context.md</code>, <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>DATA.md</code>) for Mac coding agents.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does HealthDock upload my Apple Health data when I connect an AI client?</summary>
+        <p>HealthDock itself operates no servers and never uploads your data anywhere. Once an AI tool reads your local archive or calls an MCP tool and sends that content to a cloud model, the queried data leaves your Mac and is governed by that model provider's privacy policy. See HealthDock's <a href="../privacy.html">Privacy Policy</a>.</p>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 HealthDock · Private, local-only Apple Health tools</div>
+      <div class="footer-disclaimer">Not affiliated with Apple Inc., HealthyApps, or Health Auto Export. Apple Health is a trademark of Apple Inc.; Health Auto Export and other product names belong to their respective owners.</div>
+      <div class="footer-links">
+        <a href="../../">Converter</a>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../apple-health-mcp/">MCP Server</a>
+        <a href="../tools/xml-to-csv/">XML → CSV</a>
+        <a href="../tools/apple-health-to-claude/">Claude</a>
+        <a href="../tools/apple-health-to-chatgpt/">ChatGPT</a>
+        <a href="../methodology/">Methodology</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../refund.html">Refunds</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

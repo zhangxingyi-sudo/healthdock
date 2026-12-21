@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Use Apple Health with ChatGPT &amp; Claude Outside the US</title>
+  <meta name="description" content="ChatGPT Health and Claude's iOS Apple Health connector are US-only (Dec 2026). How UK, EU, Canada, and Australia users prepare data locally for AI analysis.">
+  <link rel="canonical" href="https://gethealthdock.com/en/apple-health-ai-outside-us/">
+  <link rel="alternate" hreflang="en" href="https://gethealthdock.com/en/apple-health-ai-outside-us/">
+  <link rel="alternate" hreflang="x-default" href="https://gethealthdock.com/en/apple-health-ai-outside-us/">
+  <link rel="icon" href="../../icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Use Apple Health with ChatGPT &amp; Claude Outside the US">
+  <meta property="og:description" content="ChatGPT Health and Claude's iOS Apple Health connector are US-only (Dec 2026). How UK, EU, Canada, and Australia users prepare data locally for AI analysis.">
+  <meta property="og:url" content="https://gethealthdock.com/en/apple-health-ai-outside-us/">
+  <meta property="og:image" content="https://gethealthdock.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Use Apple Health with ChatGPT &amp; Claude Outside the US">
+  <meta name="twitter:description" content="ChatGPT Health and Claude's iOS Apple Health connector are US-only (Dec 2026). How UK, EU, Canada, and Australia users prepare data locally for AI analysis.">
+  <meta name="twitter:image" content="https://gethealthdock.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "ChatGPT Health & Claude Apple Health Not Available Outside the US? How to Prepare Your Data Locally",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "publisher": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "mainEntityOfPage": "https://gethealthdock.com/en/apple-health-ai-outside-us/",
+    "image": "https://gethealthdock.com/og.png"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why is Health in ChatGPT not available in the UK, EU, Canada, or Australia?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "According to OpenAI's official Help Center article for Health in ChatGPT, native Apple Health connections are currently limited to eligible users in the U.S. across Free, Go, Plus, and Pro tiers, requiring an iPhone to link Apple Health (availability can change; checked Dec 2026). Outside the U.S., you can generate a compact context.md summary locally in HealthDock's Apple Health to ChatGPT converter and paste it into a regular ChatGPT chat in any region where OpenAI operates."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which countries and plans support Claude's native Apple Health integration?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "According to Anthropic's official iOS integration documentation, Claude's native Apple Health integration is in beta on Pro, Max, and Ultra plans only and is currently limited to users in the US on iOS (checked Dec 2026). HealthDock's free Apple Health to Claude converter runs locally in your browser worldwide, so you can paste context.md into regular Claude Free or paid web and desktop chats wherever Anthropic supports Claude; separate coding tools such as Claude Code follow their own plan or API billing requirements."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does uploading raw export.zip or export.xml directly to ChatGPT or Claude often fail?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Per OpenAI's File Uploads documentation (checked Dec 2026), ChatGPT caps general document uploads at 512 MB per file, text extraction at 2 million tokens per file, and CSV or spreadsheet files at roughly 50 MB depending on row size, while Claude enforces its own separate file upload and context limits. Multi-year Apple Health XML archives often reach hundreds of megabytes to 2GB+ and may fail to upload, hit token extraction caps, or double-count raw iPhone and Watch steps unless converted into a ~2KB context.md or clean daily CSV first."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What works in the EU versus the UK, Canada, and Australia?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HealthDock's free browser-local web converters work worldwide—including in the EU/EEA, UK, Switzerland, Canada, Australia, and Asia—with zero server upload. The HealthDock iPhone and Mac App Store apps (for automatic Bluetooth/Wi-Fi sync and local MCP; 7-day trial syncs last 14 days, paid unlocks full history) are available outside the EU (such as the UK, Canada, and Australia) and are currently not available in the EU."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I keep ChatGPT or Claude from training on my pasted health summary?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HealthDock itself runs no servers and never uploads your Apple Health export. Before pasting context.md into ChatGPT, open Settings -> Data controls and turn off Improve the model for everyone, or use a Temporary Chat (excluded from model improvement as long as it stays temporary and is not saved as a normal chat; checked Dec 2026). On consumer Claude plans (Free, Pro, Max), open Settings -> Privacy and turn off Help improve our AI models (checked Dec 2026). See HealthDock's Privacy Policy."
+        }
+      }
+    ]
+  }
+  </script>
+  <script src="../../assets/nav.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <img src="../../icon.png" alt="HealthDock icon">
+        <span>HealthDock</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../tools/apple-health-year-in-review/">Year in Review</a>
+        <details class="nav-menu">
+          <summary>AI Tools</summary>
+          <div class="nav-menu-list">
+            <a href="../tools/apple-health-to-claude/">Apple Health to Claude</a>
+            <a href="../tools/apple-health-to-chatgpt/">Apple Health to ChatGPT</a>
+            <a href="../tools/apple-health-to-gemini/">Apple Health to Gemini</a>
+            <a href="../tools/xml-to-csv/">XML → CSV</a>
+            <a href="../tools/apple-health-hrv-sleep-analyzer/">HRV &amp; Sleep Analyzer</a>
+            <a href="../../#all-tools">All tools</a>
+          </div>
+        </details>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../apple-health-mcp/">MCP</a>
+        <a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow">
+    <section class="hero" style="padding-bottom:24px">
+      <div class="eyebrow"><span class="dot"></span>UK · EU · Canada · Australia · Asia · Local Data Prep for AI Chats</div>
+      <h1>ChatGPT &amp; Claude Apple Health Connectors Not Available Outside the US?</h1>
+      <p class="lead">
+        If you live in the UK, EU, Canada, Australia, or Asia and do not see an Apple Health connector inside the ChatGPT or Claude iOS apps, both native integrations are currently US-only (checked Dec 2026). You can prepare your Apple Health data locally in your browser as a ~2KB <code>context.md</code> summary to paste into regular ChatGPT or Claude chats wherever those services operate, or sync to a Mac for local MCP.
+      </p>
+      <div class="btn-row" style="margin-top:20px">
+        <a class="btn btn-primary" href="../tools/apple-health-to-chatgpt/">Open ChatGPT Converter (Free) →</a>
+        <a class="btn btn-secondary" href="../tools/apple-health-to-claude/">Open Claude Converter (Free) →</a>
+        <a class="btn btn-ghost" href="#mac-sync">Mac Daily Sync ↓</a>
+      </div>
+      <div class="trust-strip">
+        <span>🌍 Browser converters run locally worldwide (including EU &amp; UK)</span>
+        <span>🔒 Zero HealthDock server upload during file prep</span>
+        <span>💬 Paste <code>context.md</code> into regular free or paid web/app chats</span>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>Official Region, Plan &amp; File Upload Limits (Checked Dec 2026)</h2>
+      <p class="muted" style="margin:8px 0 14px">
+        Both OpenAI and Anthropic document explicit geographic, device, or subscription requirements for their native iOS Apple Health connectors (checked Dec 2026; policies may expand over time):
+      </p>
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Official Connector</th>
+              <th>Supported Region</th>
+              <th>Required Plans &amp; Device</th>
+              <th>Official Documentation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Health in ChatGPT</strong><br><span class="small">Native Apple Health link</span></td>
+              <td><strong>U.S. only</strong> (eligible users in the United States)</td>
+              <td>Free, Go, Plus, and Pro; requires an iPhone to link Apple Health</td>
+              <td><a href="https://help.openai.com/en/articles/20001036-health-in-chatgpt" target="_blank" rel="noopener noreferrer">OpenAI Help: Health in ChatGPT</a></td>
+            </tr>
+            <tr>
+              <td><strong>Claude iOS Apple Health</strong><br><span class="small">Native iOS beta integration</span></td>
+              <td><strong>US only</strong></td>
+              <td><strong>Pro, Max, and Ultra</strong> plans only on iOS (not on Claude Free)</td>
+              <td><a href="https://support.claude.com/en/articles/11869619-use-claude-with-ios-apps" target="_blank" rel="noopener noreferrer">Anthropic Support: Use Claude with iOS apps</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin:14px 0 0">
+        Attaching a raw <code>export.zip</code> or <code>export.xml</code> directly to a normal chat may also fail or truncate: per <a href="https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt" target="_blank" rel="noopener noreferrer">OpenAI's File Uploads documentation</a> (checked Dec 2026), ChatGPT caps general documents at <strong>512 MB per file</strong>, extracted text at <strong>2 million tokens per file</strong>, and CSV/spreadsheets at roughly <strong>50 MB</strong> depending on row size (Claude applies its own separate <a href="https://support.claude.com/en/articles/8241126-upload-files-to-claude" target="_blank" rel="noopener noreferrer">file upload and context limits</a>). Multi-year Apple Health XML exports often reach 300MB–2GB+, and raw XML double-counts overlapping iPhone and Watch steps if not aggregated first.
+      </p>
+    </section>
+
+    <section class="section-block">
+      <h2>Method 1: Prepare <code>context.md</code> Locally in Your Browser (Converter Works Worldwide)</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        Separate three things clearly: (1) HealthDock's browser converters run locally on your device anywhere in the world (including the EU); (2) in countries where <a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories" target="_blank" rel="noopener noreferrer">OpenAI</a> or <a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener noreferrer">Anthropic</a> support their services, you can paste plain <code>context.md</code> Markdown into a regular free or paid ChatGPT or Claude chat; and (3) specialized coding agents such as <a href="https://support.claude.com/en/articles/14554922-claude-code-user-faq" target="_blank" rel="noopener noreferrer">Claude Code</a> and <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan" target="_blank" rel="noopener noreferrer">Codex</a> have their own account, plan, and usage requirements:
+      </p>
+      <div class="card">
+        <ol style="padding-left:20px;margin:0;display:grid;gap:9px;font-size:14.5px;color:var(--ink2)">
+          <li>On your iPhone, open the <strong>Health</strong> app → tap your top-right profile picture → scroll to the bottom → tap <strong>Export All Health Data → Export</strong> (<a href="https://support.apple.com/guide/iphone/share-your-health-data-iph5ede58c3d/ios" target="_blank" rel="noopener noreferrer">Apple's official export guide</a>), and AirDrop <code>export.zip</code> to your computer (or save to Files).</li>
+          <li>Open HealthDock's free <a href="../tools/apple-health-to-chatgpt/">Apple Health to ChatGPT tool</a> or <a href="../tools/apple-health-to-claude/">Apple Health to Claude tool</a>. Both stream <code>export.zip</code> locally in a Web Worker without loading the entire XML into memory—no unzipping and zero server upload.</li>
+          <li>Click <strong>Copy context.md</strong> (or pick one of the ready-made prompts) and paste the ~2KB summary into ChatGPT or Claude. On the ChatGPT tool, you can also click <strong>Download CSV for Python</strong> to attach a compact daily CSV under ChatGPT's spreadsheet size limit.</li>
+        </ol>
+
+        <div class="code-window" style="margin-top:16px">
+          <div class="code-window-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span>context.md excerpt pasted into ChatGPT or Claude (synthetic sample)</span>
+          </div>
+          <pre class="code-body" style="font-size:12px"># My Health Context (for AI)
+Data through 2026-11-28 (synthetic sample); 90-day personal baseline window.
+
+## Recent vs. Baseline
+| Metric             | Last 7d | Last 30d | Last 90d | 7d vs. Baseline |
+|--------------------|---------|----------|----------|-----------------|
+| Resting HR bpm     | 58      | 58       | 57       | +2%             |
+| HRV ms             | 54      | 59       | 60       | -10%            |
+| Sleep h            | 6.9     | 7.3      | 7.3      | -5%             |
+| Steps              | 9,240   | 9,110    | 8,980    | +3%             |
+| VO₂max ml/kg·min   | 46.1    | 45.9     | 45.6     | +1%             |
+
+## Unusual Days (last 14 days, ≥2 SD from baseline)
+| Date       | Metric  | Value | Baseline (±1 SD) |
+|------------|---------|-------|------------------|
+| 2026-11-24 | Sleep h | 4.8   | 7.3 (±0.4)       |
+| 2026-11-24 | HRV ms  | 36    | 60 (±8)          |</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="mac-sync" class="section-block">
+      <h2>Method 2: Automatic Mac Archive &amp; Local MCP (UK, Canada, Australia &amp; Non-EU Regions)</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        If you use an iPhone and a Mac outside the EU—such as in the UK, Canada, Australia, or Asia—you can skip weekly <code>export.zip</code> exports. (The HealthDock iPhone and Mac App Store apps are <strong>currently not available in the EU</strong>; EU readers can use the free web converters above. The 7-day trial syncs your last 14 days; paid access unlocks full available history for supported, authorized data types.)
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Copy for AI or Open Your Archive Folder</h3>
+          <p class="muted" style="margin:6px 0 0">
+            HealthDock pairs your iPhone and Mac once via QR code and syncs over Bluetooth and local Wi-Fi (no servers, no account; the Mac menu bar app has no chart dashboard and no in-app PDF export). Click <strong>Copy for AI</strong> in the menu bar for web chats, or check your active archive path in <strong>Settings → AI Workspace → Start Analyzing with AI</strong> (for example <code>~/Documents/HealthDock</code> if you selected a custom folder in the Data tab, or HealthDock's default app-container <code>exports/</code> folder via <strong>Show in Finder</strong>) to open in <a href="../apple-health-claude-code/">Claude Code</a> or <a href="../apple-health-codex/">Codex</a>.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Query on Demand via Local MCP</h3>
+          <p class="muted" style="margin:6px 0 0">
+            In <strong>HealthDock 1.3 → Settings → AI Workspace</strong>, enable <strong>Allow local AI to read health data (Local MCP)</strong> so eligible desktop clients—Claude Desktop, Claude Code, Codex (CLI &amp; ChatGPT Desktop), Antigravity, Cursor, and VS Code—can query sleep stages, HRV, and workouts locally on your Mac. See our <a href="../apple-health-mcp/">MCP Server guide</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>Privacy Boundary &amp; Opting Out of Model Training</h2>
+      <p class="muted" style="margin:8px 0 0">
+        HealthDock's browser converters prepare your files locally in your tab, and HealthDock's Mac sync and MCP server run strictly on your devices—HealthDock itself never uploads your health data anywhere.
+      </p>
+      <p class="muted" style="margin:12px 0 0">
+        <strong>AI inference happens on your chosen provider:</strong> once you paste <code>context.md</code> into ChatGPT or Claude—or let a desktop AI client send MCP query results to a cloud model—that content leaves your device under that provider's privacy policy. Before sharing health metrics (checked Dec 2026):
+      </p>
+      <ul style="padding-left:20px;margin:10px 0 0;display:grid;gap:6px;font-size:14.5px;color:var(--ink2)">
+        <li><strong>In ChatGPT:</strong> Open <strong>Settings → Data controls</strong> and turn off <strong>Improve the model for everyone</strong> (<a href="https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt" target="_blank" rel="noopener noreferrer">OpenAI Data Controls docs</a>), or use a <a href="https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt" target="_blank" rel="noopener noreferrer">Temporary Chat</a> (note: Temporary Chats are not used for model improvement as long as they remain temporary; saving one as a regular chat applies your standard data control setting).</li>
+        <li><strong>In Claude:</strong> On consumer plans (Free, Pro, Max), open <strong>Settings → Privacy</strong> and turn off <strong>Help improve our AI models</strong> (<a href="https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings" target="_blank" rel="noopener noreferrer">Anthropic Privacy Settings guide</a>; checked Dec 2026).</li>
+      </ul>
+      <p class="small" style="margin:12px 0 0">
+        HealthDock summarizes personal records for everyday review and is not medical advice or diagnosis. See our <a href="../privacy.html">Privacy Policy</a> for full details.
+      </p>
+    </section>
+
+    <div id="app-sync" class="funnel-banner">
+      <div class="funnel-copy">
+        <h3>Prepare Data in Browser Anywhere — Or Auto-Sync to Your Mac</h3>
+        <p>
+          Use our <strong>free browser-local converters</strong> in any country (including the EU), or get the HealthDock iPhone &amp; Mac apps in the UK, Canada, Australia, US, and other supported App Store regions.
+        </p>
+      </div>
+      <div class="waitlist-form">
+        <div class="btn-row" style="margin:0">
+          <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the iPhone app</a>
+          <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/app/apple-store/id6835271429?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the Mac app (free)</a>
+        </div>
+        <p class="waitlist-note">iPhone: 7-day free trial (syncs last 14 days), then $9.99/year or $24.99 once for full history (US prices). The apps are currently not available in the EU, but the free web converter works there. Full Report on the web: $6.99 one-time.</p>
+      </div>
+    </div>
+
+    <section class="section-block">
+      <h2>Related Guides</h2>
+      <div class="grid-3" style="margin-top:14px">
+        <a class="card" href="../apple-health-claude-code/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Apple Health in Claude Code →</h3>
+          <p class="muted small" style="margin:0">Query sleep stages, HRV, and workouts from Claude Code on Mac via stdio MCP.</p>
+        </a>
+        <a class="card" href="../apple-health-codex/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Apple Health in Codex →</h3>
+          <p class="muted small" style="margin:0">AGENTS.md workspaces, reusable Python scripts, and local MCP on macOS.</p>
+        </a>
+        <a class="card" href="../open-apple-health-export-zip-mac/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Open export.zip on Mac →</h3>
+          <p class="muted small" style="margin:0">Step-by-step iPhone export, AirDrop tips, and handling 1GB+ XML files.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Using Apple Health With AI Outside the US — FAQ</h2>
+      <details class="faq-item">
+        <summary>Why is Health in ChatGPT not available in the UK, EU, Canada, or Australia?</summary>
+        <p>According to <a href="https://help.openai.com/en/articles/20001036-health-in-chatgpt" target="_blank" rel="noopener noreferrer">OpenAI's official Help Center article for Health in ChatGPT</a>, native Apple Health connections are currently limited to eligible users in the U.S. across Free, Go, Plus, and Pro tiers, requiring an iPhone to link Apple Health (availability can change; checked Dec 2026). Outside the U.S., you can generate a compact <code>context.md</code> summary locally in HealthDock's <a href="../tools/apple-health-to-chatgpt/">Apple Health to ChatGPT converter</a> and paste it into a regular ChatGPT chat in any region where OpenAI operates.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which countries and plans support Claude's native Apple Health integration?</summary>
+        <p>According to <a href="https://support.claude.com/en/articles/11869619-use-claude-with-ios-apps" target="_blank" rel="noopener noreferrer">Anthropic's official iOS integration documentation</a>, Claude's native Apple Health integration is in beta on Pro, Max, and Ultra plans only and is currently limited to users in the US on iOS (checked Dec 2026). HealthDock's free <a href="../tools/apple-health-to-claude/">Apple Health to Claude converter</a> runs locally in your browser worldwide, so you can paste <code>context.md</code> into regular Claude Free or paid web and desktop chats wherever Anthropic supports Claude; separate coding tools such as Claude Code follow their own plan or API billing requirements.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why does uploading raw export.zip or export.xml directly to ChatGPT or Claude often fail?</summary>
+        <p>Per <a href="https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt" target="_blank" rel="noopener noreferrer">OpenAI's File Uploads documentation</a> (checked Dec 2026), ChatGPT caps general document uploads at 512 MB per file, text extraction at 2 million tokens per file, and CSV or spreadsheet files at roughly 50 MB depending on row size, while Claude enforces its own separate <a href="https://support.claude.com/en/articles/8241126-upload-files-to-claude" target="_blank" rel="noopener noreferrer">file upload and context limits</a>. Multi-year Apple Health XML archives often reach hundreds of megabytes to 2GB+ and may fail to upload, hit token extraction caps, or double-count raw iPhone and Watch steps unless converted into a ~2KB <code>context.md</code> or clean daily CSV first.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What works in the EU versus the UK, Canada, and Australia?</summary>
+        <p>HealthDock's free browser-local web converters work worldwide—including in the EU/EEA, UK, Switzerland, Canada, Australia, and Asia—with zero server upload. The HealthDock iPhone and Mac App Store apps (for automatic Bluetooth/Wi-Fi sync and local MCP; 7-day trial syncs last 14 days, paid unlocks full history) are available outside the EU (such as the UK, Canada, and Australia) and are currently not available in the EU.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I keep ChatGPT or Claude from training on my pasted health summary?</summary>
+        <p>HealthDock itself runs no servers and never uploads your Apple Health export. Before pasting <code>context.md</code> into ChatGPT, open <strong>Settings -&gt; Data controls</strong> and turn off <strong>Improve the model for everyone</strong>, or use a Temporary Chat (excluded from model improvement as long as it stays temporary and is not saved as a normal chat; checked Dec 2026). On consumer Claude plans (Free, Pro, Max), open <strong>Settings -&gt; Privacy</strong> and turn off <strong>Help improve our AI models</strong> (checked Dec 2026). See HealthDock's <a href="../privacy.html">Privacy Policy</a>.</p>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 HealthDock · Private, local-only Apple Health tools</div>
+      <div class="footer-disclaimer">Not affiliated with Apple Inc., OpenAI, or Anthropic PBC. Apple Health is a trademark of Apple Inc.; ChatGPT and Claude belong to their respective owners.</div>
+      <div class="footer-links">
+        <a href="../../">Converter</a>
+        <a href="../tools/apple-health-to-chatgpt/">ChatGPT</a>
+        <a href="../tools/apple-health-to-claude/">Claude</a>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../apple-health-mcp/">MCP Server</a>
+        <a href="../tools/xml-to-csv/">XML → CSV</a>
+        <a href="../methodology/">Methodology</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../refund.html">Refunds</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

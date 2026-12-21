@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Connect Apple Health to Claude Code on Mac (Local MCP Guide)</title>
+  <meta name="description" content="Query Apple Health and Apple Watch data in Claude Code on Mac. Open a synced local folder or register HealthDock 1.3 with a local MCP server on your Mac.">
+  <link rel="canonical" href="https://gethealthdock.com/en/apple-health-claude-code/">
+  <link rel="alternate" hreflang="en" href="https://gethealthdock.com/en/apple-health-claude-code/">
+  <link rel="alternate" hreflang="x-default" href="https://gethealthdock.com/en/apple-health-claude-code/">
+  <link rel="icon" href="../../icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Connect Apple Health to Claude Code on Mac (Local MCP Guide)">
+  <meta property="og:description" content="Query Apple Health and Apple Watch data in Claude Code on Mac. Open a synced local folder or register HealthDock 1.3 with a local MCP server on your Mac.">
+  <meta property="og:url" content="https://gethealthdock.com/en/apple-health-claude-code/">
+  <meta property="og:image" content="https://gethealthdock.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Connect Apple Health to Claude Code on Mac (Local MCP Guide)">
+  <meta name="twitter:description" content="Query Apple Health and Apple Watch data in Claude Code on Mac. Open a synced local folder or register HealthDock 1.3 with a local MCP server on your Mac.">
+  <meta name="twitter:image" content="https://gethealthdock.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to Connect Apple Health and Apple Watch Data to Claude Code on Mac",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "publisher": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "mainEntityOfPage": "https://gethealthdock.com/en/apple-health-claude-code/",
+    "image": "https://gethealthdock.com/og.png"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can I try Apple Health data in Claude Code before installing HealthDock?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. If you already have Claude Code access, the browser conversion step is free: export export.zip from the iPhone Health app, generate a ~2KB context.md summary in HealthDock's Apple Health to Claude converter (plus daily CSV or JSON via the XML to CSV & JSON converter if needed), and run claude in that folder. Installing HealthDock automates syncing and adds local MCP."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What terminal command adds HealthDock's MCP server to Claude Code, and when should I use --query instead?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "After turning on Allow local AI to read health data (Local MCP) in HealthDock Settings -> AI Workspace, either click Copy for Claude Code to Set Up or run claude mcp add --scope user healthdock -- \"/Applications/HealthDock.app/Contents/MacOS/HealthDock\" --mcp-stdio in Terminal. If you want to skip MCP registration and save tool-schema context tokens, Claude Code can also call \"/Applications/HealthDock.app/Contents/MacOS/HealthDock\" --query <tool> '<json>' directly via Bash."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do slash-command analyses work in Claude Code once MCP is connected?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HealthDock 1.3 exposes 6 MCP prompt templates that appear when you type / inside Claude Code (or Claude Desktop's Code tab): Weekly Review, Sleep Review, Recovery Check, Training Load, Body Trend, and Doctor Visit Prep. Selecting one loads structured instructions that guide Claude Code through the relevant read-only MCP tools."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does get_sleep_stages prevent double-counted sleep if I wear multiple trackers?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "When more than one wearable writes sleep intervals to Apple Health, get_sleep_stages selects a single primary_source per night (adjustable in HealthDock Settings), fills gaps longer than 30 minutes only when a secondary source is available, and marks each raw interval with used: true or false so sleep_min, deep_min, rem_min, and core_min are not stacked twice."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can Claude Code modify Apple Health, and when does my health data leave my Mac?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HealthDock on iPhone only requests read-only HealthKit access, so Claude Code can never modify or delete Apple Health records. Optional MCP write tools (log_event, delete_event, set_goal, deactivate_goal) are disabled by default until you turn on Allow AI to log events and goals; their tool instructions ask the AI to confirm with you before saving to events/YYYY-MM.jsonl or goals.json. HealthDock itself runs no servers, while any tool output or file content that Claude Code sends to a cloud model leaves your Mac under that model provider's privacy policy. See HealthDock's Privacy Policy."
+        }
+      }
+    ]
+  }
+  </script>
+  <script src="../../assets/nav.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <img src="../../icon.png" alt="HealthDock icon">
+        <span>HealthDock</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../tools/apple-health-year-in-review/">Year in Review</a>
+        <details class="nav-menu">
+          <summary>AI Tools</summary>
+          <div class="nav-menu-list">
+            <a href="../tools/apple-health-to-claude/">Apple Health to Claude</a>
+            <a href="../tools/apple-health-to-chatgpt/">Apple Health to ChatGPT</a>
+            <a href="../tools/apple-health-to-gemini/">Apple Health to Gemini</a>
+            <a href="../tools/xml-to-csv/">XML → CSV</a>
+            <a href="../tools/apple-health-hrv-sleep-analyzer/">HRV &amp; Sleep Analyzer</a>
+            <a href="../../#all-tools">All tools</a>
+          </div>
+        </details>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../apple-health-mcp/">MCP</a>
+        <a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow">
+    <section class="hero" style="padding-bottom:24px">
+      <div class="eyebrow"><span class="dot"></span>Claude Code on macOS · Terminal CLI &amp; stdio MCP · HealthDock 1.3</div>
+      <h1>How to Connect Apple Health &amp; Apple Watch Data to Claude Code</h1>
+      <p class="lead">
+        Claude Code runs in your Mac terminal, while Apple HealthKit lives on your iPhone and Apple Watch. You can convert a manual <code>export.zip</code> in your browser for free, or pair <strong>HealthDock 1.3</strong> to register a user-scoped <code>--mcp-stdio</code> server, run MCP slash-command analyses, and inspect nightly sleep stages from any terminal directory.
+      </p>
+      <div class="btn-row" style="margin-top:20px">
+        <a class="btn btn-primary" href="#terminal-setup">Terminal MCP Setup ↓</a>
+        <a class="btn btn-secondary" href="#get-apps">Get the Apps</a>
+        <a class="btn btn-ghost" href="../tools/apple-health-to-claude/">Free Browser Converter →</a>
+      </div>
+      <div class="trust-strip">
+        <span>🔒 Local <code>--mcp-stdio</code> &amp; <code>--query</code> binary on Mac</span>
+        <span>⚡ Tested with Claude Code &amp; 6 slash-command analyses</span>
+        <span>😴 Source-deduplicated <code>get_sleep_stages</code> queries</span>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>One-Off Export Without Installing HealthDock</h2>
+      <p class="muted" style="margin:8px 0 0">
+        If you already use Claude Code and want a single snapshot, the web conversion step is free—avoid feeding a raw 800MB <code>export.xml</code>, which burns context tokens and double-counts overlapping Watch and iPhone steps:
+      </p>
+      <ol style="padding-left:20px;margin:12px 0 0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+        <li>On your iPhone, tap <strong>Health → Profile picture → Export All Health Data</strong> and AirDrop <code>export.zip</code> to your Mac.</li>
+        <li>Drop <code>export.zip</code> into HealthDock's free <a href="../tools/apple-health-to-claude/">Apple Health to Claude converter</a> for a ~2KB <code>context.md</code> summary (and the <a href="../tools/xml-to-csv/">XML to CSV &amp; JSON converter</a> if you need daily CSV or JSON).</li>
+        <li>Put those files in a folder such as <code>~/health-snapshot/</code> and run <code>claude</code> inside it.</li>
+      </ol>
+    </section>
+
+    <section id="terminal-setup" class="section-block">
+      <h2>Terminal Setup in HealthDock 1.3: <code>stdio</code> MCP, Direct <code>--query</code> CLI, or Folder Mode</h2>
+      <p class="muted" style="margin:6px 0 16px">
+        HealthDock pairs your iPhone and free Mac menu bar app via QR code to sync read-only HealthKit records over Bluetooth and local Wi-Fi (7-day trial syncs last 14 days; paid access unlocks full available history for supported, authorized data types; no Mac chart dashboard or PDF export). See the <a href="../apple-health-mcp/">MCP Server reference</a> for all 12 tools.
+      </p>
+
+      <div class="card" style="margin-bottom:18px">
+        <h3>1. Register User-Scoped <code>stdio</code> MCP (Query From Any Repo)</h3>
+        <p class="muted" style="margin:6px 0 10px">
+          User-scoped registration in <code>~/.claude.json</code> lets Claude Code query HealthDock from any open repository:
+        </p>
+        <ol style="padding-left:20px;margin:0 0 14px;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+          <li>In HealthDock on Mac, open <strong>Settings → AI Workspace</strong> and turn on <strong>Allow local AI to read health data (Local MCP)</strong>.</li>
+          <li>Under <strong>Connect Your AI</strong>, open <strong>Claude Code</strong>, click <strong>Copy for Claude Code to Set Up</strong>, and paste it into Claude Code. The setup prompt asks your AI client to back up the existing <code>~/.claude.json</code> configuration before editing the <code>healthdock</code> entry.</li>
+          <li>Or expand <strong>Or set up manually</strong> for <strong>Option 1: Add MCP via terminal (stdio, recommended)</strong> or <strong>Option 2: Direct CLI query (saves context, no MCP setup needed)</strong>:</li>
+        </ol>
+        <div class="code-window">
+          <div class="code-window-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span>zsh — stdio MCP registration or direct --query CLI</span>
+          </div>
+          <pre class="code-body" style="font-size:12px"># Option 1: User-scoped stdio MCP (no token; works even when menu bar app is closed)
+claude mcp add --scope user healthdock -- "/Applications/HealthDock.app/Contents/MacOS/HealthDock" --mcp-stdio
+
+# Option 2: Direct CLI query
+"/Applications/HealthDock.app/Contents/MacOS/HealthDock" --query get_day_detail '{"date":"2026-11-15"}'</pre>
+        </div>
+        <p class="small" style="margin:10px 0 0">
+          Restart Claude Code after adding MCP, then test with <em>"Use HealthDock to check my recent status."</em> Pass the full <code>/Applications/HealthDock.app/Contents/MacOS/HealthDock</code> path because App Store apps are not added to <code>PATH</code>. Loopback HTTP (<code>http://127.0.0.1:47321/mcp</code> with Bearer token) is under <strong>Use HTTP instead</strong>.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>2. Six Built-In MCP Prompts via <code>/</code></h3>
+          <p class="muted" style="margin:6px 0 0">
+            Claude Code (and Claude Desktop's Code tab) surfaces HealthDock's MCP prompt templates as slash-command analyses. Type <code>/</code> to launch:
+          </p>
+          <ul style="padding-left:18px;margin:8px 0 0;display:grid;gap:4px;font-size:14px;color:var(--ink2)">
+            <li><strong>Weekly Review</strong> &amp; <strong>Sleep Review</strong></li>
+            <li><strong>Recovery Check</strong> &amp; <strong>Training Load</strong></li>
+            <li><strong>Body Trend</strong> &amp; <strong>Doctor Visit Prep</strong> (organizes trends and questions for an appointment, not medical diagnosis)</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>3. Zero-Config Folder Mode (<code>CLAUDE.md</code>)</h3>
+          <p class="muted" style="margin:6px 0 0">
+            To inspect archive files directly, check your folder path in <strong>Settings → AI Workspace → Start Analyzing with AI</strong> (for example <code>~/Documents/HealthDock</code>), open that folder in Claude Code, click <strong>Copy Starter Prompt</strong>, and paste and send it with your question. Claude reads the workspace instructions in <code>CLAUDE.md</code> automatically and consults <code>DATA.md</code> as needed (where omitted keys mean unrecorded, never <code>0</code>).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Example Terminal Session: Auditing Overnight Sleep Stages After a Tempo Run</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        For a specific night, Claude Code can call <code>get_sleep_stages</code> (attributing sleep from 18:00 the prior evening to 12:00 local time) and <code>query_daily_range</code>. The synthetic excerpt below omits minute-level sleep <code>intervals</code>, <code>sleep_sessions</code>, and extra response metadata (such as echoed <code>metrics</code>) for readability, keeping tool fields separate from Claude's summary:
+      </p>
+      <div class="code-window">
+        <div class="code-window-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>Selected MCP response fields (synthetic example, shortened for readability)</span>
+        </div>
+        <pre class="code-body" style="font-size:12px">&gt; Compare my sleep stages on 2026-10-16 after Thursday's evening tempo run with my previous 6 days.
+
+⏺ healthdock - get_sleep_stages (MCP)(date: "2026-10-16")
+  ⎿  {
+       "date": "2026-10-16",
+       "window_start": "2026-10-15T18:00:00-07:00",
+       "window_end": "2026-10-16T12:00:00-07:00",
+       "primary_source": "Alex's Apple Watch",
+       "sleep_min": 402,
+       "sleep_start": "2026-10-15T23:41:00-07:00",
+       "sleep_end": "2026-10-16T06:47:00-07:00",
+       "deep_min": 58,
+       "rem_min": 79,
+       "core_min": 265,
+       "awake_min": 24,
+       "awake_count": 2,
+       "ignored_sources": {}
+     }
+
+⏺ healthdock - query_daily_range (MCP)(
+    from_date: "2026-10-10",
+    to_date: "2026-10-16",
+    metrics: ["sleep_min", "deep_min", "rem_min", "hrv_sdnn_ms", "resting_hr_avg"]
+  )
+  ⎿  {
+       "from": "2026-10-10",
+       "to": "2026-10-16",
+       "days": [
+         { "date": "2026-10-10", "sleep_min": 444, "deep_min": 83, "rem_min": 98, "hrv_sdnn_ms": 61, "resting_hr_avg": 57 },
+         { "date": "2026-10-15", "sleep_min": 436, "deep_min": 80, "rem_min": 95, "hrv_sdnn_ms": 59, "resting_hr_avg": 57 },
+         { "date": "2026-10-16", "sleep_min": 402, "deep_min": 58, "rem_min": 79, "hrv_sdnn_ms": 47, "resting_hr_avg": 61 }
+       ]
+     }
+  (Oct 11–14 rows omitted from this excerpt.)
+
+Claude (formatted summary):
+• 2026-10-16 sleep total: 402 min (6h 42m) from 23:41 to 06:47 — 58 min deep, 79 min REM,
+  265 min core, and 24 min awake across 2 stretches.
+• Comparison vs. Oct 10–15 6-day mean (438 min sleep, 81 min deep, 96 min REM, 60 ms HRV,
+  57 bpm resting HR): total sleep was 36 min shorter, deep sleep was 23 min lower, REM was
+  17 min lower, daily HRV was 47 ms (-13 ms), and resting HR was 61 bpm (+4 bpm).
+• Note: These readings differ from your recent 6-day averages. One night alone cannot
+  establish your recovery status or show why the metrics changed.</pre>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>Write Guardrails &amp; Privacy Boundary in Claude Code</h2>
+      <p class="muted" style="margin:8px 0 0">
+        HealthDock on iPhone requests read-only HealthKit access, syncs directly to your paired Mac over encrypted Bluetooth and local Wi-Fi, and runs zero HealthDock servers. In Local MCP, the 8 health query tools are strictly read-only. The 4 context write tools (<code>log_event</code>, <code>delete_event</code>, <code>set_goal</code>, <code>deactivate_goal</code>) remain disabled unless you turn on <strong>Allow AI to log events and goals</strong>; their tool descriptions instruct the AI to confirm with you before saving, and they write only to <code>events/YYYY-MM.jsonl</code> and <code>goals.json</code> in your Mac archive.
+      </p>
+      <p class="muted" style="margin:12px 0 0">
+        <strong>When data leaves your Mac:</strong> <code>--mcp-stdio</code> and <code>--query</code> run locally, and HealthDock never calls any AI service on its own. Once Claude Code reads archive files or receives MCP tool output and sends that content to a cloud model (such as Anthropic's hosted Claude API or another configured model provider), the queried content leaves your device and is governed by that service's privacy policy. HealthDock is for personal data review, not medical diagnosis. Read our <a href="../privacy.html">Privacy Policy</a>.
+      </p>
+    </section>
+
+    <div id="get-apps" class="funnel-banner">
+      <div class="funnel-copy">
+        <h3>Try HealthDock 1.3 With Claude Code</h3>
+        <p>
+          Get automatic iPhone-to-Mac HealthKit sync, <code>CLAUDE.md</code> archive folders, and a local <code>--mcp-stdio</code> &amp; <code>--query</code> binary—or generate a one-time <code>context.md</code> in your browser for free.
+        </p>
+      </div>
+      <div class="waitlist-form">
+        <div class="btn-row" style="margin:0">
+          <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the iPhone app</a>
+          <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/app/apple-store/id6835271429?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the Mac app (free)</a>
+        </div>
+        <p class="waitlist-note">iPhone: 7-day free trial (syncs last 14 days), then $9.99/year or $24.99 once for full history (US prices). The apps are currently not available in the EU, but the free web converter works there. Full Report on the web: $6.99 one-time.</p>
+      </div>
+    </div>
+
+    <section class="section-block">
+      <h2>Related Guides</h2>
+      <div class="grid-3" style="margin-top:14px">
+        <a class="card" href="../apple-health-mcp/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Full MCP Server Reference →</h3>
+          <p class="muted small" style="margin:0">All 12 MCP tools, client compatibility matrix, and Claude Desktop setup notes.</p>
+        </a>
+        <a class="card" href="../apple-health-codex/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Apple Health in Codex →</h3>
+          <p class="muted small" style="margin:0">AGENTS.md workspaces, reusable Python chart scripts, and config.toml setup.</p>
+        </a>
+        <a class="card" href="../apple-health-ai-outside-us/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Apple Health AI Outside US →</h3>
+          <p class="muted small" style="margin:0">How UK, EU, Canadian, and Australian users work around US-only mobile connectors.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Apple Health &amp; Claude Code FAQ</h2>
+      <details class="faq-item">
+        <summary>Can I try Apple Health data in Claude Code before installing HealthDock?</summary>
+        <p>Yes. If you already have Claude Code access, the browser conversion step is free: export <code>export.zip</code> from the iPhone Health app, generate a ~2KB <code>context.md</code> summary in HealthDock's <a href="../tools/apple-health-to-claude/">Apple Health to Claude converter</a> (plus daily CSV or JSON via the <a href="../tools/xml-to-csv/">XML to CSV &amp; JSON converter</a> if needed), and run <code>claude</code> in that folder. Installing HealthDock automates syncing and adds local MCP.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What terminal command adds HealthDock's MCP server to Claude Code, and when should I use --query instead?</summary>
+        <p>After turning on <strong>Allow local AI to read health data (Local MCP)</strong> in HealthDock <strong>Settings -&gt; AI Workspace</strong>, either click <strong>Copy for Claude Code to Set Up</strong> or run <code>claude mcp add --scope user healthdock -- "/Applications/HealthDock.app/Contents/MacOS/HealthDock" --mcp-stdio</code> in Terminal. If you want to skip MCP registration and save tool-schema context tokens, Claude Code can also call <code>"/Applications/HealthDock.app/Contents/MacOS/HealthDock" --query &lt;tool&gt; '&lt;json&gt;'</code> directly via Bash.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do slash-command analyses work in Claude Code once MCP is connected?</summary>
+        <p>HealthDock 1.3 exposes 6 MCP prompt templates that appear when you type <code>/</code> inside Claude Code (or Claude Desktop's Code tab): Weekly Review, Sleep Review, Recovery Check, Training Load, Body Trend, and Doctor Visit Prep. Selecting one loads structured instructions that guide Claude Code through the relevant read-only MCP tools.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How does get_sleep_stages prevent double-counted sleep if I wear multiple trackers?</summary>
+        <p>When more than one wearable writes sleep intervals to Apple Health, <code>get_sleep_stages</code> selects a single <code>primary_source</code> per night (adjustable in HealthDock Settings), fills gaps longer than 30 minutes only when a secondary source is available, and marks each raw interval with <code>used: true</code> or <code>false</code> so <code>sleep_min</code>, <code>deep_min</code>, <code>rem_min</code>, and <code>core_min</code> are not stacked twice.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can Claude Code modify Apple Health, and when does my health data leave my Mac?</summary>
+        <p>HealthDock on iPhone only requests read-only HealthKit access, so Claude Code can never modify or delete Apple Health records. Optional MCP write tools (<code>log_event</code>, <code>delete_event</code>, <code>set_goal</code>, <code>deactivate_goal</code>) are disabled by default until you turn on <strong>Allow AI to log events and goals</strong>; their tool instructions ask the AI to confirm with you before saving to <code>events/YYYY-MM.jsonl</code> or <code>goals.json</code>. HealthDock itself runs no servers, while any tool output or file content that Claude Code sends to a cloud model leaves your Mac under that model provider's privacy policy. See HealthDock's <a href="../privacy.html">Privacy Policy</a>.</p>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 HealthDock · Private, local-only Apple Health tools</div>
+      <div class="footer-disclaimer">Not affiliated with Apple Inc. or Anthropic PBC. Apple Health and Apple Watch are trademarks of Apple Inc.; Claude and Claude Code belong to Anthropic.</div>
+      <div class="footer-links">
+        <a href="../../">Converter</a>
+        <a href="../apple-health-mcp/">MCP Server</a>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../tools/apple-health-to-claude/">Claude Tool</a>
+        <a href="../tools/xml-to-csv/">XML → CSV</a>
+        <a href="../ai-daily-health-report/">Daily Report</a>
+        <a href="../log-life-events-health-data/">Life Events</a>
+        <a href="../methodology/">Methodology</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../refund.html">Refunds</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

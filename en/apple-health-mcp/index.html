@@ -61,7 +61,7 @@
         "name": "How do I use the 6 built-in health analyses after connecting MCP?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "After connecting local MCP, HealthDock provides 6 built-in analyses: Weekly Review, Sleep Review, Recovery Check, Training Load, Body Trends, and Doctor Visit Prep. In Claude Code and Claude Desktop's Code tab, type / to invoke them. In Claude Desktop's Chat tab, click '+' and choose Plugins. Codex does not support / commands—just ask naturally, such as 'Run a weekly review'."
+          "text": "After connecting local MCP, HealthDock provides 6 built-in analyses: Weekly Review, Sleep Review, Recovery Check, Training Load, Body Trend, and Doctor Visit Prep. In Claude Code and Claude Desktop's Code tab, type / to invoke them. In Claude Desktop's Chat tab, click '+' and choose Plugins. Codex does not support / commands—just ask naturally, such as 'Run a weekly review'."
         }
       },
       {
@@ -213,7 +213,7 @@
         </p>
         <ol style="padding-left:20px;margin:12px 0 0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
           <li>In HealthDock on Mac, open <strong>Settings → AI Workspace</strong> and turn on <strong>Allow local AI to read health data (Local MCP)</strong>.</li>
-          <li>Under <strong>Connect your AI</strong>, select your client card and click <strong>Copy for &lt;Client&gt; to auto-configure</strong>.</li>
+          <li>Under <strong>Connect Your AI</strong>, select your client card and click <strong>Copy for &lt;Client&gt; to Set Up</strong>.</li>
           <li>Paste the copied prompt into that AI client. <strong>Note for Claude Desktop:</strong> Claude Desktop’s Chat tab cannot edit local files—paste the prompt from the Claude Desktop card into <strong>Claude Code</strong>, <strong>Claude Desktop’s Code tab</strong>, or <strong>Codex</strong> so it updates the config file for you.</li>
           <li>Your AI backs up your existing config file to <code>.bak</code> first and adds only the <code>healthdock</code> server entry.</li>
           <li>Restart the client, then ask: <em>“Use HealthDock to check my recent status.”</em> (In Claude Desktop’s Chat tab, the first tool call will prompt you to choose <strong>Allow Once</strong> or <strong>Always Allow</strong>.)</li>
@@ -224,7 +224,7 @@
         <div class="card-subtle" style="margin-top:14px">
           <h4 style="margin:0 0 6px;font-size:15px">6 Built-In Health Analyses Once MCP Is Connected</h4>
           <p class="muted" style="margin:0">
-            HealthDock includes 6 ready-to-run analyses: <strong>Weekly Review</strong>, <strong>Sleep Review</strong>, <strong>Recovery Check</strong>, <strong>Training Load</strong>, <strong>Body Trends</strong>, and <strong>Doctor Visit Prep</strong> (helps organize metrics and questions for your clinician, not medical advice or diagnosis).
+            HealthDock includes 6 ready-to-run analyses: <strong>Weekly Review</strong>, <strong>Sleep Review</strong>, <strong>Recovery Check</strong>, <strong>Training Load</strong>, <strong>Body Trend</strong>, and <strong>Doctor Visit Prep</strong> (helps organize metrics and questions for your clinician, not medical advice or diagnosis).
           </p>
           <ul style="padding-left:20px;margin:8px 0 0;display:grid;gap:6px;font-size:14px;color:var(--ink2)">
             <li><strong>Claude Code &amp; Claude Desktop (Code tab):</strong> type <code>/</code> to pick any of the 6 analyses.</li>
@@ -240,7 +240,7 @@
       <div style="margin-bottom:18px">
         <h3>3. Manual Configuration</h3>
         <p class="muted" style="margin:6px 0 14px">
-          Every client card in Settings also includes an <strong>“Or configure manually”</strong> section with the exact command, TOML, or JSON snippet. We recommend <code>stdio</code> mode, where your AI tool launches the binary directly. As a fallback, local Streamable HTTP runs at <code>http://127.0.0.1:47321/mcp</code> with an access token, bound strictly to <code>127.0.0.1</code>.
+          Every client card in Settings also includes an <strong>“Or set up manually”</strong> section with the exact command, TOML, or JSON snippet. We recommend <code>stdio</code> mode, where your AI tool launches the binary directly. As a fallback, local Streamable HTTP runs at <code>http://127.0.0.1:47321/mcp</code> with an access token, bound strictly to <code>127.0.0.1</code>.
         </p>
 
         <div class="code-window" style="margin-bottom:16px">
@@ -505,7 +505,7 @@ was 56 bpm and HRV averaged 62 ms across 7.5 hours of sleep."</pre>
       </details>
       <details class="faq-item">
         <summary>How do I use the 6 built-in health analyses after connecting MCP?</summary>
-        <p>Once local MCP is connected, you have 6 ready-to-run analyses: Weekly Review, Sleep Review, Recovery Check, Training Load, Body Trends, and Doctor Visit Prep. In Claude Code and Claude Desktop’s Code tab, type <code>/</code> to invoke them. In Claude Desktop’s Chat tab, click <strong>+</strong> → <strong>Plugins</strong> in the input box. Codex does not support <code>/</code> commands—just ask naturally, such as “Run a weekly review.”</p>
+        <p>Once local MCP is connected, you have 6 ready-to-run analyses: Weekly Review, Sleep Review, Recovery Check, Training Load, Body Trend, and Doctor Visit Prep. In Claude Code and Claude Desktop’s Code tab, type <code>/</code> to invoke them. In Claude Desktop’s Chat tab, click <strong>+</strong> → <strong>Plugins</strong> in the input box. Codex does not support <code>/</code> commands—just ask naturally, such as “Run a weekly review.”</p>
       </details>
       <details class="faq-item">
         <summary>Can Claude Code, Claude Desktop, or Codex modify my Apple Health records through MCP?</summary>
@@ -519,6 +519,15 @@ was 56 bpm and HRV averaged 62 ms across 7.5 hours of sleep."</pre>
         <summary>Does a local MCP server mean my health data never reaches cloud AI providers?</summary>
         <p>HealthDock itself runs no servers and never uploads your data anywhere, and the MCP server runs strictly on your Mac. However, whenever an AI client like Claude Code, Claude Desktop, Codex, Antigravity, or Cursor calls an MCP tool, the query results returned to that client are sent to whichever AI service provider powers your model and are governed by that provider’s privacy policy. See our <a href="../privacy.html">Privacy Policy</a>.</p>
       </details>
+    </section>
+
+    <section class="section-block">
+      <h2>Related guides</h2>
+      <ul class="muted" style="margin:8px 0 0;padding-left:18px;display:grid;gap:6px">
+        <li><a href="../apple-health-claude-code/">Use Apple Health data in Claude Code</a></li>
+        <li><a href="../apple-health-codex/">Analyze Apple Health data with Codex</a></li>
+        <li><a href="../apple-health-ai-outside-us/">Apple Health with ChatGPT or Claude outside the US</a></li>
+      </ul>
     </section>
 
     <footer class="site-footer">

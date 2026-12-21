@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Analyze Apple Health &amp; Watch Data in Codex (CLI &amp; Desktop)</title>
+  <meta name="description" content="Analyze Apple Health and Apple Watch data in OpenAI Codex CLI and ChatGPT Desktop on Mac with AGENTS.md, reusable Python scripts, and local MCP.">
+  <link rel="canonical" href="https://gethealthdock.com/en/apple-health-codex/">
+  <link rel="alternate" hreflang="en" href="https://gethealthdock.com/en/apple-health-codex/">
+  <link rel="alternate" hreflang="x-default" href="https://gethealthdock.com/en/apple-health-codex/">
+  <link rel="icon" href="../../icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Analyze Apple Health &amp; Watch Data in Codex (CLI &amp; Desktop)">
+  <meta property="og:description" content="Analyze Apple Health and Apple Watch data in OpenAI Codex CLI and ChatGPT Desktop on Mac with AGENTS.md, reusable Python scripts, and local MCP.">
+  <meta property="og:url" content="https://gethealthdock.com/en/apple-health-codex/">
+  <meta property="og:image" content="https://gethealthdock.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Analyze Apple Health &amp; Watch Data in Codex (CLI &amp; Desktop)">
+  <meta name="twitter:description" content="Analyze Apple Health and Apple Watch data in OpenAI Codex CLI and ChatGPT Desktop on Mac with AGENTS.md, reusable Python scripts, and local MCP.">
+  <meta name="twitter:image" content="https://gethealthdock.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to Analyze Apple Health Data in Codex With AGENTS.md, Python Scripts, and Local MCP",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "publisher": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
+    "mainEntityOfPage": "https://gethealthdock.com/en/apple-health-codex/",
+    "image": "https://gethealthdock.com/og.png"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do Codex CLI and Codex inside the ChatGPT desktop app share the same ~/.codex/config.toml setup?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Both Codex CLI and Codex inside the ChatGPT desktop app on macOS have been tested with HealthDock 1.3. You can either open your synced HealthDock archive folder as a workspace (where Codex reads AGENTS.md automatically) or add [mcp_servers.healthdock] once in ~/.codex/config.toml so both clients can query HealthDock from any project."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do AGENTS.md and DATA.md help Codex write accurate Python scripts over my health archive?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Codex automatically reads AGENTS.md at the root of an open workspace. In a HealthDock archive, AGENTS.md and DATA.md document every file path (context.md, daily/YYYY/YYYY-MM-DD.json, archive/*.md, routes/*.json, ecg/*.json, events/YYYY-MM.jsonl) and unit convention—such as spo2_pct already being in percent (96.5, not 0.965) and omitted JSON keys meaning no measurement was synced that day rather than 0."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where should Codex save reusable Python scripts and charts so HealthDock sync does not overwrite them?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Keep custom Python scripts, notebooks, and generated PNG or SVG charts in a separate scripts folder (such as ~/Projects/health-scripts/ pointing at your archive path) rather than editing HealthDock's generated context.md, daily/YYYY/YYYY-MM-DD.json, or archive/*.md files, which HealthDock refreshes automatically whenever new iPhone data syncs."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I trigger HealthDock's 6 built-in analyses in Codex without / slash commands?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Codex CLI and Codex inside ChatGPT Desktop do not expose / slash commands for MCP prompts. Ask in plain natural language instead—for example, 'Use HealthDock to run a Training Load review' or 'Run a Body Trend check'—to cover Weekly Review, Sleep Review, Recovery Check, Training Load, Body Trend, or Doctor Visit Prep."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What leaves my Mac when Codex runs Python scripts or MCP queries on my HealthDock archive?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HealthDock itself operates zero servers and never uploads your files. A local Python script that you run offline on your own Mac reads daily/YYYY/YYYY-MM-DD.json locally, whereas any file excerpt, script stdout, or MCP tool response that Codex sends to a cloud model leaves your Mac and is governed by that model provider's privacy policy and your account data settings. See HealthDock's Privacy Policy."
+        }
+      }
+    ]
+  }
+  </script>
+  <script src="../../assets/nav.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <img src="../../icon.png" alt="HealthDock icon">
+        <span>HealthDock</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../tools/apple-health-year-in-review/">Year in Review</a>
+        <details class="nav-menu">
+          <summary>AI Tools</summary>
+          <div class="nav-menu-list">
+            <a href="../tools/apple-health-to-claude/">Apple Health to Claude</a>
+            <a href="../tools/apple-health-to-chatgpt/">Apple Health to ChatGPT</a>
+            <a href="../tools/apple-health-to-gemini/">Apple Health to Gemini</a>
+            <a href="../tools/xml-to-csv/">XML → CSV</a>
+            <a href="../tools/apple-health-hrv-sleep-analyzer/">HRV &amp; Sleep Analyzer</a>
+            <a href="../../#all-tools">All tools</a>
+          </div>
+        </details>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../apple-health-mcp/">MCP</a>
+        <a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow">
+    <section class="hero" style="padding-bottom:24px">
+      <div class="eyebrow"><span class="dot"></span>Codex CLI &amp; Codex in ChatGPT Desktop · <code>AGENTS.md</code> + Python + Local MCP</div>
+      <h1>Analyze Apple Health &amp; Apple Watch Data in Codex on Mac</h1>
+      <p class="lead">
+        <strong>Codex CLI</strong> and <strong>Codex inside the ChatGPT desktop app</strong> excel at reading structured workspaces and writing local Python analysis scripts—yet macOS has no native Apple Health folder for them to inspect. You can unpack a free browser export for a one-off script, or let <strong>HealthDock 1.3</strong> keep an <code>AGENTS.md</code>-documented Mac archive updated automatically and expose a local MCP server via <code>~/.codex/config.toml</code>.
+      </p>
+      <div class="btn-row" style="margin-top:20px">
+        <a class="btn btn-primary" href="#agents-workspace">AGENTS.md &amp; Python Workflow ↓</a>
+        <a class="btn btn-secondary" href="#codex-mcp">config.toml MCP Setup ↓</a>
+        <a class="btn btn-ghost" href="../tools/apple-health-to-chatgpt/">Free Browser Converter →</a>
+      </div>
+      <div class="trust-strip">
+        <span>📂 Built-in <code>AGENTS.md</code> &amp; <code>DATA.md</code> schema guides</span>
+        <span>🐍 Plain <code>daily/YYYY/YYYY-MM-DD.json</code> ready for reusable Python charts</span>
+        <span>✅ Tested with Codex CLI &amp; Codex in ChatGPT Desktop</span>
+      </div>
+    </section>
+
+    <section id="agents-workspace" class="section-block">
+      <h2>Workspace Mode: Opening Your Archive With <code>AGENTS.md</code> &amp; Writing Python Scripts</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        If you do not want to install any app yet, export <code>export.zip</code> from the iPhone <strong>Health</strong> app (Profile picture → <strong>Export All Health Data</strong>), use HealthDock's free <a href="../tools/apple-health-to-chatgpt/">Apple Health to ChatGPT converter</a> to download <code>context.md</code> and a Python-ready daily CSV (or use the <a href="../tools/xml-to-csv/">XML to CSV &amp; JSON converter</a> if you want daily JSON), and open that folder in Codex.
+      </p>
+      <div class="card" style="margin-bottom:18px">
+        <h3>How <code>AGENTS.md</code> Guides Codex Inside a Synced HealthDock Folder</h3>
+        <p class="muted" style="margin:6px 0 10px">
+          With HealthDock's iPhone app and free Mac menu bar app paired via QR code (7-day trial syncs your last 14 days; paid access unlocks full available history for supported, authorized data types; no chart dashboard and no PDF export in the Mac app), your chosen archive directory automatically stays populated with <code>AGENTS.md</code>, <code>DATA.md</code>, <code>context.md</code>, and <code>daily/YYYY/YYYY-MM-DD.json</code>:
+        </p>
+        <ol style="padding-left:20px;margin:0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+          <li>In HealthDock on Mac, open <strong>Settings → AI Workspace → Start Analyzing with AI</strong> to view your archive folder path (for example <code>~/Documents/HealthDock</code>).</li>
+          <li>Open that folder as a project in <strong>Codex CLI</strong> or <strong>Codex inside the ChatGPT desktop app</strong>, click <strong>Copy Starter Prompt</strong> in HealthDock, and paste it in.</li>
+          <li>Codex reads the workspace instructions in <code>AGENTS.md</code> automatically and consults <code>DATA.md</code> as needed for field definitions (<code>resting_hr_avg</code>, <code>hrv_sdnn_ms</code>, <code>sleep_min</code>, <code>vo2max</code>, <code>spo2_pct</code> in percent) and the rule that missing fields mean no reading was synced, never <code>0</code>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>Building Reusable Python Scripts &amp; Local Charts With Codex</h3>
+        <p class="muted" style="margin:6px 0 12px">
+          Because the archive is plain JSON on disk, you can ask Codex to write a reusable script in a separate folder (such as <code>~/Projects/health-scripts/</code>) that you can re-run anytime after future Bluetooth syncs without spending new AI tokens:
+        </p>
+        <div class="code-window">
+          <div class="code-window-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span>~/Projects/health-scripts/plot_rhr_90d.py — generated by Codex from AGENTS.md rules</span>
+          </div>
+          <pre class="code-body" style="font-size:12px">import json, pathlib, sys
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Pass your archive path as argv[1] (defaults to ~/Documents/HealthDock example)
+root = pathlib.Path(sys.argv[1] if len(sys.argv) &gt; 1 else "~/Documents/HealthDock").expanduser()
+daily_dir = root if root.name == "daily" else root / "daily"
+rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(daily_dir.glob("*/*.json"))]
+df = pd.DataFrame(rows)
+if df.empty or {"date", "resting_hr_avg"} - set(df.columns):
+    raise SystemExit(f"No resting_hr_avg records in {daily_dir}")
+
+df["date"] = pd.to_datetime(df["date"])
+df = df.dropna(subset=["date"]).drop_duplicates("date", keep="last").sort_values("date").set_index("date")
+df = df.loc[df.index &gt;= df.index.max() - pd.Timedelta(days=89)]
+if df["resting_hr_avg"].notna().sum() &lt; 4:
+    raise SystemExit("Need at least 4 recorded resting_hr_avg days in the 90-day window")
+
+df["rhr_7d"] = df["resting_hr_avg"].rolling("7D", min_periods=4).mean()
+if not df["rhr_7d"].notna().any():
+    raise SystemExit("Not enough readings within any 7-day window to draw a rolling average")
+ax = df[["resting_hr_avg", "rhr_7d"]].plot(figsize=(9, 4))
+ax.set_ylabel("Resting HR (bpm)")
+plt.tight_layout()
+plt.savefig(pathlib.Path(__file__).resolve().parent / "rhr_90d_rolling.png", dpi=160)</pre>
+        </div>
+        <p class="small" style="margin:10px 0 0">
+          Replace <code>~/Documents/HealthDock</code> (example path) with your archive folder or pass it as an argument; <code>min_periods=4</code> requires four valid readings per 7-day calendar window. Keep scripts and PNGs outside HealthDock's generated <code>context.md</code>, <code>daily/YYYY/YYYY-MM-DD.json</code>, and <code>archive/*.md</code> files.
+        </p>
+      </div>
+    </section>
+
+    <section id="codex-mcp" class="section-block">
+      <h2>Cross-Project Queries: Connecting Local MCP via <code>~/.codex/config.toml</code></h2>
+      <p class="muted" style="margin:6px 0 14px">
+        When you want Codex CLI or Codex in ChatGPT Desktop to check workouts, daily ranges, or life events without opening your health folder as the active workspace, enable HealthDock's local MCP server (see the <a href="../apple-health-mcp/">Apple Health MCP Server guide</a> for full tool schemas):
+      </p>
+      <div class="card">
+        <ol style="padding-left:20px;margin:0 0 14px;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
+          <li>In HealthDock on Mac, open <strong>Settings → AI Workspace</strong> and turn on <strong>Allow local AI to read health data (Local MCP)</strong>.</li>
+          <li>Under <strong>Connect Your AI</strong>, open the <strong>Codex</strong> card and click <strong>Copy for Codex to Set Up</strong>. Paste that prompt into Codex—the setup prompt asks your AI client to back up any existing <code>~/.codex/config.toml</code> before updating only the <code>[mcp_servers.healthdock]</code> block.</li>
+          <li>To edit manually instead, check <strong>Or set up manually</strong> on the Codex card and add this TOML block to <code>~/.codex/config.toml</code>, then restart Codex:</li>
+        </ol>
+        <div class="code-window">
+          <div class="code-window-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span>~/.codex/config.toml</span>
+          </div>
+          <pre class="code-body" style="font-size:12.5px">[mcp_servers.healthdock]
+command = "/Applications/HealthDock.app/Contents/MacOS/HealthDock"
+args = ["--mcp-stdio"]</pre>
+        </div>
+        <p class="small" style="margin:12px 0 0">
+          <strong>Natural-language prompts in Codex:</strong> Codex CLI and Codex inside ChatGPT Desktop do not support <code>/</code> slash commands for MCP prompts. Ask in plain English for any of the 6 built-in analyses—<strong>Weekly Review</strong>, <strong>Sleep Review</strong>, <strong>Recovery Check</strong>, <strong>Training Load</strong>, <strong>Body Trend</strong>, or <strong>Doctor Visit Prep</strong>—for example: <em>"Use HealthDock to run a 4-week Training Load check."</em>
+        </p>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Example Codex MCP Session: 4-Week Workouts, Daily Range &amp; Logged Travel</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        To compare multi-week metrics via MCP, Codex combines <code>list_workouts</code>, <code>query_daily_range</code> (up to 366 days per call; <code>get_metric_series</code> is reserved for single-day intraday samples), and <code>list_events</code>. All values below are synthetic:
+      </p>
+      <div class="code-window">
+        <div class="code-window-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>Codex MCP tool calls &amp; descriptive summary (synthetic sample)</span>
+        </div>
+        <pre class="code-body" style="font-size:12px">User: "Summarize my 4-week workout minutes, daily VO2max, and resting HR from
+2026-10-25 to 2026-11-21, and list any logged events in that window alongside the dates."
+
+→ codex calls healthdock.list_workouts({
+    "from_date": "2026-10-25",
+    "to_date": "2026-11-21"
+  })
+→ codex calls healthdock.query_daily_range({
+    "from_date": "2026-10-25",
+    "to_date": "2026-11-21",
+    "metrics": ["resting_hr_avg", "vo2max"]
+  })
+→ codex calls healthdock.list_events({
+    "from_date": "2026-10-25",
+    "to_date": "2026-11-21"
+  })
+
+← Selected tool results and statistics calculated by Codex (synthetic example):
+  • list_workouts: total_count 15, truncated false
+    weekly totals: 215 min (Oct 25–31), 248 min (Nov 1–7), 310 min (Nov 8–14), 190 min (Nov 15–21)
+  • query_daily_range:
+    vo2max: 44.9 ml/kg·min (Oct 26) → 45.4 ml/kg·min (Nov 20)
+    resting_hr_avg: 55–57 bpm on 24 of 28 days; Nov 11: 62, Nov 12: 63, Nov 13: 60, Nov 14: 58, Nov 15: 56
+  • list_events:
+    [{"id":"evt_20261110_4b2c1a9e","date":"2026-11-10","kind":"travel","title":"Red-eye flight to London"}]
+
+Codex: "Across Oct 25–Nov 21, weekly workout time moved from 215 min to 248 min, peaked at
+310 min in week 3, and totaled 190 min in week 4. Recorded VO2max ranged from 44.9 to
+45.4 ml/kg·min. Resting heart rate stayed at 55–57 bpm on most days, rose to 60–63 bpm on
+Nov 11–13 (62, 63, and 60 bpm) after the logged Nov 10 flight, and returned to 56 bpm by
+Nov 15. The data shows timing only and cannot establish why resting heart rate changed."</pre>
+      </div>
+    </section>
+
+    <section class="section-block card">
+      <h2>Write Boundaries &amp; Cloud Model Privacy With Codex</h2>
+      <p class="muted" style="margin:8px 0 0">
+        HealthDock syncs iPhone to Mac peer-to-peer over Bluetooth and local Wi-Fi with no account and zero HealthDock servers. HealthKit access on iPhone is read-only. In Local MCP, write tools (<code>log_event</code>, <code>delete_event</code>, <code>set_goal</code>, <code>deactivate_goal</code>) are <strong>off by default</strong> until you enable <strong>Allow AI to log events and goals</strong>; their tool descriptions instruct the AI to confirm with you before saving, and writes only update <code>events/YYYY-MM.jsonl</code> and <code>goals.json</code> on your Mac.
+      </p>
+      <p class="muted" style="margin:12px 0 0">
+        <strong>What stays local vs. what leaves your Mac:</strong> running your own Python script offline in Terminal reads <code>daily/YYYY/YYYY-MM-DD.json</code> strictly on disk. Whenever Codex CLI or Codex inside ChatGPT Desktop reads archive files, inspects script stdout, or calls an MCP tool and sends that context to a cloud model (such as OpenAI's models or another configured provider), that data leaves your Mac under that service's privacy policy and your account data controls. HealthDock organizes personal metrics and is not medical advice or diagnosis. See our <a href="../privacy.html">Privacy Policy</a>.
+      </p>
+    </section>
+
+    <div id="get-apps" class="funnel-banner">
+      <div class="funnel-copy">
+        <h3>Keep Your Mac Health Archive Ready for Codex &amp; Python</h3>
+        <p>
+          Sync Apple Health automatically from iPhone to Mac over Bluetooth &amp; local Wi-Fi—complete with <code>AGENTS.md</code>, <code>DATA.md</code>, and local MCP—or test a single <code>export.zip</code> in our free browser converter first.
+        </p>
+      </div>
+      <div class="waitlist-form">
+        <div class="btn-row" style="margin:0">
+          <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the iPhone app</a>
+          <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/app/apple-store/id6835271429?pt=129807629&amp;ct=site-guides&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the Mac app (free)</a>
+        </div>
+        <p class="waitlist-note">iPhone: 7-day free trial (syncs last 14 days), then $9.99/year or $24.99 once for full history (US prices). The apps are currently not available in the EU, but the free web converter works there. Full Report on the web: $6.99 one-time.</p>
+      </div>
+    </div>
+
+    <section class="section-block">
+      <h2>Related Guides</h2>
+      <div class="grid-3" style="margin-top:14px">
+        <a class="card" href="../apple-health-mcp/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Apple Health MCP Server →</h3>
+          <p class="muted small" style="margin:0">Complete MCP tool table and compatibility across 9 macOS AI clients.</p>
+        </a>
+        <a class="card" href="../apple-health-claude-code/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">Apple Health in Claude Code →</h3>
+          <p class="muted small" style="margin:0">Terminal CLI registration, slash-command analyses, and sleep stage queries.</p>
+        </a>
+        <a class="card" href="../apple-health-ai-outside-us/" style="display:block;padding:18px 20px;color:inherit;text-decoration:none">
+          <h3 style="margin:0 0 6px;color:var(--b)">ChatGPT &amp; Claude Outside US →</h3>
+          <p class="muted small" style="margin:0">Local workflows for the UK, EU, Canada, and Australia where mobile connectors are locked.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Apple Health &amp; Codex FAQ</h2>
+      <details class="faq-item">
+        <summary>Do Codex CLI and Codex inside the ChatGPT desktop app share the same ~/.codex/config.toml setup?</summary>
+        <p>Yes. Both Codex CLI and Codex inside the ChatGPT desktop app on macOS have been tested with HealthDock 1.3. You can either open your synced HealthDock archive folder as a workspace (where Codex reads <code>AGENTS.md</code> automatically) or add <code>[mcp_servers.healthdock]</code> once in <code>~/.codex/config.toml</code> so both clients can query HealthDock from any project.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do AGENTS.md and DATA.md help Codex write accurate Python scripts over my health archive?</summary>
+        <p>Codex automatically reads <code>AGENTS.md</code> at the root of an open workspace. In a HealthDock archive, <code>AGENTS.md</code> and <code>DATA.md</code> document every file path (<code>context.md</code>, <code>daily/YYYY/YYYY-MM-DD.json</code>, <code>archive/*.md</code>, <code>routes/*.json</code>, <code>ecg/*.json</code>, <code>events/YYYY-MM.jsonl</code>) and unit convention—such as <code>spo2_pct</code> already being in percent (96.5, not 0.965) and omitted JSON keys meaning no measurement was synced that day rather than 0.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Where should Codex save reusable Python scripts and charts so HealthDock sync does not overwrite them?</summary>
+        <p>Keep custom Python scripts, notebooks, and generated PNG or SVG charts in a separate scripts folder (such as <code>~/Projects/health-scripts/</code> pointing at your archive path) rather than editing HealthDock's generated <code>context.md</code>, <code>daily/YYYY/YYYY-MM-DD.json</code>, or <code>archive/*.md</code> files, which HealthDock refreshes automatically whenever new iPhone data syncs.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I trigger HealthDock's 6 built-in analyses in Codex without / slash commands?</summary>
+        <p>Codex CLI and Codex inside ChatGPT Desktop do not expose <code>/</code> slash commands for MCP prompts. Ask in plain natural language instead—for example, 'Use HealthDock to run a Training Load review' or 'Run a Body Trend check'—to cover Weekly Review, Sleep Review, Recovery Check, Training Load, Body Trend, or Doctor Visit Prep.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What leaves my Mac when Codex runs Python scripts or MCP queries on my HealthDock archive?</summary>
+        <p>HealthDock itself operates zero servers and never uploads your files. A local Python script that you run offline on your own Mac reads <code>daily/YYYY/YYYY-MM-DD.json</code> locally, whereas any file excerpt, script stdout, or MCP tool response that Codex sends to a cloud model leaves your Mac and is governed by that model provider's privacy policy and your account data settings. See HealthDock's <a href="../privacy.html">Privacy Policy</a>.</p>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 HealthDock · Private, local-only Apple Health tools</div>
+      <div class="footer-disclaimer">Not affiliated with Apple Inc. or OpenAI. Apple Health and Apple Watch are trademarks of Apple Inc.; ChatGPT and Codex belong to OpenAI.</div>
+      <div class="footer-links">
+        <a href="../../">Converter</a>
+        <a href="../apple-health-mcp/">MCP Server</a>
+        <a href="../apple-health-on-mac/">On Mac</a>
+        <a href="../tools/apple-health-to-chatgpt/">ChatGPT Tool</a>
+        <a href="../tools/xml-to-csv/">XML → CSV</a>
+        <a href="../ai-daily-health-report/">Daily Report</a>
+        <a href="../log-life-events-health-data/">Life Events</a>
+        <a href="../methodology/">Methodology</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../refund.html">Refunds</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
