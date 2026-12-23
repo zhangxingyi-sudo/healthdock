@@ -178,11 +178,23 @@
   const STYLE_IDS = ['orbit', 'poster', 'persona', 'classic'];
   const styleButtons = {};
   const themeButtons = {};
+  const pageDate = new Date();
+  const isHolidaySeason = Boolean(cardsReady && typeof YCD.isChristmasSeason === 'function' && YCD.isChristmasSeason(pageDate));
   let classicThumbSource = null;
-  let cardStyle = 'classic';
+  let cardStyle = isHolidaySeason ? 'orbit' : 'classic';
   let styleTouched = false;
-  let cardTheme = 'midnight';
+  let cardTheme = isHolidaySeason ? 'christmas' : 'midnight';
   let themeTouched = false;
+  let ycPreThemes = null;
+  const preThemeButtons = [];
+  const heroSampleItems = [];
+  let heroChristmasCanvas = null;
+  let heroSampleReview = null;
+  let heroSamplePersona = null;
+  let pendingScrollToCard = false;
+  let pendingResetMode = null;
+  let activeSource = 'none'; // 'none' | 'sample' | 'personal'
+  let isBusy = false;
   let currentCard = null;
   let currentPersona = null;
   // Story set (vertical slides)
@@ -193,7 +205,7 @@
   let includeEndCard = true;
 
   // State
-  let currentYear = new Date().getFullYear();
+  let currentYear = pageDate.getFullYear();
   let availableYears = [];
   let currentStats = null;
   let selectedIds = new Set();
@@ -648,8 +660,24 @@
     return cardAvailability()[cardStyle] ? 'classic' : cardStyle;
   }
 
+  function firstThemedStyle(avail) {
+    const ids = ['orbit', 'poster', 'persona'];
+    for (let i = 0; i < ids.length; i++) {
+      if (!avail[ids[i]]) return ids[i];
+    }
+    return 'classic';
+  }
+
+  function orderedThemeIds() {
+    if (!cardsReady) return [];
+    if (!isHolidaySeason) return YCD.THEME_IDS.slice();
+    return ['christmas'].concat(YCD.THEME_IDS.filter((id) => id !== 'christmas'));
+  }
+
   function themeFor(style) {
-    return themeTouched ? cardTheme : YCD.DEFAULT_THEME[style];
+    if (themeTouched) return cardTheme;
+    if (typeof YCD.defaultTheme === 'function') return YCD.defaultTheme(style, pageDate);
+    return YCD.DEFAULT_THEME[style];
   }
 
   function newCardOptions(style, w, h) {
@@ -743,6 +771,190 @@
     drawCard();
   }
 
+  function drawHeroChristmasSample() {
+    if (!heroChristmasCanvas || !cardsReady) return;
+    if (!heroSampleReview) {
+      if (typeof window.buildSyntheticYear !== 'function' || typeof window.computeYearReview !== 'function') return;
+      heroSampleReview = window.computeYearReview(window.buildSyntheticYear(), 2026);
+      heroSamplePersona = YCC.computePersona(heroSampleReview.card, heroSampleReview.stats);
+    }
+    YCD.draw(heroChristmasCanvas, {
+      template: 'orbit',
+      theme: 'christmas',
+      lang: isZh ? 'zh' : 'en',
+      unit: isZh ? 'km' : 'mi',
+      year: 2026,
+      stats: heroSampleReview.stats,
+      card: heroSampleReview.card,
+      persona: heroSamplePersona,
+      width: 720,
+      height: 900,
+      iconImage: brandIcon,
+    });
+  }
+
+  function canPreviewSample() {
+    return !isBusy && activeSource !== 'personal';
+  }
+
+  function syncEntryControls() {
+    if (chooseFileBtn) chooseFileBtn.disabled = isBusy;
+    if (fileInput) fileInput.disabled = isBusy;
+    if (sampleBtn) sampleBtn.disabled = isBusy;
+    if (yearSelect) yearSelect.disabled = isBusy && pendingResetMode !== null;
+    if (dropzone) {
+      dropzone.classList.toggle('is-busy', isBusy);
+      if (isBusy) dropzone.classList.remove('dragover');
+    }
+
+    const showPre = !isBusy && activeSource === 'none' && (!outputPanel || !outputPanel.classList.contains('visible'));
+    if (ycPreThemes) ycPreThemes.hidden = !showPre;
+    preThemeButtons.forEach((btn) => {
+      btn.disabled = !showPre;
+    });
+
+    const allowHero = canPreviewSample();
+    heroSampleItems.forEach((item) => {
+      const { fig, labelText } = item;
+      if (allowHero) {
+        fig.classList.add('yr-sample-btn');
+        fig.setAttribute('role', 'button');
+        fig.setAttribute('tabindex', '0');
+        fig.setAttribute('aria-label', YCT.ui.samplePreviewLabel(labelText));
+      } else {
+        if (document.activeElement === fig && typeof fig.blur === 'function') fig.blur();
+        fig.classList.remove('yr-sample-btn');
+        fig.removeAttribute('role');
+        fig.removeAttribute('tabindex');
+        fig.removeAttribute('aria-label');
+        fig.removeAttribute('title');
+      }
+    });
+  }
+
+  function previewWithSample(opts) {
+    if (!canPreviewSample()) return;
+    const o = opts || {};
+    if (o.style) {
+      cardStyle = o.style;
+      styleTouched = true;
+    } else {
+      styleTouched = false;
+    }
+    if (o.theme) {
+      cardTheme = o.theme;
+      themeTouched = true;
+    } else {
+      themeTouched = false;
+    }
+    if (cardSize === 'stories') setSizeState('4:5');
+
+    if (activeSource === 'sample' && currentStats) {
+      if (!o.style && activeStyle() === 'classic') {
+        const nextStyle = firstThemedStyle(cardAvailability());
+        if (nextStyle !== 'classic') cardStyle = nextStyle;
+      }
+      drawCard();
+      if (o.scroll && outputPanel) outputPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+
+    isBusy = true;
+    pendingResetMode = 'samplePreview';
+    pendingScrollToCard = Boolean(o.scroll);
+    clearError();
+    pendingInitialYearPick = true;
+    limitHint.hidden = true;
+    syncEntryControls();
+    progressWrap.classList.add('visible');
+    progressFill.style.width = '60%';
+    progressStatus.textContent = COPY.generatingSample;
+    progressStats.textContent = COPY.sampleBadge;
+    worker.postMessage({ action: 'sampleYear' });
+  }
+
+  function buildPreThemes() {
+    if (!cardsReady) return;
+    const controlsEl = document.querySelector('.tool-controls');
+    if (!controlsEl || !controlsEl.parentNode) return;
+    const bar = document.createElement('div');
+    bar.className = 'yc-pre-themes';
+    const label = document.createElement('span');
+    label.className = 'yc-pre-label';
+    label.textContent = isHolidaySeason ? YCT.ui.preHintHoliday : YCT.ui.preHint;
+    const list = document.createElement('div');
+    list.className = 'yc-pre-list';
+    list.setAttribute('role', 'group');
+    list.setAttribute('aria-label', YCT.ui.themeLabel);
+    orderedThemeIds().forEach((id) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = id === 'christmas' ? 'yc-pre-chip is-festive' : 'yc-pre-chip';
+      const dot = document.createElement('i');
+      dot.style.background = YCD.swatchCss(id);
+      dot.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span');
+      text.textContent = YCT.ui.themes[id];
+      btn.appendChild(dot);
+      btn.appendChild(text);
+      btn.addEventListener('click', () => previewWithSample({ theme: id, scroll: true }));
+      list.appendChild(btn);
+      preThemeButtons.push(btn);
+    });
+    bar.appendChild(label);
+    bar.appendChild(list);
+    controlsEl.parentNode.insertBefore(bar, controlsEl.nextSibling);
+    ycPreThemes = bar;
+  }
+
+  function initHeroSamples() {
+    if (!cardsReady) return;
+    const figs = document.querySelectorAll('.yr-samples .yr-sample');
+    if (!figs.length) return;
+    const specs = [
+      { style: 'orbit', theme: isHolidaySeason ? 'christmas' : 'midnight', liveChristmas: isHolidaySeason },
+      { style: 'poster', theme: 'sunset', liveChristmas: false },
+      { style: 'persona', theme: 'cobalt', liveChristmas: false },
+      { style: 'orbit', theme: 'paper', liveChristmas: false },
+    ];
+    figs.forEach((fig, idx) => {
+      const spec = specs[idx];
+      if (!spec) return;
+      const cap = fig.querySelector('figcaption');
+      if (spec.liveChristmas && typeof window.buildSyntheticYear === 'function' && typeof window.computeYearReview === 'function') {
+        const img = fig.querySelector('img');
+        const canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 900;
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', YCT.ui.sampleChristmasAlt);
+        if (img) {
+          img.hidden = true;
+          fig.insertBefore(canvas, img);
+        } else {
+          fig.insertBefore(canvas, cap || null);
+        }
+        if (cap) cap.textContent = YCT.ui.sampleCaption(YCT.ui.styles.orbit, YCT.ui.themes.christmas);
+        heroChristmasCanvas = canvas;
+        drawHeroChristmasSample();
+      }
+      const labelText = cap ? cap.textContent.trim() : YCT.ui.styles[spec.style];
+      heroSampleItems.push({ fig, spec, labelText });
+      const open = () => {
+        if (!canPreviewSample()) return;
+        previewWithSample({ style: spec.style, theme: spec.theme, scroll: true });
+      };
+      fig.addEventListener('click', open);
+      fig.addEventListener('keydown', (ev) => {
+        if (!canPreviewSample()) return;
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          open();
+        }
+      });
+    });
+  }
+
   function makePickerGroup(label, listClass) {
     const group = document.createElement('div');
     group.className = 'yc-group';
@@ -786,7 +998,7 @@
       styleButtons[id] = { btn, canvas, note };
     });
     const themeList = makePickerGroup(YCT.ui.themeLabel, 'yc-theme-list');
-    YCD.THEME_IDS.forEach((id) => {
+    orderedThemeIds().forEach((id) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'yc-swatch';
@@ -801,17 +1013,23 @@
       themeList.appendChild(btn);
       themeButtons[id] = btn;
     });
+    buildPreThemes();
+    initHeroSamples();
+    syncEntryControls();
     if (brandIcon && !brandIcon.complete) {
-      brandIcon.addEventListener('load', () => { if (currentStats) drawCard(); }, { once: true });
+      brandIcon.addEventListener('load', () => {
+        drawHeroChristmasSample();
+        if (currentStats) drawCard();
+      }, { once: true });
     }
   }
 
-  // New data for the selected year: default style is Orbit when there are steps, otherwise Classic.
+  // New data for the selected year: default style prioritizes a skinnable main card (Orbit), otherwise Classic.
   function syncCardData(data) {
     currentCard = cardsReady && data.card ? data.card : null;
     currentPersona = currentCard ? YCC.computePersona(currentCard, currentStats) : null;
     const avail = cardAvailability();
-    if (!styleTouched || avail[cardStyle]) cardStyle = avail.orbit ? 'classic' : 'orbit';
+    if (!styleTouched || avail[cardStyle]) cardStyle = firstThemedStyle(avail);
     if (cardSize === 'stories' && !storiesAvailable()) setSizeState('4:5');
   }
 
@@ -1008,12 +1226,14 @@
 
   // File & sample triggers
   function startFile(file) {
-    if (!file) return;
+    if (!file || isBusy) return;
+    isBusy = true;
+    pendingResetMode = 'file';
     clearError();
-    hasCustomizedSelection = false;
-    styleTouched = false;
+    pendingScrollToCard = false;
     pendingInitialYearPick = true;
     limitHint.hidden = true;
+    syncEntryControls();
     progressWrap.classList.add('visible');
     progressFill.style.width = '2%';
     progressStatus.textContent = COPY.streamingFile(file.name);
@@ -1022,11 +1242,14 @@
   }
 
   fileInput.addEventListener('change', (e) => {
-    if (e.target.files && e.target.files[0]) startFile(e.target.files[0]);
+    const file = e.target.files && e.target.files[0];
+    fileInput.value = '';
+    if (file) startFile(file);
   });
 
   if (chooseFileBtn) {
     chooseFileBtn.addEventListener('click', () => {
+      if (isBusy) return;
       fileInput.value = '';
       fileInput.click();
     });
@@ -1035,7 +1258,7 @@
   ['dragenter', 'dragover'].forEach((ev) => {
     dropzone.addEventListener(ev, (e) => {
       e.preventDefault();
-      dropzone.classList.add('dragover');
+      if (!isBusy) dropzone.classList.add('dragover');
     });
   });
   ['dragleave', 'drop'].forEach((ev) => {
@@ -1045,17 +1268,21 @@
     });
   });
   dropzone.addEventListener('drop', (e) => {
+    if (isBusy) return;
     if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
       startFile(e.dataTransfer.files[0]);
     }
   });
 
   sampleBtn.addEventListener('click', () => {
+    if (isBusy) return;
+    isBusy = true;
+    pendingResetMode = 'sampleBtn';
     clearError();
-    hasCustomizedSelection = false;
-    styleTouched = false;
+    pendingScrollToCard = false;
     pendingInitialYearPick = true;
     limitHint.hidden = true;
+    syncEntryControls();
     progressWrap.classList.add('visible');
     progressFill.style.width = '60%';
     progressStatus.textContent = COPY.generatingSample;
@@ -1064,11 +1291,14 @@
   });
 
   yearSelect.addEventListener('change', () => {
+    if (isBusy) return;
     const picked = Number(yearSelect.value);
     if (!Number.isInteger(picked)) return;
+    isBusy = true;
     pendingInitialYearPick = false;
     currentYear = picked;
     limitHint.hidden = true;
+    syncEntryControls();
     worker.postMessage({ action: 'yearReview', year: currentYear, lang: isZh ? 'zh' : 'en' });
   });
 
@@ -1119,7 +1349,9 @@
   // Bundled card fonts load in the background; cards already on screen are drawn again once they arrive.
   if (cardsReady && typeof YCD.loadFonts === 'function') {
     YCD.loadFonts(workerPath.replace(/[^/]*$/, ''), isZh ? 'zh' : 'en').then((loaded) => {
-      if (!loaded || !currentStats) return;
+      if (!loaded) return;
+      drawHeroChristmasSample();
+      if (!currentStats) return;
       renderPickers();
       drawCard();
       if (cardSize === 'stories') drawStories();
@@ -1140,11 +1372,19 @@
         ? COPY.loadedSample
         : COPY.finishedLocal(data.summary.sourceLabel);
       progressStats.textContent = '100%';
+      if (pendingResetMode === 'file' || pendingResetMode === 'sampleBtn') {
+        hasCustomizedSelection = false;
+        styleTouched = false;
+        themeTouched = false;
+      } else if (pendingResetMode === 'samplePreview') {
+        hasCustomizedSelection = false;
+      }
+      pendingResetMode = null;
       pendingLoadMeta = {
         isSample: Boolean(data.isSample),
         dateBounds: data.dateBounds || null,
       };
-      const refYear = new Date().getFullYear();
+      const refYear = pageDate.getFullYear();
       worker.postMessage({ action: 'yearReview', year: refYear, lang: isZh ? 'zh' : 'en' });
     } else if (data.type === 'yearReview') {
       availableYears = Array.isArray(data.years) ? data.years : [];
@@ -1159,14 +1399,22 @@
         window.dispatchEvent(new CustomEvent('hd:dataset-loaded', { detail: loadedMeta }));
       }
       if (!availableYears.length) {
+        currentStats = null;
+        currentCard = null;
+        currentPersona = null;
+        activeSource = 'none';
+        isBusy = false;
+        pendingInitialYearPick = false;
+        pendingScrollToCard = false;
         outputPanel.classList.remove('visible');
+        syncEntryControls();
         showError(COPY.noYearData);
         return;
       }
 
       if (pendingInitialYearPick) {
         pendingInitialYearPick = false;
-        const chosen = pickDefaultYear(availableYears, new Date().getFullYear());
+        const chosen = pickDefaultYear(availableYears, pageDate.getFullYear());
         if (chosen !== data.year) {
           worker.postMessage({ action: 'yearReview', year: chosen, lang: isZh ? 'zh' : 'en' });
           return;
@@ -1175,16 +1423,29 @@
 
       currentYear = data.year;
       currentStats = data.stats || {};
+      activeSource = loadedMeta && loadedMeta.isSample ? 'sample' : 'personal';
+      isBusy = false;
       syncCardData(data);
       initSelectionForStats(currentStats);
       renderYearSelect();
       renderToggles();
       outputPanel.classList.add('visible');
+      syncEntryControls();
       drawCard();
+      if (pendingScrollToCard) {
+        pendingScrollToCard = false;
+        outputPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     } else if (data.type === 'fullReport') {
       window.dispatchEvent(new CustomEvent('hd:full-report', { detail: data.report }));
     } else if (data.type === 'error') {
+      isBusy = false;
+      pendingResetMode = null;
+      pendingLoadMeta = null;
+      pendingInitialYearPick = false;
+      pendingScrollToCard = false;
       progressWrap.classList.remove('visible');
+      syncEntryControls();
       showError(data.message);
       window.dispatchEvent(new CustomEvent('hd:worker-error', { detail: { message: data.message } }));
     }

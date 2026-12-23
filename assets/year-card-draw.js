@@ -65,10 +65,32 @@
       ray: { mode: 'ink', alpha: [0.25, 0.85] },
       light: true, grain: 'multiply', numShadow: null, chipInk: '#f2ecdf', stampInk: '#f2ecdf', stampRing: '#e8452c', stampShadow: 'rgba(60,40,10,.22)',
     },
+    christmas: {
+      bg: '#081f18', ink: '#fbf5e8', sub: '#b8ccbe', accent: '#f3c669', best: '#ffd97d', bestRay: '#fff4d2', brandInk: '#f3c669',
+      glows: [
+        { c: 'rgba(243,198,105,0.28)', x: 0.14, y: 0.06, r: 0.62, fade: 0.7 },
+        { c: 'rgba(28,112,78,0.34)', x: 0.5, y: 0.44, r: 0.56, fade: 0.72 },
+        { c: 'rgba(196,42,54,0.27)', x: 0.94, y: 0.94, r: 0.64, fade: 0.7 },
+      ],
+      swatch: 'radial-gradient(circle at 22% 20%, rgba(247,204,108,0.86), rgba(247,204,108,0) 58%), radial-gradient(circle at 84% 84%, rgba(214,48,60,0.88), rgba(214,48,60,0) 62%), #0b2b20',
+      ray: { mode: 'hue', hues: [146, 44, 4], sat: 78, light: [38, 28] },
+      grain: 'overlay', numShadow: 'rgba(3,12,9,0.42)', chipInk: '#081f18', stampInk: '#9e1f28', stampRing: '#b82934', stampShadow: 'rgba(3,12,9,0.4)',
+      decor: 'christmas',
+    },
   };
-  const THEME_IDS = ['midnight', 'sunset', 'cobalt', 'forest', 'paper'];
+  const THEME_IDS = ['midnight', 'sunset', 'cobalt', 'forest', 'paper', 'christmas'];
   const TEMPLATE_IDS = ['orbit', 'poster', 'persona'];
   const DEFAULT_THEME = { orbit: 'midnight', poster: 'sunset', persona: 'cobalt' };
+
+  function isChristmasSeason(date) {
+    const d = date instanceof Date ? date : new Date();
+    return d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 26;
+  }
+
+  function defaultTheme(template, date) {
+    if (isChristmasSeason(date)) return 'christmas';
+    return DEFAULT_THEME[template] || 'midnight';
+  }
 
   // Story slides use fixed schemes; some swap in the mock's own glow layout.
   const STORY_LOOK = {
@@ -834,6 +856,376 @@
     drawFooter(ctx, o);
   }
 
+  /* ---------- Christmas botanical, ornament & snow decorations (empty margins only) ---------- */
+  function drawWarmBokeh(ctx, x, y, r, alpha) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, withAlpha('#ffe5a3', alpha));
+    g.addColorStop(0.55, withAlpha('#f3c669', alpha * 0.42));
+    g.addColorStop(1, 'rgba(243,198,105,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawChristmasBackdrop(ctx, Hu) {
+    ctx.save();
+    drawWarmBokeh(ctx, 26, 18, 28, 0.2);
+    drawWarmBokeh(ctx, 374, 22, 32, 0.22);
+    drawWarmBokeh(ctx, 198, 8, 24, 0.14);
+    drawWarmBokeh(ctx, 22, Hu - 18, 28, 0.16);
+    drawWarmBokeh(ctx, 378, Hu - 22, 34, 0.18);
+    if (Hu > 540) {
+      drawWarmBokeh(ctx, 96, 44, 26, 0.18);
+      drawWarmBokeh(ctx, 202, 30, 30, 0.17);
+      drawWarmBokeh(ctx, 308, 48, 28, 0.19);
+      drawWarmBokeh(ctx, 112, Hu - 44, 26, 0.15);
+      drawWarmBokeh(ctx, 294, Hu - 40, 28, 0.16);
+    }
+    ctx.restore();
+  }
+
+  // Hand-drawn curved pine sprig with layered needles and light snow frost.
+  function drawPineSprig(ctx, x0, y0, cx, cy, x1, y1, scale) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    const steps = 16;
+    for (let pass = 0; pass < 3; pass++) {
+      ctx.strokeStyle = pass === 0 ? '#124a36' : pass === 1 ? '#257554' : 'rgba(245,239,220,0.42)';
+      ctx.lineWidth = (pass === 0 ? 1.35 : pass === 1 ? 1.05 : 0.72) * scale;
+      for (let i = 1; i <= steps; i++) {
+        if (pass === 2 && i % 3 !== 0) continue;
+        const t = 0.05 + (0.91 * i) / steps;
+        const u = 1 - t;
+        const px = u * u * x0 + 2 * u * t * cx + t * t * x1;
+        const py = u * u * y0 + 2 * u * t * cy + t * t * y1;
+        const tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx);
+        const ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy);
+        const ang = Math.atan2(ty, tx);
+        const len = scale * (11.2 - 5.2 * t) * (0.86 + 0.07 * ((i * 5 + pass) % 3));
+        const spread = 0.48 + 0.14 * u + (pass === 1 ? -0.05 : 0.03);
+        for (let side = -1; side <= 1; side += 2) {
+          const a = ang + side * spread;
+          const mx = px + Math.cos(a - side * 0.12) * len * 0.55;
+          const my = py + Math.sin(a - side * 0.12) * len * 0.55;
+          const ex = px + Math.cos(a) * len;
+          const ey = py + Math.sin(a) * len;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.bezierCurveTo(mx, my, mx, my, ex, ey);
+          ctx.stroke();
+        }
+      }
+    }
+    // Tip needles
+    const tipAng = Math.atan2(y1 - cy, x1 - cx);
+    ctx.strokeStyle = '#257554';
+    ctx.lineWidth = 1.0 * scale;
+    for (let k = -1; k <= 1; k++) {
+      const a = tipAng + k * 0.24;
+      const len = scale * (k === 0 ? 6.5 : 5.4);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + Math.cos(a) * len, y1 + Math.sin(a) * len);
+      ctx.stroke();
+    }
+    // Woody twig spine
+    const c1x = x0 + (2 / 3) * (cx - x0);
+    const c1y = y0 + (2 / 3) * (cy - y0);
+    const c2x = x1 + (2 / 3) * (cx - x1);
+    const c2y = y1 + (2 / 3) * (cy - y1);
+    ctx.strokeStyle = '#5c3e28';
+    ctx.lineWidth = 1.35 * scale;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.bezierCurveTo(c1x, c1y, c2x, c2y, x1, y1);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHollyBerries(ctx, x, y, s) {
+    ctx.save();
+    const pts = [
+      [0, 0],
+      [3.3 * s, 1.5 * s],
+      [1.2 * s, 3.4 * s],
+    ];
+    for (let i = 0; i < pts.length; i++) {
+      const bx = x + pts[i][0];
+      const by = y + pts[i][1];
+      const r = 2.25 * s;
+      ctx.fillStyle = '#991824';
+      ctx.beginPath();
+      ctx.arc(bx, by, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e03543';
+      ctx.beginPath();
+      ctx.arc(bx - 0.25 * s, by - 0.25 * s, r * 0.82, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,238,240,0.85)';
+      ctx.beginPath();
+      ctx.arc(bx - 0.7 * s, by - 0.7 * s, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawHangingOrnament(ctx, ax, ay, bx, by, r, kind) {
+    ctx.save();
+    // Golden hanging thread
+    ctx.strokeStyle = 'rgba(243,198,105,0.78)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by - r - 2.1);
+    ctx.stroke();
+
+    // Ring & crown cap
+    ctx.strokeStyle = '#f3c669';
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.arc(bx, by - r - 2.7, 1.2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#f3c669';
+    roundRect(ctx, bx - r * 0.28, by - r - 1.8, r * 0.56, 2.5, 0.7);
+    ctx.fill();
+
+    // Sphere with warm highlight
+    setShadow(ctx, 'rgba(0,0,0,0.34)', 0, 3, 7);
+    const g = ctx.createRadialGradient(bx - r * 0.34, by - r * 0.34, r * 0.08, bx, by, r);
+    if (kind === 'red') {
+      g.addColorStop(0, '#ff7882');
+      g.addColorStop(0.46, '#cf2433');
+      g.addColorStop(1, '#6c0d16');
+    } else {
+      g.addColorStop(0, '#fff8df');
+      g.addColorStop(0.48, '#e8b44c');
+      g.addColorStop(1, '#8c5a12');
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(bx, by, r, 0, Math.PI * 2);
+    ctx.fill();
+    clearShadow(ctx);
+
+    // Filigree band clipped to sphere
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(bx, by, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.strokeStyle = kind === 'red' ? 'rgba(243,198,105,0.9)' : 'rgba(180,32,45,0.85)';
+    ctx.lineWidth = Math.max(0.85, r * 0.12);
+    for (let k = -1; k <= 1; k += 2) {
+      const oy = k * r * 0.16;
+      ctx.beginPath();
+      ctx.moveTo(bx - r * 1.1, by + oy - r * 0.08);
+      ctx.bezierCurveTo(bx - r * 0.35, by + oy + r * 0.14, bx + r * 0.35, by + oy + r * 0.14, bx + r * 1.1, by + oy - r * 0.08);
+      ctx.stroke();
+    }
+    ctx.fillStyle = kind === 'red' ? '#fff2c6' : '#fff8e6';
+    for (let d = -1; d <= 1; d++) {
+      ctx.beginPath();
+      ctx.arc(bx + d * r * 0.44, by + (d === 0 ? r * 0.08 : r * 0.03), Math.max(0.7, r * 0.09), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Specular shine
+    ctx.fillStyle = 'rgba(255,250,238,0.74)';
+    ctx.beginPath();
+    ctx.arc(bx - r * 0.36, by - r * 0.36, Math.max(0.9, r * 0.16), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStarSparkle(ctx, cx, cy, r, color, alpha) {
+    ctx.save();
+    drawWarmBokeh(ctx, cx, cy, r * 2.4, alpha * 0.35);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    const c = r * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.bezierCurveTo(cx + c, cy - c, cx + c, cy - c, cx + r, cy);
+    ctx.bezierCurveTo(cx + c, cy + c, cx + c, cy + c, cx, cy + r);
+    ctx.bezierCurveTo(cx - c, cy + c, cx - c, cy + c, cx - r, cy);
+    ctx.bezierCurveTo(cx - c, cy - c, cx - c, cy - c, cx, cy - r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSnowCrystal(ctx, cx, cy, r, alpha, rot) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot || 0);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#fbf5e8';
+    ctx.lineWidth = Math.max(0.75, r * 0.14);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -r);
+      ctx.moveTo(0, -r * 0.48);
+      ctx.lineTo(r * 0.24, -r * 0.66);
+      ctx.moveTo(0, -r * 0.48);
+      ctx.lineTo(-r * 0.24, -r * 0.66);
+      ctx.moveTo(0, -r * 0.76);
+      ctx.lineTo(r * 0.15, -r * 0.89);
+      ctx.moveTo(0, -r * 0.76);
+      ctx.lineTo(-r * 0.15, -r * 0.89);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawSnowDot(ctx, x, y, r, alpha, warm) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = warm ? '#ffe5a3' : '#fbf5e8';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawChristmasForeground(ctx, template, o, Hu) {
+    const tall = Hu > 540;
+    const offsetY = (Hu - 500) / 2;
+
+    if (tall) {
+      // 9:16 tall poster: lush top canopy (-offsetY..-18) and winter bottom border (518..500+offsetY), clear of 0..500 content.
+      const topY = -offsetY;
+      const botY = 500 + offsetY;
+
+      drawPineSprig(ctx, -6, topY + 14, 48, topY + 10, 146, topY + 28, 1.06);
+      drawPineSprig(ctx, 12, topY + 16, 56, topY + 32, 102, topY + 44, 0.8);
+      drawHollyBerries(ctx, 18, topY + 18, 1.05);
+
+      drawPineSprig(ctx, 406, topY + 14, 352, topY + 10, 254, topY + 28, 1.06);
+      drawPineSprig(ctx, 388, topY + 16, 344, topY + 32, 298, topY + 44, 0.8);
+      drawHollyBerries(ctx, 378, topY + 18, 1.05);
+
+      drawHangingOrnament(ctx, 54, topY + 18, 54, topY + 62, 8.2, 'gold');
+      drawHangingOrnament(ctx, 106, topY + 24, 106, topY + 54, 10.0, 'red');
+      drawStarSparkle(ctx, 200, topY + 36, 7.2, '#ffd97d', 0.92);
+      drawHangingOrnament(ctx, 294, topY + 24, 294, topY + 56, 9.6, 'red');
+      drawHangingOrnament(ctx, 348, topY + 18, 348, topY + 64, 8.0, 'gold');
+
+      drawSnowCrystal(ctx, 156, topY + 58, 5.4, 0.62, 0.2);
+      drawSnowCrystal(ctx, 244, topY + 52, 5.0, 0.58, 0.45);
+      drawSnowCrystal(ctx, 28, topY + 80, 4.4, 0.48, 0.1);
+      drawSnowCrystal(ctx, 372, topY + 82, 4.6, 0.5, 0.35);
+
+      drawPineSprig(ctx, -6, botY - 12, 44, botY - 16, 122, botY - 26, 0.94);
+      drawHollyBerries(ctx, 20, botY - 17, 0.96);
+      drawPineSprig(ctx, 406, botY - 12, 356, botY - 16, 278, botY - 26, 0.94);
+      drawHollyBerries(ctx, 376, botY - 17, 0.96);
+
+      drawSnowCrystal(ctx, 200, botY - 34, 6.0, 0.64, 0.26);
+      drawSnowCrystal(ctx, 148, botY - 46, 4.5, 0.48, 0.12);
+      drawSnowCrystal(ctx, 254, botY - 44, 4.6, 0.5, 0.4);
+      drawStarSparkle(ctx, 82, botY - 50, 4.4, '#ffd97d', 0.8);
+      drawStarSparkle(ctx, 318, botY - 48, 4.4, '#ffd97d', 0.8);
+
+      // Gentle margin snow along the middle frame
+      drawSnowCrystal(ctx, 11, 136, 4.4, 0.46, 0.18);
+      drawSnowCrystal(ctx, 389, 152, 4.4, 0.46, 0.36);
+      drawSnowCrystal(ctx, 11, 304, 4.2, 0.42, 0.44);
+      drawSnowCrystal(ctx, 389, 318, 4.6, 0.46, 0.12);
+      if (template === 'persona') {
+        drawSnowCrystal(ctx, 48, 118, 5.6, 0.52, 0.22);
+        drawStarSparkle(ctx, 98, 94, 4.6, '#ffd97d', 0.82);
+      }
+      return;
+    }
+
+    // 4:5 portrait: subtle corner pine kisses in outer margins (y <= 15 and y >= 489)
+    drawPineSprig(ctx, -4, 2, 18, 4, 50, 8, 0.62);
+    drawHollyBerries(ctx, 10, 4, 0.72);
+    drawPineSprig(ctx, 404, 2, 382, 4, 350, 8, 0.62);
+    drawHollyBerries(ctx, 387, 4, 0.72);
+    drawPineSprig(ctx, -4, 499, 18, 496, 48, 493, 0.56);
+    drawPineSprig(ctx, 404, 499, 382, 496, 352, 493, 0.56);
+    drawHollyBerries(ctx, 388, 494, 0.68);
+    drawSnowCrystal(ctx, 198, 10, 4.4, 0.52, 0.26);
+
+    if (template === 'orbit') {
+      // Avoid whichever corner holds the best-day label.
+      let bestOnRightTop = false;
+      let bestOnLeftBottom = false;
+      if (o.card && o.card.bestDayIndex !== null && o.card.bestDayIndex !== undefined) {
+        const ang = (o.card.bestDayIndex / o.card.daysInYear) * Math.PI * 2 - Math.PI / 2;
+        const onLeft = Math.cos(ang) < 0;
+        const onTop = Math.sin(ang) < 0;
+        bestOnRightTop = !onLeft && onTop;
+        bestOnLeftBottom = onLeft && !onTop;
+      }
+      if (!bestOnRightTop) {
+        drawPineSprig(ctx, 404, 48, 378, 46, 336, 54, 0.86);
+        drawPineSprig(ctx, 392, 47, 372, 56, 354, 63, 0.64);
+        drawHollyBerries(ctx, 388, 49, 0.88);
+        drawHangingOrnament(ctx, 352, 52, 352, 76, 8.4, 'red');
+        drawHangingOrnament(ctx, 378, 49, 378, 90, 6.6, 'gold');
+        drawStarSparkle(ctx, 330, 72, 4.0, '#ffd97d', 0.84);
+      } else {
+        drawPineSprig(ctx, -4, 48, 22, 46, 64, 54, 0.86);
+        drawPineSprig(ctx, 8, 47, 28, 56, 46, 63, 0.64);
+        drawHollyBerries(ctx, 10, 49, 0.88);
+        drawHangingOrnament(ctx, 48, 52, 48, 76, 8.4, 'red');
+        drawHangingOrnament(ctx, 22, 49, 22, 90, 6.6, 'gold');
+        drawStarSparkle(ctx, 70, 72, 4.0, '#ffd97d', 0.84);
+      }
+      if (!bestOnLeftBottom) {
+        drawPineSprig(ctx, -4, 384, 18, 378, 48, 368, 0.7);
+        drawHollyBerries(ctx, 10, 380, 0.8);
+        drawSnowCrystal(ctx, 34, 348, 5.0, 0.52, 0.24);
+      } else {
+        drawPineSprig(ctx, 404, 384, 382, 378, 352, 368, 0.7);
+        drawHollyBerries(ctx, 387, 380, 0.8);
+        drawSnowCrystal(ctx, 366, 348, 5.0, 0.52, 0.24);
+      }
+      drawSnowCrystal(ctx, 11, 136, 4.6, 0.5, 0.18);
+      drawSnowCrystal(ctx, 389, 148, 4.4, 0.48, 0.38);
+      drawSnowCrystal(ctx, 11, 294, 4.2, 0.46, 0.42);
+      drawSnowCrystal(ctx, 389, 304, 4.8, 0.5, 0.12);
+      drawSnowDot(ctx, 14, 198, 1.5, 0.42, false);
+      drawSnowDot(ctx, 387, 224, 1.6, 0.48, true);
+    } else if (template === 'poster') {
+      // Upper-right (318..400, 44..100) is always clear above the big distance/steps number.
+      drawPineSprig(ctx, 404, 48, 376, 46, 326, 55, 0.86);
+      drawPineSprig(ctx, 392, 47, 370, 57, 348, 64, 0.64);
+      drawHollyBerries(ctx, 388, 49, 0.88);
+      drawHangingOrnament(ctx, 348, 52, 348, 76, 8.4, 'red');
+      drawHangingOrnament(ctx, 377, 49, 377, 89, 6.6, 'gold');
+      drawStarSparkle(ctx, 316, 73, 4.0, '#ffd97d', 0.84);
+      drawSnowCrystal(ctx, 272, 60, 5.0, 0.52, 0.22);
+      drawSnowCrystal(ctx, 11, 58, 4.5, 0.48, 0.16);
+      drawSnowCrystal(ctx, 11, 336, 4.6, 0.48, 0.36);
+      drawSnowCrystal(ctx, 390, 344, 4.5, 0.48, 0.14);
+      drawSnowDot(ctx, 294, 88, 1.6, 0.48, true);
+      drawSnowDot(ctx, 12, 266, 1.5, 0.4, false);
+    } else {
+      // Persona: upper-left (0..130, 48..178) sits open to the left of the monthly bloom and above eyebrow copy.
+      drawPineSprig(ctx, -4, 54, 28, 50, 96, 62, 0.92);
+      drawPineSprig(ctx, 10, 53, 36, 65, 62, 74, 0.66);
+      drawHollyBerries(ctx, 12, 55, 0.92);
+      drawHangingOrnament(ctx, 68, 58, 68, 88, 9.2, 'red');
+      drawHangingOrnament(ctx, 34, 54, 34, 103, 7.2, 'gold');
+      drawStarSparkle(ctx, 112, 82, 4.5, '#ffd97d', 0.86);
+      drawSnowCrystal(ctx, 50, 146, 5.6, 0.54, 0.2);
+      drawSnowCrystal(ctx, 102, 134, 4.4, 0.44, 0.48);
+      drawSnowCrystal(ctx, 11, 368, 4.4, 0.46, 0.32);
+      drawSnowCrystal(ctx, 390, 366, 4.5, 0.46, 0.15);
+      drawSnowDot(ctx, 24, 132, 1.6, 0.48, true);
+      drawSnowDot(ctx, 84, 164, 1.5, 0.4, false);
+    }
+  }
+
   /* ---------- entry: summary cards ---------- */
   function prepareCanvas(canvas, width, height) {
     if (canvas.width !== width) canvas.width = width;
@@ -870,12 +1262,14 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     paintBackground(ctx, theme, null, 400, Hu);
+    if (theme.decor === 'christmas') drawChristmasBackdrop(ctx, Hu);
     ctx.translate(0, (Hu - 500) / 2); // 9:16: the 4:5 layout sits in the vertical middle
     if (o.card && C.hasStepData(o.card) && !(template === 'persona' && !o.persona)) {
       if (template === 'orbit') drawOrbitCard(ctx, o);
       else if (template === 'poster') drawPosterCard(ctx, o);
       else drawPersonaCard(ctx, o);
     }
+    if (theme.decor === 'christmas') drawChristmasForeground(ctx, template, o, Hu);
     paintGrain(ctx, theme, width, height);
     setSpacing(ctx, 0);
     ctx.restore();
@@ -1102,6 +1496,7 @@
   function swatchCss(themeId) {
     const t = THEMES[themeId];
     if (!t) return '';
+    if (t.swatch) return t.swatch;
     const layers = t.glows.map((g) => `radial-gradient(circle at ${g.x * 100}% ${g.y * 100}%, ${g.c}, ${withAlpha(g.c, 0)} ${Math.round((g.fade || 0.7) * 100)}%)`);
     layers.push(t.bg);
     return layers.join(', ');
@@ -1151,6 +1546,8 @@
     TEMPLATE_IDS,
     DEFAULT_THEME,
     STORY_LOOK,
+    isChristmasSeason,
+    defaultTheme,
     draw,
     drawStory,
     loadFonts,

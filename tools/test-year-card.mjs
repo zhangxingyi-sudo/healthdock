@@ -345,7 +345,53 @@ function assertDrawn(ctx, label, minTexts) {
   assert.ok(ctx.texts.length >= (minTexts || 6), `${label}: too little text drawn`);
 }
 
-test('drawing smoke test: 3 templates x 5 themes x 2 languages x edge data, 4:5 and 9:16, thumbnails', () => {
+test('christmas theme, localized names, and Dec 20-26 local seasonal default', () => {
+  assert.ok(DRAW.THEME_IDS.includes('christmas'));
+  assert.ok(DRAW.THEMES.christmas);
+  assert.equal(TEXT.en.ui.themes.christmas, 'Christmas');
+  assert.equal(TEXT.zh.ui.themes.christmas, '圣诞');
+  const sw = DRAW.swatchCss('christmas');
+  assert.ok(sw.length > 10 && !/NaN|undefined|null/.test(sw));
+
+  // Before window (Dec 19) and after window (Dec 27) revert to original template defaults
+  const dec19 = new Date(2026, 11, 19, 23, 59, 59);
+  const dec20 = new Date(2026, 11, 20, 0, 0, 0);
+  const dec23 = new Date(2026, 11, 23, 12, 0, 0);
+  const dec26 = new Date(2026, 11, 26, 23, 59, 59);
+  const dec27 = new Date(2026, 11, 27, 0, 0, 0);
+  const jan23 = new Date(2026, 0, 23, 12, 0, 0);
+
+  assert.equal(DRAW.isChristmasSeason(dec19), false);
+  assert.equal(DRAW.isChristmasSeason(dec20), true);
+  assert.equal(DRAW.isChristmasSeason(dec23), true);
+  assert.equal(DRAW.isChristmasSeason(dec26), true);
+  assert.equal(DRAW.isChristmasSeason(dec27), false);
+  assert.equal(DRAW.isChristmasSeason(jan23), false);
+
+  assert.equal(DRAW.defaultTheme('orbit', dec19), 'midnight');
+  assert.equal(DRAW.defaultTheme('poster', dec19), 'sunset');
+  assert.equal(DRAW.defaultTheme('persona', dec19), 'cobalt');
+
+  for (const tpl of DRAW.TEMPLATE_IDS) {
+    assert.equal(DRAW.defaultTheme(tpl, dec20), 'christmas');
+    assert.equal(DRAW.defaultTheme(tpl, dec23), 'christmas');
+    assert.equal(DRAW.defaultTheme(tpl, dec26), 'christmas');
+  }
+
+  assert.equal(DRAW.defaultTheme('orbit', dec27), 'midnight');
+  assert.equal(DRAW.defaultTheme('poster', dec27), 'sunset');
+  assert.equal(DRAW.defaultTheme('persona', dec27), 'cobalt');
+
+  // Story slides keep their fixed themes
+  assert.equal(DRAW.STORY_LOOK.cover.theme, 'midnight');
+  assert.equal(DRAW.STORY_LOOK.steps.theme, 'sunset');
+  assert.equal(DRAW.STORY_LOOK.best.theme, 'paper');
+  assert.equal(DRAW.STORY_LOOK.workouts.theme, 'forest');
+  assert.equal(DRAW.STORY_LOOK.persona.theme, 'cobalt');
+  assert.equal(DRAW.STORY_LOOK.end.theme, 'midnight');
+});
+
+test('drawing smoke test: 3 templates x 6 themes x 2 languages x edge data, 4:5 and 9:16, thumbnails', () => {
   for (const c of edgeCases()) {
     const persona = c.persona || YC.computePersona(c.card, c.stats);
     const avail = YC.templateAvailability(c.card, persona);

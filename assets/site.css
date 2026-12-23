@@ -415,6 +415,13 @@ code {
   border-color: var(--a);
   background: color-mix(in srgb, var(--a) 12%, var(--bg-elev));
 }
+.dropzone.is-busy {
+  opacity: 0.65;
+  cursor: progress;
+}
+.dropzone.is-busy input[type="file"] {
+  cursor: progress;
+}
 .dropzone input[type="file"] {
   position: absolute;
   inset: 0;
@@ -928,13 +935,38 @@ footer.site-footer {
   min-width: 0;
 }
 
-.yr-sample img {
+.yr-sample img,
+.yr-sample canvas {
   width: 100%;
   height: auto;
   display: block;
   border-radius: 14px;
   box-shadow: var(--shadow);
   border: 1px solid var(--line);
+}
+
+.yr-sample img[hidden] {
+  display: none;
+}
+
+.yr-sample-btn {
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.yr-sample-btn:hover {
+  transform: translateY(-2px);
+}
+
+.yr-sample-btn:hover img,
+.yr-sample-btn:hover canvas {
+  border-color: color-mix(in srgb, var(--a) 55%, var(--line));
+}
+
+.yr-sample-btn:focus-visible {
+  outline: 2px solid var(--b);
+  outline-offset: 4px;
+  border-radius: 14px;
 }
 
 .yr-sample figcaption {
@@ -1120,6 +1152,71 @@ footer.site-footer {
 }
 
 /* Year card styles, colors and story set (yc-*) */
+.yc-pre-themes {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.yc-pre-themes[hidden] {
+  display: none;
+}
+
+.yc-pre-label {
+  font-size: 13px;
+  color: var(--ink2);
+  font-weight: 500;
+}
+
+.yc-pre-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.yc-pre-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+
+.yc-pre-chip:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--b) 50%, var(--line));
+}
+
+.yc-pre-chip.is-festive {
+  border-color: color-mix(in srgb, #d97706 48%, var(--line));
+  background: color-mix(in srgb, #14532d 10%, var(--bg-elev));
+}
+
+.yc-pre-chip i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+  display: block;
+}
+
 .yc-pickers {
   display: grid;
   gap: 14px;
