@@ -12,7 +12,8 @@
   <link rel="icon" href="icon.png">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/site.css?v=20261227">
+  <link rel="stylesheet" href="assets/report-showcase.css?v=20261227-c">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="HealthDock — Free 100% Local Apple Health to ChatGPT, Claude, Gemini, Grok & CSV">
@@ -56,7 +57,7 @@
         "name": "How do I convert a large 500MB+ Apple Health export.xml to CSV without crashing?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "HealthDock reads export.xml in 4MB chunks (and streams export.zip natively via DecompressionStream) inside a background Web Worker so browser memory stays low even on multi-year exports."
+          "text": "HealthDock stream-parses export.xml (and streams export.zip natively via DecompressionStream) locally inside a background Web Worker so browser memory stays low even on multi-year exports."
         }
       },
       {
@@ -107,18 +108,74 @@
   </header>
 
   <main class="container container-narrow">
-    <section class="hero" style="padding-bottom:18px">
+    <section class="hero" style="padding-bottom:16px">
       <div class="eyebrow"><span class="dot"></span>Free · 100% Browser-Local · Zero Upload · Works Worldwide</div>
-      <h1>Turn Apple Health <code>export.zip</code> into AI Context or CSV—in Seconds.</h1>
-      <p class="lead">
-        Drop your iPhone’s 500MB+ Apple Health export right here. Our local Web Worker streams it in 4MB chunks—without uploading a single byte—and gives you an AI-ready <code>context.md</code> for <strong>ChatGPT, Claude, Gemini &amp; Grok</strong> or clean <strong>CSV / JSON</strong> for spreadsheets and Python.
+      <h1>Turn Apple Health <code>export.zip</code> into AI Context or CSV.</h1>
+      <p class="lead" style="margin-bottom:14px">
+        Drop your iPhone Apple Health export below. Everything streams locally in your browser—no server upload—to build a compact <code>context.md</code> for <strong>ChatGPT, Claude, Gemini &amp; Grok</strong> or clean daily <strong>CSV / JSON</strong>.
       </p>
-      <div class="trust-strip" style="margin-top:0">
-        <span>🔒 Runs 100% offline in your browser</span>
-        <span>⚡ Streams 500MB–2GB files without crashing</span>
-        <span>🌍 Web converter works worldwide, including the EU</span>
+
+      <div class="hd-mobile-card-bar" aria-label="iPhone Year Card without exporting">
+        <p class="hd-mcb-title">Free 2026 Year Card on iPhone — no export</p>
+        <p class="hd-mcb-note">Direct from Apple Health in the iPhone app (iOS 17+, 30+ step days, outside the EU).</p>
+        <div class="hd-mcb-actions">
+          <a class="btn btn-primary btn-sm hd-mcb-btn" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-home&amp;mt=8" target="_blank" rel="noopener noreferrer">Get iPhone App</a>
+          <a class="hd-sc-link" href="./en/tools/apple-health-year-in-review/#fr-sample-preview">Free PDF preview</a>
+          <a class="hd-mcb-alt" href="./en/tools/apple-health-year-in-review/">Web card →</a>
+        </div>
+        <p class="hd-mcb-note">Full Report PDF: $6.99 one-time (web only).</p>
       </div>
-      <p class="hero-app-note">This web tool is for one-time manual exports. For automatic daily sync, use <a href="#app-sync">the iPhone and Mac apps</a>.</p>
+
+      <aside class="hd-showcase" aria-label="Free Year Card and Multi-Year PDF Report">
+        <div class="hd-sc-copy">
+          <div class="hd-sc-kicker">
+            <span class="hd-sc-pill-free">Free Year Card</span>
+            <span class="hd-sc-pill-paid">Multi-Year PDF · $6.99 once (web only)</span>
+          </div>
+          <h2 class="hd-sc-title">Free shareable Year Card, or a multi-year PDF report</h2>
+          <p class="hd-sc-desc">Use one export for a free Year Card or a PDF with a page for each year, monthly charts and a comparison of your last 90 days with your baseline.</p>
+          <div class="hd-sc-actions">
+            <a class="hd-sc-link" href="./en/tools/apple-health-year-in-review/#fr-sample-preview">View sample report →</a>
+            <a class="hd-sc-link hd-sc-link-sub" href="./en/tools/apple-health-year-in-review/">Free Year Card</a>
+          </div>
+        </div>
+
+        <div class="hd-sc-sheet" role="group" aria-label="Sample multi-year report chart">
+          <div class="hd-sc-sheet-head">
+            <span class="hd-sc-sheet-metric">Avg Daily Steps <span class="hd-sc-sheet-unit">(steps/day)</span></span>
+            <span class="hd-sc-badge">Sample PDF</span>
+          </div>
+          <svg class="hd-sc-svg" viewBox="0 0 264 82" role="img" aria-label="Sample 4-year daily step average: 2023 7,701, 2024 8,490, 2025 9,182, 2026 9,881 steps per day">
+            <line class="hd-sc-grid" x1="16" y1="22" x2="248" y2="22"></line>
+            <line class="hd-sc-axis" x1="16" y1="58" x2="248" y2="58"></line>
+            <path class="hd-sc-area" d="M 34 52 L 99 39 L 165 28 L 230 18 L 230 58 L 34 58 Z"></path>
+            <path class="hd-sc-line" d="M 34 52 L 99 39 L 165 28 L 230 18"></path>
+            <circle class="hd-sc-dot" cx="34" cy="52" r="2.8"></circle>
+            <circle class="hd-sc-dot" cx="99" cy="39" r="2.8"></circle>
+            <circle class="hd-sc-dot" cx="165" cy="28" r="2.8"></circle>
+            <circle class="hd-sc-dot" cx="230" cy="18" r="2.8"></circle>
+            <text class="hd-sc-val" x="34" y="45" text-anchor="middle">7,701</text>
+            <text class="hd-sc-val" x="99" y="32" text-anchor="middle">8,490</text>
+            <text class="hd-sc-val" x="165" y="21" text-anchor="middle">9,182</text>
+            <text class="hd-sc-val" x="230" y="12" text-anchor="middle">9,881</text>
+            <text class="hd-sc-yr" x="34" y="73" text-anchor="middle">2023</text>
+            <text class="hd-sc-yr" x="99" y="73" text-anchor="middle">2024</text>
+            <text class="hd-sc-yr" x="165" y="73" text-anchor="middle">2025</text>
+            <text class="hd-sc-yr" x="230" y="73" text-anchor="middle">2026</text>
+          </svg>
+          <div class="hd-sc-sheet-foot">
+            <span>Yearly pages · Monthly charts · 90d baseline</span>
+            <span>Example data</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="trust-strip" style="margin-top:12px">
+        <span>🔒 Runs offline in your browser</span>
+        <span>⚡ Handles 500MB+ exports locally</span>
+        <span>🌍 Web tools work worldwide, including the EU</span>
+      </div>
+      <p class="hero-app-note">For daily auto-sync or a free no-export Year Card on iPhone (iOS 17+, 30+ step days, outside the EU), see <a href="#app-sync">the iPhone and Mac apps</a>.</p>
     </section>
 
     <section class="card" aria-label="Apple Health Local Converter">
@@ -130,10 +187,10 @@
 
       <div class="tool-controls">
         <div class="btn-row">
-          <button id="sampleBtn" type="button" class="btn btn-primary btn-sm">✨ Try Sample Data (Instant Demo)</button>
-          <a class="btn btn-ghost btn-sm" href="./en/tools/apple-health-hrv-sleep-analyzer/">Sleep &amp; HRV Charts →</a>
-          <a class="btn btn-ghost btn-sm" href="./en/tools/apple-health-year-in-review/">Apple Health Year in Review →</a>
-          <a class="btn btn-ghost btn-sm" href="./en/tools/xml-to-csv/">Custom CSV / JSON Filters →</a>
+          <button id="sampleBtn" type="button" class="btn btn-primary btn-sm">✨ Try Sample Data</button>
+          <a class="btn btn-ghost btn-sm" href="./en/tools/apple-health-hrv-sleep-analyzer/">Sleep &amp; HRV →</a>
+          <a class="btn btn-ghost btn-sm" href="./en/tools/apple-health-year-in-review/">Year in Review →</a>
+          <a class="btn btn-ghost btn-sm" href="./en/tools/xml-to-csv/">CSV / JSON Filters →</a>
         </div>
       </div>
 
@@ -360,7 +417,7 @@
 
       <details class="faq-item">
         <summary>Does my Apple Health export.xml ever leave my computer?</summary>
-        <p>No. Parsing runs 100% locally in a browser Web Worker using 4MB file slices. There is no server, no API endpoint and no user account. Page views are counted without cookies by Cloudflare Web Analytics, which never sees your file.</p>
+        <p>No. Parsing runs 100% locally in a browser Web Worker on your device. There is no server, no API endpoint, and no user account. Page views are counted without cookies by Cloudflare Web Analytics, which never sees your file.</p>
       </details>
 
       <details class="faq-item">
@@ -370,7 +427,7 @@
 
       <details class="faq-item">
         <summary>Will it crash on a 500MB or 1GB Apple Health export?</summary>
-        <p>No. Unlike naive web converters that call <code>DOMParser</code> on the entire file, HealthDock streams 4MB chunks sequentially (and streams DEFLATE-compressed <code>export.zip</code> via the browser’s native <code>DecompressionStream</code>), keeping RAM usage low.</p>
+        <p>No. Unlike web converters that call <code>DOMParser</code> on the entire file, HealthDock streams the XML locally (and streams DEFLATE-compressed <code>export.zip</code> via the browser’s native <code>DecompressionStream</code>), keeping RAM usage low.</p>
       </details>
 
       <details class="faq-item">
@@ -617,6 +674,7 @@
     };
   })();
   </script>
-  <script src="assets/after-export.js" defer></script>
+  <script src="assets/after-export.js?v=20261227" defer></script>
+  <script src="assets/report-showcase.js?v=20261227-c" defer></script>
 </body>
 </html>

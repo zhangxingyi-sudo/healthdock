@@ -18,6 +18,13 @@ GUIDE_FILES = {
     "en/log-life-events-health-data/index.html",
     "en/methodology/index.html",
     "en/apple-health-wrapped/index.html",
+    "en/apple-health-ai-outside-us/index.html",
+    "en/apple-health-claude-code/index.html",
+    "en/apple-health-codex/index.html",
+    "en/apple-health-to-excel/index.html",
+    "en/best-apple-health-export-apps/index.html",
+    "en/health-auto-export-alternative/index.html",
+    "en/open-apple-health-export-zip-mac/index.html",
 }
 
 YEAR_REVIEW_FILES = {

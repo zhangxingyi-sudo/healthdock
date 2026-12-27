@@ -811,6 +811,7 @@ function runFullReportInVm(opts = {}) {
   const windowListeners = {};
   const scrollLog = [];
   const requests = [];
+  let printCount = 0;
   let datasetState = opts.datasetState || null;
 
   function makeNode(tag) {
@@ -867,7 +868,7 @@ function runFullReportInVm(opts = {}) {
     crypto: { getRandomValues(arr) { return arr.fill(7); } },
     URLSearchParams,
     matchMedia: (q) => ({ matches: Boolean(opts.reduceMotion) && q.includes('reduce') }),
-    print() {},
+    print() { printCount += 1; },
     console,
     __hdYearReview: {
       getDatasetState: () => datasetState,
@@ -897,6 +898,7 @@ function runFullReportInVm(opts = {}) {
     storage,
     requests,
     scrollLog,
+    getPrintCount: () => printCount,
     dispatch,
     indexOfClass: (cls) => walkNodes(slot).findIndex((n) => hasClass(n, cls)),
     findClass: (cls) => walkNodes(slot).find((n) => hasClass(n, cls)) || null,
@@ -1107,20 +1109,18 @@ await test('full-report.js sample dataset has 4 years, whole earlier years, a ri
   assert.deepEqual(env.sample.buildSampleDataset(), ds);
 });
 
-// 20. Locked preview: trend and latest year page, no cover, readable by screen readers, expand/collapse button
-await test('full-report.js locked preview shows trend and year pages without a cover and toggles open and closed', () => {
+// 20. Locked preview: trend and all 4 year pages, no cover, readable by screen readers, expand/collapse button
+await test('full-report.js locked preview shows trend and all 4 year pages without a cover and toggles open and closed', () => {
   const cases = [
     {
       lang: 'en',
-      titles: ['Multi-year trends', '2026', 'Workouts', 'Last 90 days vs. your baseline'],
-      more: 'The sample has one page like this for each year, 2023 to 2025. They are not shown here.',
+      titles: ['Multi-year trends', '2026', '2025', '2024', '2023', 'Workouts', 'Last 90 days vs. your baseline'],
       expand: 'See the full sample report',
       collapse: 'Collapse the sample',
     },
     {
       lang: 'zh-CN',
-      titles: ['多年趋势', '2026 年', '训练汇总', '近 90 天与你的基线'],
-      more: '示例里 2023 到 2025 年各有一页这样的内容，这里没有展开。',
+      titles: ['多年趋势', '2026 年', '2025 年', '2024 年', '2023 年', '训练汇总', '近 90 天与你的基线'],
       expand: '查看完整示例',
       collapse: '收起示例',
     },
@@ -1131,7 +1131,7 @@ await test('full-report.js locked preview shows trend and year pages without a c
     const nodes = walkNodes(wrap);
     assert.equal(nodes.some((n) => hasClass(n, 'fr-cover-page')), false, 'no cover page');
     assert.deepEqual(nodes.filter((n) => hasClass(n, 'fr-page-title')).map((n) => n.textContent), c.titles);
-    assert.equal(nodes.find((n) => hasClass(n, 'fr-preview-more')).textContent, c.more);
+    assert.equal(nodes.some((n) => hasClass(n, 'fr-preview-more')), false, 'no omitted-years hint');
     assert.ok(nodes.find((n) => hasClass(n, 'fr-watermark-pill')));
     assert.equal(nodes.some((n) => n.getAttribute('aria-hidden') === 'true'), false, 'preview is not hidden from screen readers');
     // Trend table has one row per year
@@ -1164,6 +1164,90 @@ await test('full-report.js locked preview shows trend and year pages without a c
     assert.equal(btn.textContent, c.expand);
     assert.equal(hasClass(wrap, 'fr-preview-open'), false);
     assert.equal(env.scrollLog.length, 1);
+  }
+});
+
+// 20b. Unlocked sample preview: isolated from #fr-report, hidden by default, no payment/print triggers, renders all 4 years
+await test('full-report.js unlocked sample preview is isolated from fr-report, hidden by default, and renders 4 years without checkout or print', () => {
+  const personalReport = computeFullReport(buildSyntheticYear());
+  const cases = [
+    {
+      lang: 'en',
+      titles: ['Multi-year trends', '2026', '2025', '2024', '2023', 'Workouts', 'Last 90 days vs. your baseline'],
+      personalTitles: ['Multi-year trends', '2026', 'Workouts', 'Last 90 days vs. your baseline'],
+    },
+    {
+      lang: 'zh-CN',
+      titles: ['多年趋势', '2026 年', '2025 年', '2024 年', '2023 年', '训练汇总', '近 90 天与你的基线'],
+      personalTitles: ['多年趋势', '2026 年', '训练汇总', '近 90 天与你的基线'],
+    },
+  ];
+
+  for (const c of cases) {
+    const env = runFullReportInVm({
+      lang: c.lang,
+      storage: { hd_full_report: LICENSE_RECORD },
+      datasetState: OWN_FILE,
+    });
+    assert.equal(env.api.isUnlocked(), true);
+
+    // No purchase UI in unlocked state
+    assert.equal(env.findClass('fr-purchase'), null);
+    assert.equal(env.findClass('fr-buy-btn'), null);
+    assert.equal(env.findClass('fr-key-wrap'), null);
+
+    let reportEl = env.findClass('fr-report');
+    let sampleWrap = env.findClass('fr-preview-wrap');
+    assert.ok(reportEl && reportEl.id === 'fr-report');
+    assert.equal(reportEl.hidden, true, 'fr-report hidden before personal report is generated');
+    assert.ok(sampleWrap);
+    assert.equal(sampleWrap.getAttribute('data-unlocked-sample'), '1');
+    assert.equal(sampleWrap.hidden, true, 'unlocked sample hidden by default until user views it');
+    assert.equal(walkNodes(reportEl).includes(sampleWrap), false, 'sampleWrap is outside fr-report');
+    assert.equal(walkNodes(sampleWrap).includes(reportEl), false, 'fr-report is outside sampleWrap');
+
+    // Render personal 1-year report into #fr-report and verify strict isolation from 4-year synthetic sample
+    env.dispatch('hd:full-report', { detail: personalReport });
+    reportEl = env.findClass('fr-report');
+    sampleWrap = env.findClass('fr-preview-wrap');
+    assert.equal(reportEl.hidden, false);
+    assert.equal(sampleWrap.hidden, true, 'generating personal report keeps unlocked sample hidden');
+    assert.equal(sampleWrap.getAttribute('data-unlocked-sample'), '1');
+    assert.equal(walkNodes(reportEl).includes(sampleWrap), false);
+    assert.equal(walkNodes(sampleWrap).includes(reportEl), false);
+
+    const reportNodes = walkNodes(reportEl);
+    assert.equal(reportNodes.some((n) => hasClass(n, 'fr-cover-page')), true, 'personal report has cover page');
+    assert.deepEqual(
+      reportNodes.filter((n) => hasClass(n, 'fr-page-title')).map((n) => n.textContent),
+      c.personalTitles
+    );
+
+    const sampleNodes = walkNodes(sampleWrap);
+    assert.equal(sampleNodes.some((n) => hasClass(n, 'fr-cover-page')), false, 'sample has no cover page');
+    assert.equal(sampleNodes.some((n) => hasClass(n, 'fr-preview-more')), false);
+    assert.deepEqual(
+      sampleNodes.filter((n) => hasClass(n, 'fr-page-title')).map((n) => n.textContent),
+      c.titles
+    );
+    assert.equal(
+      sampleNodes.some((n) => hasClass(n, 'fr-buy-btn') || n.id === 'frPrintBtn'),
+      false,
+      'sample contains no checkout or print controls'
+    );
+
+    // User actively reveals and toggles the sample preview: no checkout, worker request, or print triggered
+    sampleWrap.hidden = false;
+    const toggle = sampleNodes.find((n) => hasClass(n, 'fr-preview-toggle'));
+    toggle.listeners.click[0]();
+    assert.equal(hasClass(sampleWrap, 'fr-preview-open'), true);
+    assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+    toggle.listeners.click[0]();
+    assert.equal(hasClass(sampleWrap, 'fr-preview-open'), false);
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(env.requests.length, 0, 'viewing/toggling sample does not request worker fullReport');
+    assert.equal(env.getPrintCount(), 0, 'viewing/toggling sample does not trigger window.print');
+    assert.equal(reportEl.hidden, false, 'toggling sample does not hide personal fr-report');
   }
 });
 

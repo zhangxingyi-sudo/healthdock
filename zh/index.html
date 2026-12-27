@@ -12,7 +12,8 @@
   <link rel="icon" href="../icon.png">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/site.css?v=20261227">
+  <link rel="stylesheet" href="../assets/report-showcase.css?v=20261227-c">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="健康坞 HealthDock — 免费本地 Apple 健康导出转换工具（AI 摘要 & CSV）">
@@ -49,7 +50,7 @@
         "name": "我的 Apple 健康数据会被上传到服务器吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "不会。本站为纯静态页面，没有后端接口、不设账号；只统计页面访问量，不使用 Cookie，统计接触不到你的文件。所有解析都在你电脑浏览器的 Web Worker 中本地完成，页面加载完后甚至可以断开 Wi-Fi 使用。"
+          "text": "不会。本站为纯静态页面，没有后端接口、不设账号，只统计页面访问量且不使用 Cookie，统计接触不到你的文件。所有解析都在你电脑浏览器的 Web Worker 中本地完成，页面加载完后断开 Wi-Fi 也能使用。"
         }
       },
       {
@@ -57,7 +58,7 @@
         "name": "几百 MB 甚至 1GB 以上的 export.xml 会把浏览器卡死吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "不会。工具按 4MB 分块流式扫描 XML（并通过浏览器原生 DecompressionStream 流式解压 export.zip），不会把整个 XML DOM 塞进内存，大文件通常几秒就能解析完。"
+          "text": "不会。工具在浏览器本地流式扫描 XML（并通过浏览器原生 DecompressionStream 流式解压 export.zip），不会把整个 XML DOM 塞进内存，大文件也能保持低内存占用。"
         }
       },
       {
@@ -98,17 +99,74 @@
   </header>
 
   <main class="container container-narrow">
-    <section class="hero" style="padding-bottom:18px">
+    <section class="hero" style="padding-bottom:16px">
       <div class="eyebrow"><span class="dot"></span>免费 · 100% 浏览器本地运行 · 零上传 · 无需账号</div>
-      <h1>把 Apple 健康 <code>export.zip</code> 一键转成 AI 摘要或 CSV</h1>
-      <p class="lead">
-        把 iPhone 导出的 500MB+ 苹果健康数据直接拖到下方。浏览器本地 Web Worker 按 4MB 分块流式解析，<strong>不上传任何字节</strong>，几秒生成适合 <strong>DeepSeek、ChatGPT、Claude、Gemini、Grok</strong> 的健康背景摘要 <code>context.md</code>，或 Excel 可直接打开的每日 <strong>CSV</strong>。
+      <h1>把 Apple 健康 <code>export.zip</code> 转成 AI 摘要或 CSV</h1>
+      <p class="lead" style="margin-bottom:14px">
+        把 iPhone 导出的苹果健康数据拖到下方。浏览器本地分块流式解析，<strong>不上传服务器</strong>，生成适合 <strong>DeepSeek、ChatGPT、Claude、Gemini、Grok</strong> 的健康背景摘要 <code>context.md</code>，或 Excel 可直接打开的每日 <strong>CSV</strong>。
       </p>
-      <div class="trust-strip" style="margin-top:0">
-        <span>🔒 纯本地离线运行（断网也能用）</span>
-        <span>⚡ 流畅解析 500MB–2GB+ 大文件不卡死</span>
+
+      <div class="hd-mobile-card-bar" aria-label="iPhone 免导出制作年度卡片">
+        <p class="hd-mcb-title">iPhone 免导出免费做 2026 年度卡片</p>
+        <p class="hd-mcb-note">健康坞 iPhone 版直读苹果健康生成卡片（需 iOS 17+，满 30 天步数记录，欧盟未上架）。</p>
+        <div class="hd-mcb-actions">
+          <a class="btn btn-primary btn-sm hd-mcb-btn" href="https://apps.apple.com/cn/app/apple-store/id6835269846?pt=129807629&amp;ct=site-zh&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 iPhone 版</a>
+          <a class="hd-sc-link" href="./year-in-review/#fr-sample-preview">免费看报告样张</a>
+          <a class="hd-mcb-alt" href="./year-in-review/">网页做卡 →</a>
+        </div>
+        <p class="hd-mcb-note">多年完整报告 PDF：$6.99 一次性（仅网页版）。</p>
+      </div>
+
+      <aside class="hd-showcase" aria-label="免费年度卡片与多年 PDF 完整报告对比">
+        <div class="hd-sc-copy">
+          <div class="hd-sc-kicker">
+            <span class="hd-sc-pill-free">年度卡片免费</span>
+            <span class="hd-sc-pill-paid">多年 PDF 报告 · $6.99 一次性（仅网页版）</span>
+          </div>
+          <h2 class="hd-sc-title">单年分享卡片免费，可选多年 PDF 完整报告</h2>
+          <p class="hd-sc-desc">免费生成 2026 年度回顾卡片，同一份导出文件也能排版成多年 PDF 报告，含每年专页、月度图表与近 90 天个人基线对比表。</p>
+          <div class="hd-sc-actions">
+            <a class="hd-sc-link" href="./year-in-review/#fr-sample-preview">查看报告样张 →</a>
+            <a class="hd-sc-link hd-sc-link-sub" href="./year-in-review/">免费年度卡片</a>
+          </div>
+        </div>
+
+        <div class="hd-sc-sheet" role="group" aria-label="多年报告趋势图样张">
+          <div class="hd-sc-sheet-head">
+            <span class="hd-sc-sheet-metric">日均步数 <span class="hd-sc-sheet-unit">（步/天）</span></span>
+            <span class="hd-sc-badge">PDF 示例</span>
+          </div>
+          <svg class="hd-sc-svg" viewBox="0 0 264 82" role="img" aria-label="示例四年日均步数趋势：2023年 7,701 步，2024年 8,490 步，2025年 9,182 步，2026年 9,881 步">
+            <line class="hd-sc-grid" x1="16" y1="22" x2="248" y2="22"></line>
+            <line class="hd-sc-axis" x1="16" y1="58" x2="248" y2="58"></line>
+            <path class="hd-sc-area" d="M 34 52 L 99 39 L 165 28 L 230 18 L 230 58 L 34 58 Z"></path>
+            <path class="hd-sc-line" d="M 34 52 L 99 39 L 165 28 L 230 18"></path>
+            <circle class="hd-sc-dot" cx="34" cy="52" r="2.8"></circle>
+            <circle class="hd-sc-dot" cx="99" cy="39" r="2.8"></circle>
+            <circle class="hd-sc-dot" cx="165" cy="28" r="2.8"></circle>
+            <circle class="hd-sc-dot" cx="230" cy="18" r="2.8"></circle>
+            <text class="hd-sc-val" x="34" y="45" text-anchor="middle">7,701</text>
+            <text class="hd-sc-val" x="99" y="32" text-anchor="middle">8,490</text>
+            <text class="hd-sc-val" x="165" y="21" text-anchor="middle">9,182</text>
+            <text class="hd-sc-val" x="230" y="12" text-anchor="middle">9,881</text>
+            <text class="hd-sc-yr" x="34" y="73" text-anchor="middle">2023</text>
+            <text class="hd-sc-yr" x="99" y="73" text-anchor="middle">2024</text>
+            <text class="hd-sc-yr" x="165" y="73" text-anchor="middle">2025</text>
+            <text class="hd-sc-yr" x="230" y="73" text-anchor="middle">2026</text>
+          </svg>
+          <div class="hd-sc-sheet-foot">
+            <span>每年一页 · 按月图表 · 近 90 天基线</span>
+            <span>示例数据</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="trust-strip" style="margin-top:12px">
+        <span>🔒 纯本地离线运行（断网可用）</span>
+        <span>⚡ 本地流式处理 500MB+ 大导出包</span>
         <span>🧹 自动合并跨夜睡眠、去重手表/手机步数</span>
       </div>
+      <p class="hero-app-note">网页用于单次手动导出。如需每天自动同步到 Mac，或在 iPhone 上免导出免费做年度卡片（iOS 17+，满 30 天步数记录），可下载 <a href="https://apps.apple.com/cn/app/apple-store/id6835269846?pt=129807629&amp;ct=site-zh&amp;mt=8" target="_blank" rel="noopener noreferrer">健康坞 iPhone 版</a>。</p>
     </section>
 
     <section class="card" aria-label="Apple 健康本地转换器">
@@ -120,8 +178,8 @@
 
       <div class="tool-controls">
         <div class="btn-row">
-          <button id="sampleBtn" type="button" class="btn btn-primary btn-sm">✨ 试用示例数据（一键体验）</button>
-          <a class="btn btn-ghost btn-sm" href="./year-in-review/">苹果健康年度回顾 →</a>
+          <button id="sampleBtn" type="button" class="btn btn-primary btn-sm">✨ 试用示例数据</button>
+          <a class="btn btn-ghost btn-sm" href="./year-in-review/">年度回顾 →</a>
         </div>
         <div class="field-group">
           <label for="langSelect">摘要输出语言：</label>
@@ -188,7 +246,7 @@
         </div>
         <div id="csvView" style="display:none">
           <div class="table-scroll"><table id="csvTable"></table></div>
-          <p class="small" style="margin:8px 0 0">预览最近 25 天；点击上方「下载 .csv」即可获取全部日期的干净表格文件。</p>
+          <p class="small" style="margin:8px 0 0">预览最近 25 天，点击上方「下载 .csv」可获取全部日期的干净表格文件。</p>
         </div>
 
         <div style="margin-top:26px">
@@ -203,7 +261,7 @@
           <div class="funnel-copy">
             <h3>健康坞已上架：iPhone → Mac 局域网全自动同步</h3>
             <p>
-              不想每次手动导出几百 MB 的压缩包？使用 <strong>健康坞（HealthDock）iPhone 与 Mac 客户端</strong>，通过蓝牙与局域网直连每天自动在后台同步，持续刷新本地 <code>context.md</code> 与健康档案，全程不经过服务器。<a href="./mac/">查看 Mac 客户端详情 →</a> · <a href="./mcp/">接入 AI / 本地 MCP 教程 →</a>
+              使用 <strong>健康坞（HealthDock）iPhone 与 Mac 客户端</strong>，通过蓝牙与局域网直连每天自动同步，持续刷新本地 <code>context.md</code> 与健康档案，全程不经过服务器。<a href="./mac/">Mac 客户端详情 →</a> · <a href="./mcp/">接入 AI / MCP 教程 →</a>
             </p>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;max-width:340px;flex:1 1 260px">
@@ -211,7 +269,7 @@
               <a class="btn btn-primary btn-sm" href="https://apps.apple.com/cn/app/apple-store/id6835269846?pt=129807629&amp;ct=site-zh&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 iPhone 版</a>
               <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/cn/app/apple-store/id6835271429?pt=129807629&amp;ct=site-zh&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 Mac 版（免费）</a>
             </div>
-            <p class="waitlist-note" style="margin:0">Mac 版免费；iPhone 版 7 天免费试用，之后年订 ¥28 或一次性买断 ¥98（中国区 App Store 价格）。海外地区也已上架（欧盟除外）。网页版完整报告：$6.99 一次性购买。</p>
+            <p class="waitlist-note" style="margin:0">Mac 版免费，iPhone 版 7 天免费试用，之后年订 ¥28 或一次性买断 ¥98（中国区 App Store 价格）。海外地区也已上架（欧盟除外）。网页版完整报告：$6.99 一次性购买。</p>
           </div>
         </div>
       </div>
@@ -226,7 +284,7 @@
     </section>
 
     <section class="section-block">
-      <h2>为什么用这个本地转换工具？</h2>
+      <h2>本地转换的优势</h2>
       <div class="grid-3" style="margin-top:14px">
         <div class="card">
           <h3>高信噪比 AI 摘要，告别原始 XML</h3>
@@ -243,7 +301,7 @@
         <div class="card">
           <h3>严格本地隐私，0 上传</h3>
           <p class="muted" style="margin:0">
-            纯静态前端页面，无服务器、无账号；只统计页面访问量，不使用 Cookie。页面打开后关掉 Wi-Fi 依然可以完整解析你的健康数据文件。
+            纯静态前端页面，无服务器、无账号，只统计页面访问量且不使用 Cookie。页面打开后关掉 Wi-Fi 依然可以完整解析你的健康数据文件。
           </p>
         </div>
       </div>
@@ -540,6 +598,7 @@
     };
   })();
   </script>
-  <script src="../assets/after-export.js" defer></script>
+  <script src="../assets/after-export.js?v=20261227" defer></script>
+  <script src="../assets/report-showcase.js?v=20261227-c" defer></script>
 </body>
 </html>

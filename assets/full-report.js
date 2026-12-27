@@ -994,18 +994,12 @@
       if (!sampleReport) sampleReport = window.computeFullReport(buildSampleDataset());
       const report = sampleReport;
       const years = Array.isArray(report.years) ? report.years : [];
-      const latest = years.reduce((best, y) => (!best || y.year > best.year ? y : best), null);
-      const otherYears = years.filter((y) => y !== latest).map((y) => y.year);
-
       if (report.trend && report.trend.length) {
         paper.appendChild(buildTrendPage(report));
       }
-      if (latest) {
-        paper.appendChild(buildYearPage(latest));
-      }
-      if (otherYears.length) {
-        paper.appendChild(el('p', 'fr-preview-more', COPY.sampleMoreYears(Math.min(...otherYears), Math.max(...otherYears))));
-      }
+      years.slice().sort((a, b) => b.year - a.year).forEach((y) => {
+        paper.appendChild(buildYearPage(y));
+      });
       if (report.workoutTypes && report.workoutTypes.length) {
         paper.appendChild(buildWorkoutsPage(report));
       }
@@ -1215,6 +1209,11 @@
       }
       document.documentElement.classList.toggle('fr-has-report', !reportContainer.hidden);
       panel.appendChild(reportContainer);
+
+      const sampleWrap = buildSamplePreview();
+      sampleWrap.hidden = true;
+      sampleWrap.setAttribute('data-unlocked-sample', '1');
+      panel.appendChild(sampleWrap);
     } else {
       document.documentElement.classList.remove('fr-has-report');
       // Locked state (with or without loaded file): purchase first, then sample preview (Section D)

@@ -1,0 +1,419 @@
+/* HealthDock Report Showcase & Mobile Year Card Entry
+ * Shared by index.html, zh/index.html, en/tools/apple-health-year-in-review/, zh/year-in-review/
+ */
+
+.hd-showcase {
+  margin: 14px 0 0;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+  gap: 18px;
+  align-items: center;
+  min-width: 0;
+}
+
+.hd-sc-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hd-sc-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink2);
+}
+
+.hd-sc-pill-free {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--a) 15%, var(--bg-subtle));
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--a) 35%, var(--line));
+}
+
+.hd-sc-pill-paid {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--b) 12%, var(--bg-subtle));
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--b) 32%, var(--line));
+}
+
+.hd-sc-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.hd-sc-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--ink2);
+}
+
+.hd-sc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 4px;
+}
+
+.hd-sc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--b);
+  text-decoration: none;
+}
+
+.hd-sc-link:hover {
+  text-decoration: underline;
+}
+
+.hd-sc-link-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+
+.hd-sc-link-sub:hover {
+  color: var(--ink);
+}
+
+/* White report paper sheet preview (readable in both light and dark mode) */
+.hd-sc-sheet {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 11px;
+  padding: 10px 13px 9px;
+  box-shadow: 0 4px 14px rgba(11, 27, 51, 0.08);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .hd-sc-sheet {
+    border-color: #334155;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+  }
+
+  .hd-sc-link {
+    color: #829dff;
+  }
+
+  .hd-sc-link-sub,
+  .hd-mcb-alt {
+    color: #c6d4e5;
+  }
+
+  .hd-sc-link-sub:hover,
+  .hd-mcb-alt:hover {
+    color: #ffffff;
+  }
+}
+
+.hd-sc-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 5px;
+}
+
+.hd-sc-sheet-metric {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+  min-width: 0;
+}
+
+.hd-sc-sheet-unit {
+  font-weight: 500;
+  color: #475569;
+}
+
+.hd-sc-badge {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.hd-sc-svg {
+  width: 100%;
+  max-height: 76px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.hd-sc-grid {
+  stroke: #e2e8f0;
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.hd-sc-axis {
+  stroke: #cbd5e1;
+  stroke-width: 1;
+}
+
+.hd-sc-area {
+  fill: rgba(79, 107, 255, 0.09);
+}
+
+.hd-sc-line {
+  fill: none;
+  stroke: #3b5bfd;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hd-sc-dot {
+  fill: #ffffff;
+  stroke: #3b5bfd;
+  stroke-width: 1.85;
+}
+
+.hd-sc-val {
+  fill: #0f172a;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
+}
+
+.hd-sc-yr {
+  fill: #475569;
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
+}
+
+.hd-sc-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  color: #475569;
+  line-height: 1.3;
+}
+
+/* Mobile-first iPhone Year Card quick entry (no export, iOS 17+, >=30 recorded step days) */
+.hd-mobile-card-bar {
+  display: none;
+  margin: 12px 0 0;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--a) 9%, var(--bg-elev));
+  border: 1px solid color-mix(in srgb, var(--a) 32%, var(--line));
+  min-width: 0;
+}
+
+.hd-mcb-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hd-mcb-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.hd-mcb-note {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: var(--ink2);
+}
+
+.hd-mcb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.hd-mcb-btn {
+  padding: 7px 13px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+
+.hd-mcb-alt {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Compact desktop note for iPhone app card option so desktop users know without clutter */
+.hd-desktop-app-line {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.45;
+}
+
+/* Synthetic sample preview visibility in unlocked mode & print */
+.fr-preview-wrap[hidden] {
+  display: none !important;
+}
+
+.fr-preview-wrap[data-unlocked-sample] {
+  margin-top: 16px;
+}
+
+/* Sample preview watermark layout & subtle back-to-slot pricing link (on white paper surface) */
+.fr-preview-watermark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.fr-preview-actions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.fr-preview-slot-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #3b5bfd;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.fr-preview-slot-link:hover {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+/* Mobile-only table swipe hint inside .fr-preview-watermark */
+.fr-preview-watermark::after {
+  display: none;
+  flex: 1 0 100%;
+  content: "Swipe table for more";
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #475569;
+}
+
+html[lang^="zh"] .fr-preview-watermark::after {
+  content: "表格可左右滑动";
+}
+
+@media (max-width: 760px) {
+  .fr-preview-wrap,
+  #full-report-slot,
+  #dropzone {
+    scroll-margin-top: 152px;
+  }
+
+  .fr-preview-watermark::after {
+    display: block;
+  }
+
+  .hd-mobile-card-bar {
+    display: block;
+  }
+
+  /* Avoid stacking two large promo panels on phones: mobile bar prioritizes iPhone no-export card + $6.99 sample link, while showcase shows compact chart preview only */
+  .hd-showcase {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    margin-top: 10px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    gap: 0;
+  }
+
+  .hd-sc-copy {
+    display: none;
+  }
+
+  .hd-sc-sheet {
+    padding: 9px 11px 8px;
+  }
+
+  .hd-sc-svg {
+    max-height: 66px;
+  }
+
+  .hd-desktop-app-line,
+  .hero-app-note {
+    display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .hd-mobile-card-bar {
+    padding: 10px 12px;
+  }
+
+  .hd-sc-sheet {
+    padding: 8px 10px 7px;
+  }
+}
+
+@media print {
+  .hd-showcase,
+  .hd-mobile-card-bar,
+  .hd-desktop-app-line,
+  .fr-preview-slot-link,
+  .fr-preview-watermark::after,
+  .fr-preview-wrap[data-unlocked-sample] {
+    display: none !important;
+  }
+}

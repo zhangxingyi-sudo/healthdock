@@ -14,6 +14,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../../assets/site.css?v=20261223-live">
+  <link rel="stylesheet" href="../../assets/report-showcase.css?v=20261227-c">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="2026 苹果健康年度总结与年度回顾卡片 | 健康坞">
@@ -120,22 +121,78 @@
 
   <main class="container container-narrow" data-worker="../../assets/health-worker.js">
     <section class="hero" style="padding-bottom:20px">
-      <h1>把 2026 年的苹果健康记录，做成年度回顾卡片</h1>
-      <p class="lead">从 iPhone「健康」App 导出 export.zip 拖进来，浏览器会在本地算出你这一年的步数、训练等统计，生成一张可以直接保存或发出去的图片卡片。卡片上只放你自己的数字，不带姓名和设备名，也不做任何健康评价。</p>
+      <h1>2026 苹果健康年度卡片</h1>
+      <p class="lead" style="margin-bottom:14px">拖入 iPhone「健康」导出的 <code>export.zip</code>，在浏览器本地免费生成年度回顾卡片，同一份文件也可排版成多年 PDF 完整报告。</p>
+
+      <div class="hd-mobile-card-bar" aria-label="iPhone 免导出做年度卡片">
+        <p class="hd-mcb-title">用 iPhone 免费做卡，不用导出</p>
+        <p class="hd-mcb-note">健康坞 iPhone 版直读步数、距离与训练做免费卡片（需 iOS 17+，满 30 天步数记录，欧盟未上架）。</p>
+        <div class="hd-mcb-actions">
+          <a class="btn btn-primary btn-sm hd-mcb-btn" href="https://apps.apple.com/cn/app/apple-store/id6835269846?pt=129807629&amp;ct=site-year&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 iPhone 版</a>
+          <a class="hd-sc-link" href="#fr-sample-preview" data-open-sample="1">免费看报告样张 ↓</a>
+          <a class="hd-mcb-alt" href="#dropzone">网页生成 ↓</a>
+        </div>
+        <p class="hd-mcb-note">多年完整报告 PDF：$6.99 一次性（仅网页版）。</p>
+      </div>
+
+      <aside class="hd-showcase" style="margin-bottom:16px" aria-label="免费年度卡片与多年 PDF 完整报告">
+        <div class="hd-sc-copy">
+          <div class="hd-sc-kicker">
+            <span class="hd-sc-pill-free">年度卡片 · 免费</span>
+            <span class="hd-sc-pill-paid">完整报告 PDF · $6.99 一次性（仅网页版）</span>
+          </div>
+          <h2 class="hd-sc-title">把几年的运动变化放在一起看</h2>
+          <p class="hd-sc-desc">所有样式的年度卡片均免费生成。从一份导出文件生成每年一页、月度图表、最近 90 天与基线对比的多年 PDF 报告。</p>
+          <div class="hd-sc-actions">
+            <a class="hd-sc-link" href="#fr-sample-preview" data-open-sample="1">查看报告样张 ↓</a>
+            <a class="hd-sc-link hd-sc-link-sub" href="#full-report-slot">价格与说明</a>
+          </div>
+        </div>
+
+        <div class="hd-sc-sheet" role="group" aria-label="多年报告趋势图样张">
+          <div class="hd-sc-sheet-head">
+            <span class="hd-sc-sheet-metric">日均步数 <span class="hd-sc-sheet-unit">（步/天）</span></span>
+            <span class="hd-sc-badge">PDF 示例</span>
+          </div>
+          <svg class="hd-sc-svg" viewBox="0 0 264 82" role="img" aria-label="示例四年日均步数趋势：2023年 7,701 步，2024年 8,490 步，2025年 9,182 步，2026年 9,881 步">
+            <line class="hd-sc-grid" x1="16" y1="22" x2="248" y2="22"></line>
+            <line class="hd-sc-axis" x1="16" y1="58" x2="248" y2="58"></line>
+            <path class="hd-sc-area" d="M 34 52 L 99 39 L 165 28 L 230 18 L 230 58 L 34 58 Z"></path>
+            <path class="hd-sc-line" d="M 34 52 L 99 39 L 165 28 L 230 18"></path>
+            <circle class="hd-sc-dot" cx="34" cy="52" r="2.8"></circle>
+            <circle class="hd-sc-dot" cx="99" cy="39" r="2.8"></circle>
+            <circle class="hd-sc-dot" cx="165" cy="28" r="2.8"></circle>
+            <circle class="hd-sc-dot" cx="230" cy="18" r="2.8"></circle>
+            <text class="hd-sc-val" x="34" y="45" text-anchor="middle">7,701</text>
+            <text class="hd-sc-val" x="99" y="32" text-anchor="middle">8,490</text>
+            <text class="hd-sc-val" x="165" y="21" text-anchor="middle">9,182</text>
+            <text class="hd-sc-val" x="230" y="12" text-anchor="middle">9,881</text>
+            <text class="hd-sc-yr" x="34" y="73" text-anchor="middle">2023</text>
+            <text class="hd-sc-yr" x="99" y="73" text-anchor="middle">2024</text>
+            <text class="hd-sc-yr" x="165" y="73" text-anchor="middle">2025</text>
+            <text class="hd-sc-yr" x="230" y="73" text-anchor="middle">2026</text>
+          </svg>
+          <div class="hd-sc-sheet-foot">
+            <span>每年一页 · 按月图表 · 近 90 天基线</span>
+            <span>示例数据</span>
+          </div>
+        </div>
+      </aside>
+
       <div class="yr-samples" role="group" aria-label="示例卡片">
         <figure class="yr-sample"><img src="../../assets/samples/card-orbit-zh.webp" width="720" height="900" alt="年轮样式的年度卡片示例（示例数据）" decoding="async"><figcaption>年轮</figcaption></figure>
         <figure class="yr-sample"><img src="../../assets/samples/card-poster-zh.webp" width="720" height="900" alt="海报样式的年度卡片示例（示例数据）" decoding="async"><figcaption>海报</figcaption></figure>
         <figure class="yr-sample"><img src="../../assets/samples/card-persona-zh.webp" width="720" height="900" alt="印章样式的年度卡片示例（示例数据）" decoding="async" loading="lazy"><figcaption>印章</figcaption></figure>
         <figure class="yr-sample"><img src="../../assets/samples/card-orbit-paper-zh.webp" width="720" height="900" alt="年轮样式、素纸配色的年度卡片示例（示例数据）" decoding="async" loading="lazy"><figcaption>年轮 · 素纸</figcaption></figure>
       </div>
-      <p class="small yr-samples-note">这四张用的是示例数据。你的卡片用你自己的导出文件生成，样式、配色和要显示的数字都可以自己选。</p>
-      <p class="small yr-privacy-note">所有统计都在你的浏览器本地算完：文件不会上传，不用登录账号。网站只统计页面访问量，不使用 Cookie。</p>
+      <p class="small yr-samples-note">点击上方示例卡片可预览样式（卡片不含姓名与设备名）。iPhone 用户（iOS 17+，满 30 天步数记录）也可在<a href="https://apps.apple.com/cn/app/apple-store/id6835269846?pt=129807629&amp;ct=site-year&amp;mt=8" target="_blank" rel="noopener noreferrer">健康坞 iPhone 版</a>免导出免费做卡片。</p>
+      <p class="small yr-privacy-note">所有统计在浏览器本地完成，文件不上传、无需登录。网站只统计页面访问量，不使用 Cookie。</p>
     </section>
 
     <section class="card" aria-label="2026 苹果健康年度回顾">
       <div id="dropzone" class="dropzone">
         <input id="fileInput" type="file" accept=".xml,.zip,application/xml,text/xml,application/zip" aria-label="选择文件">
-        <p class="dropzone-title">把苹果「健康」导出的 export.zip 拖到这里，或直接选择文件（手头没文件也能先看示例）</p>
+        <p class="dropzone-title">把苹果「健康」导出的 export.zip 拖到这里，或点击选择文件</p>
       </div>
 
       <div class="tool-controls">
@@ -189,7 +246,7 @@
 
           <div class="yr-picker-col">
             <h3>挑选卡片上要放的数据</h3>
-            <p class="muted yr-picker-desc">卡片上放哪几项由你自己定，最多选 6 项；睡眠、静息心率、HRV 和活动能量默认关闭，需要时可以手动打开。</p>
+            <p class="muted yr-picker-desc">最多选 6 项。睡眠、静息心率、HRV 和活动能量默认关闭，需要时可以手动打开。</p>
             <div id="metricToggles" class="yr-toggle-list"></div>
             <p id="limitHint" class="yr-limit-hint" role="status" hidden>最多只能放 6 项，先关掉一项再选别的吧。</p>
             <p class="small yr-data-note">如果某一项的数据不足（比如有记录的天数少于 30 天），这一项不会显示，没有记录的天数也不会按 0 计算。</p>
@@ -203,14 +260,14 @@
     <div id="app-sync" class="funnel-banner">
       <div class="funnel-copy">
         <h3>健康坞 HealthDock</h3>
-        <p>这张卡片是一次性的，数据只到你导出那天；如果想省去手动导出，可以用 HealthDock 的 iPhone 和 Mac App 每天通过蓝牙和本地 Wi-Fi 自动把苹果健康同步到 Mac，不经过服务器。iPhone 版还可以直接读取「健康」里的数据生成年度卡片（步数、距离和训练），不用导出文件，对所有人免费。</p>
+        <p>网页卡片数据只到导出当天。如需每天自动同步，可用 HealthDock 的 iPhone 和 Mac App 通过蓝牙与本地 Wi-Fi 直连同步到 Mac，不经过服务器。iPhone 版（iOS 17+，满 30 天步数记录，无需 Mac）可直接读取「健康」免费生成年度卡片，自动同步等其他功能在试用后付费。</p>
       </div>
       <div class="waitlist-form">
         <div class="btn-row" style="margin:0">
           <a class="btn btn-primary btn-sm" href="https://apps.apple.com/cn/app/apple-store/id6835269846?pt=129807629&amp;ct=site-year&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 iPhone 版</a>
           <a class="btn btn-secondary btn-sm" href="https://apps.apple.com/cn/app/apple-store/id6835271429?pt=129807629&amp;ct=site-year&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 Mac 版（免费）</a>
         </div>
-        <p class="waitlist-note">Mac 版免费；iPhone 版 7 天免费试用，之后年订 ¥28 或一次性买断 ¥98（中国区 App Store 价格）。海外地区也已上架（欧盟除外）。</p>
+        <p class="waitlist-note">Mac 版免费，iPhone 版 7 天免费试用，之后年订 ¥28 或一次性买断 ¥98（中国区 App Store 价格）。海外地区也已上架（欧盟除外）。</p>
       </div>
     </div>
 
@@ -281,6 +338,7 @@
   <script src="../../assets/year-card-draw.js?v=20261223-live" defer></script>
   <script src="../../assets/unlock.js" defer></script>
   <script src="../../assets/year-review.js?v=20261223-live" defer></script>
-  <script src="../../assets/full-report.js?v=20261215" defer></script>
+  <script src="../../assets/full-report.js?v=20261227-b" defer></script>
+  <script src="../../assets/report-showcase.js?v=20261227-c" defer></script>
 </body>
 </html>
