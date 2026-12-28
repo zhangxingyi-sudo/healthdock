@@ -76,6 +76,7 @@
   function openSamplePreview() {
     const slot = document.getElementById('full-report-slot');
     if (!slot) return false;
+    if (slot.hidden) slot.hidden = false;
 
     const wrap = slot.querySelector('.fr-preview-wrap[data-unlocked-sample]') ||
       slot.querySelector('.fr-preview-wrap');
@@ -121,6 +122,8 @@
   document.addEventListener('click', (ev) => {
     const link = ev.target && ev.target.closest && ev.target.closest('a[data-open-sample], a[href="#fr-sample-preview"]');
     if (!link) return;
+    const rawHref = link.getAttribute('href') || '';
+    if (rawHref && rawHref.charAt(0) !== '#' && link.pathname !== location.pathname) return;
     const slot = document.getElementById('full-report-slot');
     if (!slot) return; // Cross-page link from homepage: allow normal navigation with #fr-sample-preview
     ev.preventDefault();

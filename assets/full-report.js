@@ -153,6 +153,7 @@
         unlockBtn: '解锁',
         unlockSuccess: '完整报告已在当前浏览器解锁。',
         returnToTabHint: '如果付款前已经在另一个标签页载入了导出文件，回到那个标签页就能直接生成报告，不用重新选择文件。',
+        returningLockedHint: '若已付款，请勿重复购买。可在此输入邮件中的授权码。',
         invalidKey: '授权码无效，请核对确认邮件中的授权码，或发邮件至 support@gethealthdock.com。',
         limitReached: '该授权码已达到 5 个浏览器或设备的激活上限，发邮件至 support@gethealthdock.com 即可重置。',
         comingSoon: '暂未开放',
@@ -227,6 +228,7 @@
         unlockBtn: 'Unlock',
         unlockSuccess: 'Full Report unlocked on this browser.',
         returnToTabHint: 'If you loaded your export in another tab before paying, go back to that tab to generate the report. No need to pick the file again.',
+        returningLockedHint: 'If you already paid, please do not purchase again. Enter the license key from your confirmation email below.',
         invalidKey: 'Invalid license key. Check your confirmation email or contact support@gethealthdock.com.',
         limitReached: 'This license key has reached its 5-device limit. Email support@gethealthdock.com to have it reset.',
         comingSoon: 'Coming Soon',
@@ -245,8 +247,8 @@
         entryCardSample: 'With your own file you can also get a multi-year Full Report ↓',
       };
 
-  const TERMS_HREF = '../../terms.html';
-  const REFUND_HREF = '../../refund.html';
+  const TERMS_HREF = slot.getAttribute('data-terms-href') || '../../terms.html';
+  const REFUND_HREF = slot.getAttribute('data-refund-href') || '../../refund.html';
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -1049,9 +1051,21 @@
   let statusNotice = unlockApi.getLastNotice();
   let keyFormOpen = false;
   let frErrorMsg = '';
+  let returningReady = false;
   // Tracks the locked -> unlocked transition so auto-generation fires once per unlock, not per render.
   let wasUnlocked = unlockApi.isUnlocked();
   let scrollOnReport = false;
+
+  function isReturningTab() {
+    return slot.getAttribute('data-returning') === '1';
+  }
+
+  function hasAnyImportedOrSampleData() {
+    if (datasetState && datasetState.hasData) return true;
+    if (slot.hasAttribute('data-sample-only')) return true;
+    const out = document.getElementById('outputPanel');
+    return Boolean(out && out.classList.contains('visible'));
+  }
 
   const entryTop = document.getElementById('frEntryTop');
   const entryCard = document.getElementById('frEntryCard');
@@ -1144,9 +1158,10 @@
 
     const mode = unlockApi.getMode();
     const unlocked = unlockApi.isUnlocked();
+    const returning = returningReady && isReturningTab();
 
     if (unlocked) {
-      if (statusNotice === 'unlocked') {
+      if (statusNotice === 'unlocked' || returning) {
         const okBox = el('p', 'fr-notice fr-notice-ok', COPY.unlockSuccess);
         okBox.setAttribute('role', 'status');
         panel.appendChild(okBox);
@@ -1219,46 +1234,54 @@
       // Locked state (with or without loaded file): purchase first, then sample preview (Section D)
       const purchase = el('div', 'fr-purchase');
 
-      // 1. Price and buy button
-      const buyRow = el('div', 'fr-buy-row');
-      buyRow.appendChild(el('p', 'fr-price-line', COPY.priceLine));
+      // 1. Price and buy button (hide duplicate purchase button on returning checkout tab)
+      if (!returning) {
+        const buyRow = el('div', 'fr-buy-row');
+        buyRow.appendChild(el('p', 'fr-price-line', COPY.priceLine));
 
-      if (mode === 'off') {
-        const disabledBtn = el('button', 'btn btn-primary fr-buy-btn', COPY.comingSoon);
-        disabledBtn.type = 'button';
-        disabledBtn.disabled = true;
-        buyRow.appendChild(disabledBtn);
-      } else {
-        const checkoutUrl = unlockApi.getCheckoutUrl();
-        if (checkoutUrl) {
-          const buyLink = el('a', 'btn btn-primary fr-buy-btn', COPY.buyBtn);
-          buyLink.href = checkoutUrl;
-          // New tab: a file already loaded on this page stays loaded while the buyer pays.
-          buyLink.target = '_blank';
-          buyLink.rel = 'noopener';
-          buyRow.appendChild(buyLink);
-        } else {
+        if (mode === 'off') {
           const disabledBtn = el('button', 'btn btn-primary fr-buy-btn', COPY.comingSoon);
           disabledBtn.type = 'button';
           disabledBtn.disabled = true;
           buyRow.appendChild(disabledBtn);
+        } else {
+          const checkoutUrl = unlockApi.getCheckoutUrl();
+          if (checkoutUrl) {
+            const buyLink = el('a', 'btn btn-primary fr-buy-btn', COPY.buyBtn);
+            buyLink.href = checkoutUrl;
+            // New tab: a file already loaded on this page stays loaded while the buyer pays.
+            buyLink.target = '_blank';
+            buyLink.rel = 'noopener';
+            buyRow.appendChild(buyLink);
+          } else {
+            const disabledBtn = el('button', 'btn btn-primary fr-buy-btn', COPY.comingSoon);
+            disabledBtn.type = 'button';
+            disabledBtn.disabled = true;
+            buyRow.appendChild(disabledBtn);
+          }
         }
+        purchase.appendChild(buyRow);
+      } else {
+        const safeHint = el('p', 'fr-notice fr-notice-ok', COPY.returningLockedHint);
+        safeHint.setAttribute('role', 'status');
+        purchase.appendChild(safeHint);
       }
-      purchase.appendChild(buyRow);
 
       // 2. Manual license key input ("Already purchased? Enter license key") — hidden in 'off' mode
       if (mode !== 'off') {
         const keyWrap = el('div', 'fr-key-wrap');
-        const toggleLink = el('button', 'fr-key-toggle', COPY.alreadyPurchased);
-        toggleLink.type = 'button';
-        toggleLink.setAttribute('aria-expanded', keyFormOpen ? 'true' : 'false');
-        toggleLink.addEventListener('click', () => {
-          keyFormOpen = !keyFormOpen;
-          render();
-        });
-        keyWrap.appendChild(toggleLink);
+        if (!returning) {
+          const toggleLink = el('button', 'fr-key-toggle', COPY.alreadyPurchased);
+          toggleLink.type = 'button';
+          toggleLink.setAttribute('aria-expanded', keyFormOpen ? 'true' : 'false');
+          toggleLink.addEventListener('click', () => {
+            keyFormOpen = !keyFormOpen;
+            render();
+          });
+          keyWrap.appendChild(toggleLink);
+        }
 
-        if (keyFormOpen || (statusNotice && statusNotice !== 'unlocked')) {
+        if (returning || keyFormOpen || (statusNotice && statusNotice !== 'unlocked')) {
           const form = el('form', 'fr-key-form');
           const input = el('input', 'fr-key-input');
           input.type = 'text';
@@ -1380,4 +1403,26 @@
   });
 
   render();
+
+  if (isReturningTab() && slot) {
+    Promise.resolve(unlockApi.ready).catch(() => {}).then(() => {
+      if (!isReturningTab() || !slot) return;
+      returningReady = true;
+      statusNotice = unlockApi.getLastNotice() || statusNotice;
+      if (!unlockApi.isUnlocked()) {
+        keyFormOpen = true;
+      }
+      render();
+      if (!hasAnyImportedOrSampleData()) {
+        slot.removeAttribute('data-sample-only');
+        slot.hidden = false;
+        const confirmTarget = slot.querySelector('.fr-notice') || slot;
+        if (confirmTarget && typeof confirmTarget.scrollIntoView === 'function') {
+          const reduce = typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          confirmTarget.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+    });
+  }
 })();

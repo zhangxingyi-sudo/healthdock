@@ -180,6 +180,7 @@ self.onmessage = async (event) => {
       const started = performance.now();
       const dataset = await parseFile(msg.file);
       dataset.elapsedMs = Math.round(performance.now() - started);
+      dataset.isSample = false;
       cachedDataset = dataset;
       const windowDays = msg.windowDays || 90;
       const profile = msg.profile || '';
@@ -187,6 +188,7 @@ self.onmessage = async (event) => {
       const markdown = renderContextMarkdown(dataset, windowDays, profile, lang);
       self.postMessage({
         type: 'done',
+        token: msg.token,
         summary: datasetSummary(dataset),
         markdown,
         dateBounds: dataset.dateBounds,
@@ -195,6 +197,7 @@ self.onmessage = async (event) => {
       const started = performance.now();
       const dataset = buildSyntheticDataset();
       dataset.elapsedMs = Math.round(performance.now() - started);
+      dataset.isSample = true;
       cachedDataset = dataset;
       const windowDays = msg.windowDays || 90;
       const profile = msg.profile || '';
@@ -202,6 +205,7 @@ self.onmessage = async (event) => {
       const markdown = renderContextMarkdown(dataset, windowDays, profile, lang);
       self.postMessage({
         type: 'done',
+        token: msg.token,
         summary: datasetSummary(dataset),
         markdown,
         dateBounds: dataset.dateBounds,
@@ -222,12 +226,29 @@ self.onmessage = async (event) => {
       const started = performance.now();
       const dataset = buildSyntheticYear();
       dataset.elapsedMs = Math.round(performance.now() - started);
+      dataset.isSample = true;
       cachedDataset = dataset;
       self.postMessage({
         type: 'done',
         summary: datasetSummary(dataset),
         dateBounds: dataset.dateBounds,
         isSample: true,
+      });
+    } else if (msg.action === 'preview') {
+      if (!cachedDataset || cachedDataset.isSample) {
+        self.postMessage({
+          type: 'preview',
+          token: msg.token,
+          isSample: Boolean(cachedDataset && cachedDataset.isSample),
+          years: [],
+        });
+        return;
+      }
+      self.postMessage({
+        type: 'preview',
+        token: msg.token,
+        isSample: false,
+        years: computeHomePreview(cachedDataset),
       });
     } else if (msg.action === 'yearReview') {
       if (!cachedDataset) {
@@ -272,6 +293,43 @@ function datasetSummary(ds) {
     elapsedMs: ds.elapsedMs,
     sourceLabel: ds.sourceLabel,
   };
+}
+
+function computeHomePreview(dataset) {
+  const baseReview = computeYearReview(dataset);
+  const qualifying = baseReview.years
+    .filter((item) => item.days >= 30)
+    .sort((a, b) => a.year - b.year);
+  if (!qualifying.length) return [];
+
+  const qualSet = new Set(qualifying.map((item) => item.year));
+  const stepsByYear = new Map();
+  const days = Array.isArray(dataset.days) ? dataset.days : [];
+  for (let i = 0; i < days.length; i++) {
+    const d = days[i];
+    if (!hasAnyDayData(d)) continue;
+    const y = Number(d.date.slice(0, 4));
+    if (!qualSet.has(y)) continue;
+    const v = d.values;
+    if (v && v.steps !== undefined && v.steps !== null && Number.isFinite(v.steps)) {
+      let acc = stepsByYear.get(y);
+      if (!acc) {
+        acc = { sum: 0, count: 0 };
+        stepsByYear.set(y, acc);
+      }
+      acc.sum += v.steps;
+      acc.count += 1;
+    }
+  }
+
+  return qualifying.map((item) => {
+    const s = stepsByYear.get(item.year);
+    return {
+      year: item.year,
+      days: item.days,
+      stepsAvg: s && s.count >= 30 ? Math.round(s.sum / s.count) : null,
+    };
+  });
 }
 
 function createAccumulator() {
