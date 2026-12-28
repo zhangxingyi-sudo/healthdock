@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../assets/site.css?v=20261227">
   <link rel="stylesheet" href="../assets/report-showcase.css?v=20261227-bb8b4cb">
+  <link rel="stylesheet" href="../assets/home-report.css?v=20261228-b">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="健康坞 HealthDock — 免费本地 Apple 健康导出转换工具（AI 摘要 & CSV）">
@@ -50,7 +51,7 @@
         "name": "我的 Apple 健康数据会被上传到服务器吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "不会。本站为纯静态页面，没有后端接口、不设账号，只统计页面访问量且不使用 Cookie，统计接触不到你的文件。所有解析都在你电脑浏览器的 Web Worker 中本地完成，页面加载完后断开 Wi-Fi 也能使用。"
+          "text": "不会。健康导出文件的读取与解析全程在你电脑浏览器的 Web Worker 中本地离线完成（页面加载后断网也可转换），不设账号、零健康数据上传；页面仅做无 Cookie 的访问量统计，统计接触不到你的文件。仅在购买并解锁可选「完整报告」时，浏览器才会联网激活或校验授权码与本机随机设备标识（不含任何健康数据）。"
         }
       },
       {
@@ -66,7 +67,7 @@
         "name": "为什么不直接把原始 export.xml 发给 ChatGPT、Claude 或 DeepSeek？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "苹果健康导出的原始 XML 动辄 300MB–2GB，包含数百万行冗余记录且存在手表/手机重复计步和跨夜睡眠分段，所有大模型都无法直接读取。本地转换成约 2KB 的 context.md（7/30/90 天基线、≥2 SD 异常日、年均值与 8 周训练量）后，任何 AI 都能秒级精准分析。"
+          "text": "苹果健康导出的原始 XML 动辄 300MB–2GB，包含数百万行冗余记录且存在手表/手机重复计步和跨夜睡眠分段，较大的导出文件可能超过聊天工具的附件或处理限制。本地转换成约 2KB 的 context.md（7/30/90 天基线、≥2 SD 异常日、年均值与 8 周训练量）后，更便于各类 AI 快速准确分析。"
         }
       }
     ]
@@ -215,6 +216,8 @@
         </div>
       </div>
 
+      <div id="homeReportGate" class="hr-gate" hidden></div>
+
       <div id="outputPanel" class="output-panel">
         <div class="stat-strip">
           <div class="stat-box"><div class="k">扫描原始记录</div><div id="statRecords" class="v">—</div></div>
@@ -275,6 +278,8 @@
       </div>
     </section>
 
+    <div id="full-report-slot" hidden data-terms-href="../terms.html" data-refund-href="../refund.html"></div>
+
     <section class="section-block">
       <h2>32 秒看懂健康坞</h2>
       <video controls playsinline preload="none" width="1280" height="720" poster="../assets/healthdock-film.jpg" aria-label="32 秒看懂健康坞" style="display:block;width:100%;height:auto;margin-top:14px;border-radius:var(--radius)">
@@ -289,7 +294,7 @@
         <div class="card">
           <h3>高信噪比 AI 摘要，告别原始 XML</h3>
           <p class="muted" style="margin:0">
-            原始导出文件动辄 300MB–2GB，任何 AI 都直接超限。这里在本地算好 7/30/90 天个人基线、≥2 SD 异常日、历年均值与近 8 周训练量，浓缩成约 2KB 的 Markdown。
+            原始导出文件动辄 300MB–2GB，较大的导出文件可能超过聊天工具的附件或处理限制。这里在本地算好 7/30/90 天个人基线、≥2 SD 异常日、历年均值与近 8 周训练量，浓缩成约 2KB 的 Markdown。
           </p>
         </div>
         <div class="card">
@@ -301,7 +306,7 @@
         <div class="card">
           <h3>严格本地隐私，0 上传</h3>
           <p class="muted" style="margin:0">
-            纯静态前端页面，无服务器、无账号，只统计页面访问量且不使用 Cookie。页面打开后关掉 Wi-Fi 依然可以完整解析你的健康数据文件。
+            健康文件解析纯在前端本地完成，无账号，页面打开后关掉 Wi-Fi 依然可离线解析导出文件；仅做无 Cookie 访问统计，可选完整报告仅在激活/校验授权码时联网（不含任何健康数据）。
           </p>
         </div>
       </div>
@@ -322,7 +327,7 @@
       <h2>常见问题</h2>
       <details class="faq-item">
         <summary>我的健康数据真的完全不会离开我的电脑吗？</summary>
-        <p>是的。本站部署在静态托管上，没有任何后端接口或分析脚本，所有文件读取与计算均在浏览器本地 Web Worker 中完成。你可以在浏览器开发者工具的 Network 面板中确认 0 字节外发。</p>
+        <p>是的。健康导出文件的读取与计算全程在浏览器本地 Web Worker 中离线完成，无用户账号，0 字节健康数据上传；页面仅做无 Cookie 的访问量统计，接触不到你的文件。仅在购买并解锁可选「完整报告」时，浏览器才会连接授权校验接口发送授权码和本机随机设备标识（不含任何健康数值或文件名）。</p>
       </details>
       <details class="faq-item">
         <summary>支持解析哪些 Apple 健康指标？</summary>
@@ -359,6 +364,11 @@
 
   <script>
   (() => {
+    const returningSlot = document.getElementById('full-report-slot');
+    if (returningSlot && new URLSearchParams(location.search).get('status') === 'succeeded') {
+      returningSlot.setAttribute('data-returning', '1');
+    }
+
     const PROMPTS = [
       {
         title: '每周健康复盘',
@@ -377,7 +387,11 @@
       }
     ];
 
-    const worker = new Worker('../assets/health-worker.js');
+    const WORKER_URL = '../assets/health-worker.js?v=20261228-a';
+    let worker = new Worker(WORKER_URL);
+    let initialWorkerUnused = true;
+    let runToken = 0;
+    let isSampleMode = false;
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
     const sampleBtn = document.getElementById('sampleBtn');
@@ -508,46 +522,164 @@
       if (currentCsv) downloadBlob(currentCsv.content, currentCsv.filename, currentCsv.mime);
     });
 
+    function clearActiveResults() {
+      hasData = false;
+      isSampleMode = false;
+      currentMarkdown = '';
+      currentCsv = null;
+      rawPre.textContent = '';
+      renderedView.textContent = '';
+      csvTable.textContent = '';
+      outputPanel.classList.remove('visible');
+      const afterExport = outputPanel.querySelector('.after-export');
+      if (afterExport) afterExport.hidden = true;
+    }
+
+    function attachWorkerHandlers(w, token) {
+      w.onmessage = (e) => {
+        if (token !== runToken) return;
+        const data = e.data || {};
+        if (data.type === 'progress') {
+          progressFill.style.width = data.percent + '%';
+          progressStatus.textContent = `已扫描 ${data.recordsScanned.toLocaleString('zh-CN')} 条记录（${data.mbPerSec.toFixed(1)} MB/s）`;
+          progressStats.textContent = `${(data.doneBytes / (1024 * 1024)).toFixed(1)} / ${(data.totalBytes / (1024 * 1024)).toFixed(1)} MB（${data.percent}%）`;
+        } else if (data.type === 'done') {
+          hasData = true;
+          isSampleMode = Boolean(data.isSample);
+          progressFill.style.width = '100%';
+          progressStatus.textContent = isSampleMode ? '已加载模拟演示数据（非真实个人数据）' : `本地解析完成：${data.summary.sourceLabel}`;
+          progressStats.textContent = '100%';
+          document.getElementById('statRecords').textContent = data.summary.recordsScanned.toLocaleString('zh-CN');
+          document.getElementById('statDays').textContent = data.summary.daysCount.toLocaleString('zh-CN');
+          document.getElementById('statWorkouts').textContent = data.summary.workoutsCount.toLocaleString('zh-CN');
+          document.getElementById('statTime').textContent = data.summary.elapsedMs < 1000 ? `${data.summary.elapsedMs} ms` : `${(data.summary.elapsedMs / 1000).toFixed(1)} s`;
+          currentMarkdown = data.markdown;
+          rawPre.textContent = data.markdown;
+          renderedView.innerHTML = renderSimpleMarkdown(data.markdown);
+          outputPanel.classList.add('visible');
+          w.postMessage({
+            action: 'export',
+            token,
+            options: {
+              format: 'daily-csv',
+              metrics: ['resting_hr_avg', 'hrv_sdnn_ms', 'sleep_min', 'steps', 'active_kcal', 'exercise_min', 'vo2max', 'weight_kg'],
+            },
+          });
+          window.dispatchEvent(new CustomEvent('hd:home-parsed', {
+            detail: { token, isSample: isSampleMode, summary: data.summary, dateBounds: data.dateBounds },
+          }));
+          if (!isSampleMode) {
+            w.postMessage({ action: 'preview', token });
+          }
+        } else if (data.type === 'preview') {
+          window.dispatchEvent(new CustomEvent('hd:home-preview', {
+            detail: Object.assign({}, data, { token }),
+          }));
+        } else if (data.type === 'fullReport') {
+          if (!isSampleMode && window.HealthDockUnlock && window.HealthDockUnlock.isUnlocked()) {
+            window.dispatchEvent(new CustomEvent('hd:full-report', { detail: data.report }));
+          }
+        } else if (data.type === 'rendered') {
+          currentMarkdown = data.markdown;
+          rawPre.textContent = data.markdown;
+          renderedView.innerHTML = renderSimpleMarkdown(data.markdown);
+        } else if (data.type === 'exported') {
+          currentCsv = data;
+          const thead = '<thead><tr>' + data.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr></thead>';
+          const tbody = '<tbody>' + data.preview.map(row => '<tr>' + row.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+          csvTable.innerHTML = thead + tbody;
+        } else if (data.type === 'error') {
+          progressWrap.classList.remove('visible');
+          clearActiveResults();
+          showError(data.message);
+          window.dispatchEvent(new CustomEvent('hd:worker-error', { detail: { message: data.message } }));
+        }
+      };
+      w.onerror = () => {
+        if (token !== runToken) return;
+        const msg = '无法解析该文件，请检查是否为有效的 Apple 健康导出文件。';
+        progressWrap.classList.remove('visible');
+        clearActiveResults();
+        showError(msg);
+        window.dispatchEvent(new CustomEvent('hd:worker-error', { detail: { message: msg } }));
+      };
+    }
+
+    function spawnWorker() {
+      runToken += 1;
+      const token = runToken;
+      clearActiveResults();
+      window.dispatchEvent(new CustomEvent('hd:home-reset', { detail: { token } }));
+      if (initialWorkerUnused && worker) {
+        initialWorkerUnused = false;
+      } else {
+        if (worker) {
+          try { worker.terminate(); } catch {}
+        }
+        worker = new Worker(WORKER_URL);
+      }
+      attachWorkerHandlers(worker, token);
+      return { w: worker, token };
+    }
+
+    window.__hdHomeWorker = {
+      requestFullReport(reqToken) {
+        if (!worker || isSampleMode) return;
+        if (typeof reqToken === 'number' && reqToken !== runToken) return;
+        if (!window.HealthDockUnlock || !window.HealthDockUnlock.isUnlocked()) return;
+        worker.postMessage({ action: 'fullReport', token: runToken });
+      },
+    };
+
     function startFile(file) {
       if (!file) return;
       clearError();
+      const { w, token } = spawnWorker();
       progressWrap.classList.add('visible');
       progressFill.style.width = '2%';
       progressStatus.textContent = `正在本地流式解析 ${file.name}…`;
       progressStats.textContent = '开始中…';
-      worker.postMessage({
+      w.postMessage({
         action: 'parse',
+        token,
         file,
         windowDays: Number(windowSelect.value) || 90,
         profile: profileNotes.value || '',
         lang: langSelect.value || 'zh',
       });
     }
-    fileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) startFile(e.target.files[0]); });
+    fileInput.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      fileInput.value = '';
+      if (f) startFile(f);
+    });
     ['dragenter', 'dragover'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); }));
     ['dragleave', 'drop'].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); }));
     dropzone.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) startFile(e.dataTransfer.files[0]); });
 
     sampleBtn.addEventListener('click', () => {
       clearError();
+      const { w, token } = spawnWorker();
       progressWrap.classList.add('visible');
       progressFill.style.width = '60%';
       progressStatus.textContent = '正在生成模拟演示数据…';
       progressStats.textContent = '示例';
-      worker.postMessage({
+      w.postMessage({
         action: 'sample',
+        token,
         windowDays: Number(windowSelect.value) || 90,
-        profile: profileNotes.value || '',
+        profile: '',
         lang: langSelect.value || 'zh',
       });
     });
 
     function triggerRerender() {
-      if (!hasData) return;
+      if (!hasData || !worker) return;
       worker.postMessage({
         action: 'rerender',
+        token: runToken,
         windowDays: Number(windowSelect.value) || 90,
-        profile: profileNotes.value || '',
+        profile: isSampleMode ? '' : (profileNotes.value || ''),
         lang: langSelect.value || 'zh',
       });
     }
@@ -555,50 +687,13 @@
     windowSelect.addEventListener('change', triggerRerender);
     let profileTimer = null;
     profileNotes.addEventListener('input', () => { clearTimeout(profileTimer); profileTimer = setTimeout(triggerRerender, 220); });
-
-    worker.onmessage = (e) => {
-      const data = e.data || {};
-      if (data.type === 'progress') {
-        progressFill.style.width = data.percent + '%';
-        progressStatus.textContent = `已扫描 ${data.recordsScanned.toLocaleString('zh-CN')} 条记录（${data.mbPerSec.toFixed(1)} MB/s）`;
-        progressStats.textContent = `${(data.doneBytes / (1024 * 1024)).toFixed(1)} / ${(data.totalBytes / (1024 * 1024)).toFixed(1)} MB（${data.percent}%）`;
-      } else if (data.type === 'done') {
-        hasData = true;
-        progressFill.style.width = '100%';
-        progressStatus.textContent = data.isSample ? '已加载模拟演示数据（非真实个人数据）' : `本地解析完成：${data.summary.sourceLabel}`;
-        progressStats.textContent = '100%';
-        document.getElementById('statRecords').textContent = data.summary.recordsScanned.toLocaleString('zh-CN');
-        document.getElementById('statDays').textContent = data.summary.daysCount.toLocaleString('zh-CN');
-        document.getElementById('statWorkouts').textContent = data.summary.workoutsCount.toLocaleString('zh-CN');
-        document.getElementById('statTime').textContent = data.summary.elapsedMs < 1000 ? `${data.summary.elapsedMs} ms` : `${(data.summary.elapsedMs / 1000).toFixed(1)} s`;
-        currentMarkdown = data.markdown;
-        rawPre.textContent = data.markdown;
-        renderedView.innerHTML = renderSimpleMarkdown(data.markdown);
-        outputPanel.classList.add('visible');
-        worker.postMessage({
-          action: 'export',
-          options: {
-            format: 'daily-csv',
-            metrics: ['resting_hr_avg', 'hrv_sdnn_ms', 'sleep_min', 'steps', 'active_kcal', 'exercise_min', 'vo2max', 'weight_kg'],
-          },
-        });
-      } else if (data.type === 'rendered') {
-        currentMarkdown = data.markdown;
-        rawPre.textContent = data.markdown;
-        renderedView.innerHTML = renderSimpleMarkdown(data.markdown);
-      } else if (data.type === 'exported') {
-        currentCsv = data;
-        const thead = '<thead><tr>' + data.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr></thead>';
-        const tbody = '<tbody>' + data.preview.map(row => '<tr>' + row.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
-        csvTable.innerHTML = thead + tbody;
-      } else if (data.type === 'error') {
-        progressWrap.classList.remove('visible');
-        showError(data.message);
-      }
-    };
   })();
   </script>
   <script src="../assets/after-export.js?v=20261227" defer></script>
-  <script src="../assets/report-showcase.js?v=20261227-bb8b4cb" defer></script>
+  <script src="../assets/year-review-core.js" defer></script>
+  <script src="../assets/unlock.js" defer></script>
+  <script src="../assets/home-report.js?v=20261228-a" defer></script>
+  <script src="../assets/full-report.js?v=20261228-a" defer></script>
+  <script src="../assets/report-showcase.js?v=20261228-a" defer></script>
 </body>
 </html>

@@ -15,6 +15,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../../../assets/site.css?v=20261223-live">
   <link rel="stylesheet" href="../../../assets/report-showcase.css?v=20261227-bb8b4cb">
+  <link rel="stylesheet" href="../../../assets/wrapped-guide.css?v=20261228-b">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Apple Health Wrapped 2026: Free Year in Review | HealthDock">
@@ -133,13 +134,19 @@
       <h1>Your 2026 Apple Health Year in Review, in One Card</h1>
       <p class="lead" style="margin-bottom:14px">Drop in <code>export.zip</code> from your iPhone Health app to build a free summary card locally in your browser, or generate a multi-year PDF report from the same file.</p>
 
+      <div class="yr-hero-entry">
+        <a class="btn btn-primary btn-sm" href="#dropzone">Make my card ↓</a>
+        <a class="btn btn-secondary btn-sm" href="#try-sample">Try sample (no file) ↓</a>
+      </div>
+
       <div class="hd-mobile-card-bar" aria-label="iPhone Year Card without exporting">
         <p class="hd-mcb-title">Free Year Card on iPhone — no export</p>
         <p class="hd-mcb-note">Direct from Apple Health in the iPhone app (iOS 17+, 30+ step days, outside the EU).</p>
         <div class="hd-mcb-actions">
           <a class="btn btn-primary btn-sm hd-mcb-btn" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-year&amp;mt=8" target="_blank" rel="noopener noreferrer">Get iPhone App</a>
-          <a class="hd-sc-link" href="#fr-sample-preview" data-open-sample="1">Free PDF preview ↓</a>
           <a class="hd-mcb-alt" href="#dropzone">Web tool ↓</a>
+          <a class="hd-mcb-alt" href="#try-sample">Card demo ↓</a>
+          <a class="hd-sc-link" href="#fr-sample-preview" data-open-sample="1">Free PDF preview ↓</a>
         </div>
         <p class="hd-mcb-note">Full Report PDF: $6.99 one-time (web only).</p>
       </div>
@@ -204,7 +211,7 @@
         <p class="dropzone-title">Drop export.zip here, or choose it from your device</p>
       </div>
 
-      <div class="tool-controls">
+      <div id="try-sample" class="tool-controls">
         <div class="btn-row">
           <button id="chooseFileBtn" type="button" class="btn btn-primary btn-sm">Choose File</button>
           <button id="sampleBtn" type="button" class="btn btn-secondary btn-sm">Try Sample Data</button>

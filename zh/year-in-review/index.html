@@ -15,6 +15,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../../assets/site.css?v=20261223-live">
   <link rel="stylesheet" href="../../assets/report-showcase.css?v=20261227-bb8b4cb">
+  <link rel="stylesheet" href="../../assets/wrapped-guide.css?v=20261228-b">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="2026 苹果健康年度总结与年度回顾卡片 | 健康坞">
@@ -124,13 +125,19 @@
       <h1>2026 苹果健康年度卡片</h1>
       <p class="lead" style="margin-bottom:14px">拖入 iPhone「健康」导出的 <code>export.zip</code>，在浏览器本地免费生成年度回顾卡片，同一份文件也可排版成多年 PDF 完整报告。</p>
 
+      <div class="yr-hero-entry">
+        <a class="btn btn-primary btn-sm" href="#dropzone">直接做卡片 ↓</a>
+        <a class="btn btn-secondary btn-sm" href="#try-sample">无文件看示例 ↓</a>
+      </div>
+
       <div class="hd-mobile-card-bar" aria-label="iPhone 免导出做年度卡片">
         <p class="hd-mcb-title">用 iPhone 免费做卡，不用导出</p>
         <p class="hd-mcb-note">健康坞 iPhone 版直读步数、距离与训练做免费卡片（需 iOS 17+，满 30 天步数记录，欧盟未上架）。</p>
         <div class="hd-mcb-actions">
           <a class="btn btn-primary btn-sm hd-mcb-btn" href="https://apps.apple.com/cn/app/apple-store/id6835269846?pt=129807629&amp;ct=site-year&amp;mt=8" target="_blank" rel="noopener noreferrer">下载 iPhone 版</a>
-          <a class="hd-sc-link" href="#fr-sample-preview" data-open-sample="1">免费看报告样张 ↓</a>
           <a class="hd-mcb-alt" href="#dropzone">网页生成 ↓</a>
+          <a class="hd-mcb-alt" href="#try-sample">卡片示例 ↓</a>
+          <a class="hd-sc-link" href="#fr-sample-preview" data-open-sample="1">免费看报告样张 ↓</a>
         </div>
         <p class="hd-mcb-note">多年完整报告 PDF：$6.99 一次性（仅网页版）。</p>
       </div>
@@ -195,7 +202,7 @@
         <p class="dropzone-title">把苹果「健康」导出的 export.zip 拖到这里，或点击选择文件</p>
       </div>
 
-      <div class="tool-controls">
+      <div id="try-sample" class="tool-controls">
         <div class="btn-row">
           <button id="chooseFileBtn" type="button" class="btn btn-primary btn-sm">选择文件</button>
           <button id="sampleBtn" type="button" class="btn btn-secondary btn-sm">先看示例数据</button>

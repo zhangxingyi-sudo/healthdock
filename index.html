@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/site.css?v=20261227">
   <link rel="stylesheet" href="assets/report-showcase.css?v=20261227-bb8b4cb">
+  <link rel="stylesheet" href="assets/home-report.css?v=20261228-b">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="HealthDock — Free 100% Local Apple Health to ChatGPT, Claude, Gemini, Grok & CSV">
@@ -65,7 +66,7 @@
         "name": "Is any health data uploaded to a server?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Never. The site is pure static HTML and JavaScript with no backend and no accounts. The only measurement is cookie-free page-view counting by Cloudflare Web Analytics, which never sees your file. You can disconnect from the internet after loading the page and the converter still runs locally."
+          "text": "Never. Your Apple Health export file is parsed 100% locally in a browser Web Worker and is never uploaded—you can disconnect from the internet after loading the page and the converter still runs offline. Page views are counted without cookies by Cloudflare Web Analytics, which never sees your file. Only if you purchase and unlock the optional Full Report does your browser contact the license server to activate or validate your license key and a random local device ID (containing zero health data)."
         }
       }
     ]
@@ -206,6 +207,8 @@
         </div>
       </div>
 
+      <div id="homeReportGate" class="hr-gate" hidden></div>
+
       <div id="outputPanel" class="output-panel">
         <div class="stat-strip">
           <div class="stat-box"><div class="k">Records Scanned</div><div id="statRecords" class="v">—</div></div>
@@ -244,6 +247,8 @@
       </div>
     </section>
 
+    <div id="full-report-slot" hidden data-terms-href="./en/terms.html" data-refund-href="./en/refund.html"></div>
+
     <div id="app-sync" class="funnel-banner">
       <div class="funnel-copy">
         <h3>Automatic iPhone → Mac Sync</h3>
@@ -274,7 +279,7 @@
         <div class="card">
           <h3>AI-Ready Signal, Not Raw XML</h3>
           <p class="muted" style="margin:0">
-            Raw Apple Health exports are 300MB–2GB—far too large for ChatGPT, Claude, Gemini, or Grok. HealthDock computes 7d/30d/90d rolling baselines, flags ≥2 SD unusual days, and extracts yearly trends &amp; 8-week training volume into ~2KB of Markdown.
+            Raw Apple Health exports are 300MB–2GB, and larger export files can exceed chat tools’ attachment or processing limits. HealthDock computes 7d/30d/90d rolling baselines, flags ≥2 SD unusual days, and extracts yearly trends &amp; 8-week training volume into ~2KB of Markdown.
           </p>
         </div>
         <div class="card">
@@ -417,7 +422,7 @@
 
       <details class="faq-item">
         <summary>Does my Apple Health export.xml ever leave my computer?</summary>
-        <p>No. Parsing runs 100% locally in a browser Web Worker on your device. There is no server, no API endpoint, and no user account. Page views are counted without cookies by Cloudflare Web Analytics, which never sees your file.</p>
+        <p>No. Parsing your health export runs 100% locally in a browser Web Worker on your device, with no user account and zero health data uploaded. Page views are counted without cookies by Cloudflare Web Analytics, which never sees your file. Only if you purchase and unlock the optional Full Report does your browser connect to the licensing endpoint to activate or validate your license key and a random local device ID—no health records, stats, or file names are ever sent.</p>
       </details>
 
       <details class="faq-item">
@@ -471,7 +476,17 @@
 
   <script>
   (() => {
-    const worker = new Worker('./assets/health-worker.js');
+    const returningSlot = document.getElementById('full-report-slot');
+    if (returningSlot && new URLSearchParams(location.search).get('status') === 'succeeded') {
+      returningSlot.setAttribute('data-returning', '1');
+    }
+
+    const WORKER_URL = './assets/health-worker.js?v=20261228-a';
+    let worker = new Worker(WORKER_URL);
+    let initialWorkerUnused = true;
+    let runToken = 0;
+    let isSampleMode = false;
+
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
     const sampleBtn = document.getElementById('sampleBtn');
@@ -559,6 +574,116 @@
       errorBox.textContent = '';
       errorBox.classList.remove('visible');
     }
+    function clearActiveResults() {
+      isSampleMode = false;
+      currentMarkdown = '';
+      currentCsv = null;
+      rawPre.textContent = '';
+      renderedView.textContent = '';
+      csvTable.textContent = '';
+      outputPanel.classList.remove('visible');
+      const afterExport = outputPanel.querySelector('.after-export');
+      if (afterExport) afterExport.hidden = true;
+    }
+
+    function attachWorkerHandlers(w, token) {
+      w.onmessage = (e) => {
+        if (token !== runToken) return;
+        const data = e.data || {};
+        if (data.type === 'progress') {
+          progressFill.style.width = data.percent + '%';
+          const doneMB = (data.doneBytes / (1024 * 1024)).toFixed(1);
+          const totalMB = (data.totalBytes / (1024 * 1024)).toFixed(1);
+          progressStatus.textContent = `Scanned ${data.recordsScanned.toLocaleString('en-US')} records (${data.mbPerSec.toFixed(1)} MB/s)`;
+          progressStats.textContent = `${doneMB} / ${totalMB} MB (${data.percent}%)`;
+        } else if (data.type === 'done') {
+          isSampleMode = Boolean(data.isSample);
+          progressFill.style.width = '100%';
+          progressStatus.textContent = isSampleMode
+            ? 'Loaded synthetic sample data (not real user data)'
+            : `Finished streaming ${data.summary.sourceLabel} locally`;
+          progressStats.textContent = '100%';
+          document.getElementById('statRecords').textContent = data.summary.recordsScanned.toLocaleString('en-US');
+          document.getElementById('statDays').textContent = data.summary.daysCount.toLocaleString('en-US');
+          document.getElementById('statWorkouts').textContent = data.summary.workoutsCount.toLocaleString('en-US');
+          document.getElementById('statTime').textContent = data.summary.elapsedMs < 1000
+            ? `${data.summary.elapsedMs} ms`
+            : `${(data.summary.elapsedMs / 1000).toFixed(1)} s`;
+          currentMarkdown = data.markdown;
+          rawPre.textContent = data.markdown;
+          renderedView.innerHTML = renderSimpleMarkdown(data.markdown);
+          outputPanel.classList.add('visible');
+          w.postMessage({
+            action: 'export',
+            token,
+            options: {
+              format: 'daily-csv',
+              metrics: ['resting_hr_avg', 'hrv_sdnn_ms', 'sleep_min', 'steps', 'active_kcal', 'exercise_min', 'vo2max', 'weight_kg'],
+            },
+          });
+          window.dispatchEvent(new CustomEvent('hd:home-parsed', {
+            detail: { token, isSample: isSampleMode, summary: data.summary, dateBounds: data.dateBounds },
+          }));
+          if (!isSampleMode) {
+            w.postMessage({ action: 'preview', token });
+          }
+        } else if (data.type === 'preview') {
+          window.dispatchEvent(new CustomEvent('hd:home-preview', {
+            detail: Object.assign({}, data, { token }),
+          }));
+        } else if (data.type === 'fullReport') {
+          if (!isSampleMode && window.HealthDockUnlock && window.HealthDockUnlock.isUnlocked()) {
+            window.dispatchEvent(new CustomEvent('hd:full-report', { detail: data.report }));
+          }
+        } else if (data.type === 'exported') {
+          currentCsv = data;
+          const thead = '<thead><tr>' + data.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr></thead>';
+          const tbody = '<tbody>' + data.preview.map(row =>
+            '<tr>' + row.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>'
+          ).join('') + '</tbody>';
+          csvTable.innerHTML = thead + tbody;
+        } else if (data.type === 'error') {
+          progressWrap.classList.remove('visible');
+          clearActiveResults();
+          showError(data.message);
+          window.dispatchEvent(new CustomEvent('hd:worker-error', { detail: { message: data.message } }));
+        }
+      };
+      w.onerror = () => {
+        if (token !== runToken) return;
+        const msg = 'Unable to parse this file.';
+        progressWrap.classList.remove('visible');
+        clearActiveResults();
+        showError(msg);
+        window.dispatchEvent(new CustomEvent('hd:worker-error', { detail: { message: msg } }));
+      };
+    }
+
+    function spawnWorker() {
+      runToken += 1;
+      const token = runToken;
+      clearActiveResults();
+      window.dispatchEvent(new CustomEvent('hd:home-reset', { detail: { token } }));
+      if (initialWorkerUnused && worker) {
+        initialWorkerUnused = false;
+      } else {
+        if (worker) {
+          try { worker.terminate(); } catch {}
+        }
+        worker = new Worker(WORKER_URL);
+      }
+      attachWorkerHandlers(worker, token);
+      return { w: worker, token };
+    }
+
+    window.__hdHomeWorker = {
+      requestFullReport(reqToken) {
+        if (!worker || isSampleMode) return;
+        if (typeof reqToken === 'number' && reqToken !== runToken) return;
+        if (!window.HealthDockUnlock || !window.HealthDockUnlock.isUnlocked()) return;
+        worker.postMessage({ action: 'fullReport', token: runToken });
+      },
+    };
 
     function downloadBlob(text, filename, mime) {
       const blob = new Blob([text], { type: mime });
@@ -598,15 +723,18 @@
     function startFile(file) {
       if (!file) return;
       clearError();
+      const { w, token } = spawnWorker();
       progressWrap.classList.add('visible');
       progressFill.style.width = '2%';
       progressStatus.textContent = `Streaming ${file.name} locally…`;
       progressStats.textContent = 'Starting…';
-      worker.postMessage({ action: 'parse', file, windowDays: 90, profile: '' });
+      w.postMessage({ action: 'parse', token, file, windowDays: 90, profile: '' });
     }
 
     fileInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) startFile(e.target.files[0]);
+      const f = e.target.files && e.target.files[0];
+      fileInput.value = '';
+      if (f) startFile(f);
     });
     ['dragenter', 'dragover'].forEach((ev) => {
       dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
@@ -622,59 +750,20 @@
 
     sampleBtn.addEventListener('click', () => {
       clearError();
+      const { w, token } = spawnWorker();
       progressWrap.classList.add('visible');
       progressFill.style.width = '60%';
       progressStatus.textContent = 'Generating synthetic demo dataset…';
       progressStats.textContent = 'Sample';
-      worker.postMessage({ action: 'sample', windowDays: 90, profile: '' });
+      w.postMessage({ action: 'sample', token, windowDays: 90, profile: '' });
     });
-
-    worker.onmessage = (e) => {
-      const data = e.data || {};
-      if (data.type === 'progress') {
-        progressFill.style.width = data.percent + '%';
-        const doneMB = (data.doneBytes / (1024 * 1024)).toFixed(1);
-        const totalMB = (data.totalBytes / (1024 * 1024)).toFixed(1);
-        progressStatus.textContent = `Scanned ${data.recordsScanned.toLocaleString('en-US')} records (${data.mbPerSec.toFixed(1)} MB/s)`;
-        progressStats.textContent = `${doneMB} / ${totalMB} MB (${data.percent}%)`;
-      } else if (data.type === 'done') {
-        progressFill.style.width = '100%';
-        progressStatus.textContent = data.isSample
-          ? 'Loaded synthetic sample data (not real user data)'
-          : `Finished streaming ${data.summary.sourceLabel} locally`;
-        progressStats.textContent = '100%';
-        document.getElementById('statRecords').textContent = data.summary.recordsScanned.toLocaleString('en-US');
-        document.getElementById('statDays').textContent = data.summary.daysCount.toLocaleString('en-US');
-        document.getElementById('statWorkouts').textContent = data.summary.workoutsCount.toLocaleString('en-US');
-        document.getElementById('statTime').textContent = data.summary.elapsedMs < 1000
-          ? `${data.summary.elapsedMs} ms`
-          : `${(data.summary.elapsedMs / 1000).toFixed(1)} s`;
-        currentMarkdown = data.markdown;
-        rawPre.textContent = data.markdown;
-        renderedView.innerHTML = renderSimpleMarkdown(data.markdown);
-        outputPanel.classList.add('visible');
-        worker.postMessage({
-          action: 'export',
-          options: {
-            format: 'daily-csv',
-            metrics: ['resting_hr_avg', 'hrv_sdnn_ms', 'sleep_min', 'steps', 'active_kcal', 'exercise_min', 'vo2max', 'weight_kg'],
-          },
-        });
-      } else if (data.type === 'exported') {
-        currentCsv = data;
-        const thead = '<thead><tr>' + data.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr></thead>';
-        const tbody = '<tbody>' + data.preview.map(row =>
-          '<tr>' + row.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>'
-        ).join('') + '</tbody>';
-        csvTable.innerHTML = thead + tbody;
-      } else if (data.type === 'error') {
-        progressWrap.classList.remove('visible');
-        showError(data.message);
-      }
-    };
   })();
   </script>
   <script src="assets/after-export.js?v=20261227" defer></script>
-  <script src="assets/report-showcase.js?v=20261227-bb8b4cb" defer></script>
+  <script src="assets/year-review-core.js" defer></script>
+  <script src="assets/unlock.js" defer></script>
+  <script src="assets/home-report.js?v=20261228-a" defer></script>
+  <script src="assets/full-report.js?v=20261228-a" defer></script>
+  <script src="assets/report-showcase.js?v=20261228-a" defer></script>
 </body>
 </html>
