@@ -3,32 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Apple Health XML to CSV &amp; JSON Converter (Local) | HealthDock</title>
-  <meta name="description" content="Apple Health XML to CSV &amp; JSON converter in your browser. Filter export.xml or export.zip by date range, HRV, sleep, steps, and workouts. Zero upload.">
+  <title>Apple Health XML to CSV Converter — export.zip &amp; export.xml in Browser | HealthDock</title>
+  <meta name="description" content="Free browser-local Apple Health XML to CSV converter. Select export.zip or export.xml directly without unzipping, filter metrics and dates, and download daily CSV, workouts CSV, or JSON with zero upload.">
   <link rel="canonical" href="https://gethealthdock.com/en/tools/xml-to-csv/">
   <link rel="icon" href="../../../icon.png">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../../../assets/spreadsheet-guide.css?v=20261228-seo1">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Apple Health XML to CSV & JSON Converter — Free 100% Local Tool">
-  <meta property="og:description" content="Stream-parse 500MB+ Apple Health export.xml or export.zip into clean daily CSV, workouts CSV, or JSON right in your browser. Zero server uploads.">
+  <meta property="og:title" content="Apple Health XML to CSV Converter — export.zip &amp; export.xml in Browser">
+  <meta property="og:description" content="Select Apple Health export.zip or export.xml directly in your browser without unzipping. Stream 500MB+ files into daily CSV, workouts CSV, or JSON locally with zero server upload.">
   <meta property="og:url" content="https://gethealthdock.com/en/tools/xml-to-csv/">
   <meta property="og:image" content="https://gethealthdock.com/og.png">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Apple Health XML to CSV Converter — export.zip &amp; export.xml in Browser">
+  <meta name="twitter:description" content="Select Apple Health export.zip or export.xml directly in your browser without unzipping. Stream 500MB+ files into daily CSV, workouts CSV, or JSON locally with zero server upload.">
   <meta name="twitter:image" content="https://gethealthdock.com/og.png">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Apple Health XML to CSV & JSON Converter",
+    "name": "Apple Health XML to CSV Converter",
     "applicationCategory": "HealthApplication",
     "operatingSystem": "Any (Web Browser)",
     "url": "https://gethealthdock.com/en/tools/xml-to-csv/",
+    "dateModified": "2026-12-28",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Free 100% local client-side streaming converter for Apple Health export.xml and export.zip to daily CSV, workouts CSV, and JSON."
+    "description": "Free 100% local client-side streaming converter for Apple Health export.zip and export.xml to daily CSV, workouts CSV, and JSON."
   }
   </script>
   <script type="application/ld+json">
@@ -41,7 +45,7 @@
         "name": "How are overlapping Apple Watch and iPhone step counts handled?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "When both your Apple Watch and iPhone record cumulative metrics (steps, active energy, exercise minutes) on the same day, the converter aggregates by device source and prioritizes your Apple Watch total to prevent 2× double-counting. Sleep intervals are also merged across overlapping segments using an 18:00–12:00 night window."
+          "text": "When both your Apple Watch and iPhone record cumulative metrics (steps, active energy, exercise minutes) on the same day, the converter aggregates by device source and prioritizes your Apple Watch total to prevent 2× double-counting. Sleep intervals are also merged across overlapping segments using an 18:00–12:00 night window. See the full Methodology & Data Dictionary for exact aggregation rules and trade-offs."
         }
       },
       {
@@ -49,7 +53,7 @@
         "name": "What columns are included in the Daily Summary CSV?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Every row is one calendar date (YYYY-MM-DD) with your selected metrics (resting_hr_avg, hrv_sdnn_ms, sleep_min, deep_min, rem_min, steps, active_kcal, exercise_min, spo2_pct, resp_rate, vo2max, bp_sys, bp_dia, weight_kg) plus workout_count and workout_min."
+          "text": "Each row is a calendar date with recorded data (YYYY-MM-DD) containing your selected metrics (resting_hr_avg, hrv_sdnn_ms, walking_hr_avg, sleep_min, deep_min, rem_min, steps, active_kcal, exercise_min, spo2_pct, resp_rate, vo2max, bp_sys, bp_dia, weight_kg) plus workout_count and workout_min. Missing readings leave blank cells. Days with no data may be omitted. Full column units and definitions are documented in the Methodology & Data Dictionary."
         }
       },
       {
@@ -101,29 +105,33 @@
 
   <main class="container container-narrow">
     <section class="hero" style="padding-bottom:20px">
-      <div class="eyebrow"><span class="dot"></span>100% Browser-Local · Streams 500MB+ XML/ZIP · Free</div>
-      <h1>Apple Health XML to CSV &amp; JSON Converter</h1>
+      <div class="eyebrow"><span class="dot"></span>100% Browser-Local · Accepts export.zip or export.xml · Free</div>
+      <h1>Apple Health XML to CSV Converter</h1>
       <p class="lead">
-        Turn Apple Health’s massive <code>export.zip</code> or <code>export.xml</code> into clean, analysis-ready daily CSV, workouts CSV, or JSON for Excel, Apple Numbers, Python, or DuckDB. Runs 100% locally in a Web Worker—your health records never leave your computer.
+        Select <code>export.zip</code> (no unzipping needed) or <code>export.xml</code> to generate deduplicated daily CSV, workouts CSV, or JSON for Excel, Google Sheets, Apple Numbers, or Python. Everything runs locally in a browser Web Worker so your health records stay on your computer.
       </p>
       <div class="trust-strip" style="margin-top:0">
         <span>🔒 Zero uploads or accounts</span>
-        <span>⚡ 4MB streaming chunks (won’t crash your tab)</span>
-        <span>📊 Merges overlapping sleep intervals automatically</span>
+        <span>⚡ Streams large exports locally</span>
+        <span>📊 Deduplicates Watch + iPhone steps &amp; merges sleep</span>
       </div>
     </section>
 
     <section class="card" aria-label="XML to CSV Converter">
       <div id="dropzone" class="dropzone">
         <input id="fileInput" type="file" accept=".xml,.zip,application/xml,text/xml,application/zip" aria-label="Select Apple Health export.xml or export.zip">
-        <p class="dropzone-title">Drop <code>export.zip</code> or <code>export.xml</code> here</p>
-        <p class="dropzone-sub">Or click to pick a file · Supports multi-year exports without unzipping</p>
+        <p class="dropzone-title">Select or drop <code>export.zip</code> or <code>export.xml</code></p>
+        <p class="dropzone-sub">Click to browse or drag a file · Reads <code>export.zip</code> directly without unzipping</p>
       </div>
 
       <div class="tool-controls">
         <div class="btn-row">
           <button id="sampleBtn" type="button" class="btn btn-secondary btn-sm">✨ Try Sample Data (1-click demo)</button>
-          <a class="btn btn-ghost btn-sm" href="../apple-health-to-claude/">Want Claude context.md instead? →</a>
+          <a class="btn btn-ghost btn-sm" href="../../../samples/sample-daily-summary.csv" download="sample-daily-summary.csv">Download sample CSV</a>
+          <a class="btn btn-ghost btn-sm" href="#sample-files">All sample files ↓</a>
+        </div>
+        <div class="sg-sample-links">
+          <a href="../apple-health-to-claude/">Want Claude context.md instead? →</a>
         </div>
       </div>
 
@@ -269,7 +277,7 @@
       </details>
       <details class="faq-item">
         <summary>What columns are included in the Daily Summary CSV?</summary>
-        <p>Every row is one calendar date (<code>YYYY-MM-DD</code>) with your selected metrics (<code>resting_hr_avg</code>, <code>hrv_sdnn_ms</code>, <code>walking_hr_avg</code>, <code>sleep_min</code>, <code>deep_min</code>, <code>rem_min</code>, <code>steps</code>, <code>active_kcal</code>, <code>exercise_min</code>, <code>spo2_pct</code>, <code>resp_rate</code>, <code>vo2max</code>, <code>bp_sys</code>, <code>bp_dia</code>, <code>weight_kg</code>) plus <code>workout_count</code> and <code>workout_min</code>. Full column units and definitions are documented in the <a href="../../methodology/">Methodology &amp; Data Dictionary</a>.</p>
+        <p>Each row is a calendar date with recorded data (<code>YYYY-MM-DD</code>) containing your selected metrics (<code>resting_hr_avg</code>, <code>hrv_sdnn_ms</code>, <code>walking_hr_avg</code>, <code>sleep_min</code>, <code>deep_min</code>, <code>rem_min</code>, <code>steps</code>, <code>active_kcal</code>, <code>exercise_min</code>, <code>spo2_pct</code>, <code>resp_rate</code>, <code>vo2max</code>, <code>bp_sys</code>, <code>bp_dia</code>, <code>weight_kg</code>) plus <code>workout_count</code> and <code>workout_min</code>. Missing readings leave blank cells. Days with no data may be omitted. Full column units and definitions are documented in the <a href="../../methodology/">Methodology &amp; Data Dictionary</a>.</p>
       </details>
       <details class="faq-item">
         <summary>Is any of my health data sent over the internet?</summary>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>6 Apple Health Export Apps Compared (CSV, JSON, Markdown)</title>
-  <meta name="description" content="Compare 6 Apple Health export apps by price, format (CSV, JSON, Markdown, FIT, PDF), storage, and Mac needs. Compiled by the HealthDock team (Dec 2026).">
+  <title>6 Apple Health Export Apps Compared — One-Time CSV vs. Auto-Sync</title>
+  <meta name="description" content="Compare 6 Apple Health export apps by workflow, formats (CSV, JSON, Markdown, FIT, PDF), US App Store price, and iPhone-only vs. Mac auto-sync. Compiled by the HealthDock team (Dec 2026).">
   <link rel="canonical" href="https://gethealthdock.com/en/best-apple-health-export-apps/">
   <link rel="alternate" hreflang="en" href="https://gethealthdock.com/en/best-apple-health-export-apps/">
   <link rel="alternate" hreflang="x-default" href="https://gethealthdock.com/en/best-apple-health-export-apps/">
@@ -12,24 +12,25 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/spreadsheet-guide.css?v=20261228-seo1">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="6 Apple Health Export Apps Compared (CSV, JSON, Markdown)">
-  <meta property="og:description" content="Compare 6 Apple Health export apps by price, format (CSV, JSON, Markdown, FIT, PDF), storage, and Mac needs. Compiled by the HealthDock team (Dec 2026).">
+  <meta property="og:title" content="6 Apple Health Export Apps Compared — One-Time CSV vs. Auto-Sync">
+  <meta property="og:description" content="Compare 6 Apple Health export apps by workflow, formats (CSV, JSON, Markdown, FIT, PDF), US App Store price, and iPhone-only vs. Mac auto-sync. Compiled by the HealthDock team (Dec 2026).">
   <meta property="og:url" content="https://gethealthdock.com/en/best-apple-health-export-apps/">
   <meta property="og:image" content="https://gethealthdock.com/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="6 Apple Health Export Apps Compared (CSV, JSON, Markdown)">
-  <meta name="twitter:description" content="Compare 6 Apple Health export apps by price, format (CSV, JSON, Markdown, FIT, PDF), storage, and Mac needs. Compiled by the HealthDock team (Dec 2026).">
+  <meta name="twitter:title" content="6 Apple Health Export Apps Compared — One-Time CSV vs. Auto-Sync">
+  <meta name="twitter:description" content="Compare 6 Apple Health export apps by workflow, formats (CSV, JSON, Markdown, FIT, PDF), US App Store price, and iPhone-only vs. Mac auto-sync. Compiled by the HealthDock team (Dec 2026).">
   <meta name="twitter:image" content="https://gethealthdock.com/og.png">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "6 Apple Health Export Apps Compared by Format, Storage, and Platform",
+    "headline": "6 Apple Health Export Apps Compared — CSV, iPhone Export & Mac Auto-Sync",
     "datePublished": "2026-12-21",
-    "dateModified": "2026-12-21",
+    "dateModified": "2026-12-28",
     "author": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
     "publisher": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
     "mainEntityOfPage": "https://gethealthdock.com/en/best-apple-health-export-apps/",
@@ -54,7 +55,7 @@
         "name": "Which Apple Health export apps work without a subscription?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "All six offer a free tier or a one-time purchase option (checked December 21, 2026, US App Store): Simple Health Export CSV is free with optional in-app purchases; Heart Reports unlocks unlimited exports for $3.99 once; HealthFit is a $6.99 one-time download; Health Auto Export offers $2.99 Basic (manual) or $24.99 Premium lifetime; Health.md offers a $49.99 Personal lifetime option alongside $2.99/week and $29.99/year subscriptions; and HealthDock offers a $24.99 one-time option alongside $9.99/year."
+          "text": "All six offer a free tier or a one-time purchase option (checked December 21, 2026, US App Store). Simple Health Export CSV is free with optional in-app purchases; Heart Reports unlocks unlimited exports for $3.99 once; HealthFit is a $6.99 one-time download; Health Auto Export offers $2.99 Basic (manual) or $24.99 Premium lifetime; Health.md offers a $49.99 Personal lifetime option alongside $2.99/week and $29.99/year subscriptions; and HealthDock offers a $24.99 one-time option alongside $9.99/year."
         }
       },
       {
@@ -119,28 +120,51 @@
   <main class="container container-narrow">
     <section class="hero" style="padding-bottom:24px">
       <div class="eyebrow"><span class="dot"></span>6 Apps Compared · Unranked Guide by the HealthDock Team · Checked Dec 21, 2026</div>
-      <h1>6 Apple Health Export Apps Compared (CSV, JSON, Markdown, FIT &amp; PDF)</h1>
+      <h1>6 Apple Health Export Apps Compared — CSV, iPhone Export &amp; Mac Auto-Sync</h1>
       <p class="lead">
-        Apple's built-in Health export bundles every record into one large XML archive. Third-party exporters focus on different workflows—webhook automations, Obsidian Markdown vaults, <code>.fit</code> workout files, printable clinician PDFs, or synced Mac folders for desktop AI. Compiled by the HealthDock team, this guide compares six active options side by side with no scores or rankings.
+        Whether you need a single spreadsheet or ongoing sync determines if you need an App Store install at all. Compiled by the HealthDock team (makers of HealthDock, one of the six tools listed below), this unranked guide compares six active options by export format, destination, and US App Store pricing.
       </p>
-      <div class="btn-row" style="margin-top:20px">
-        <a class="btn btn-primary" href="#app-table">Jump to 6-App Table ↓</a>
-        <a class="btn btn-secondary" href="../tools/xml-to-csv/">Free Browser CSV Converter →</a>
+      <div class="sg-outcome-grid" aria-label="Quick path by goal">
+        <div class="sg-outcome-card">
+          <div>
+            <h2>I just need one Excel / CSV file</h2>
+            <p>Skip installing an app. Export <code>export.zip</code> in iOS Health and convert it to a daily or workouts <code>.csv</code> locally in your browser for $0.</p>
+          </div>
+          <a class="sg-outcome-link" href="../tools/xml-to-csv/#dropzone">Open Free Web CSV Converter →</a>
+        </div>
+        <div class="sg-outcome-card">
+          <div>
+            <h2>I want ongoing updates on my Mac</h2>
+            <p>Compare ways to keep Apple Health synced to a local Mac folder (JSON, Markdown, and desktop AI context) without manual ZIP exports.</p>
+          </div>
+          <a class="sg-outcome-link" href="../apple-health-on-mac/">See Apple Health on Mac →</a>
+        </div>
+        <div class="sg-outcome-card">
+          <div>
+            <h2>I want standalone export on iPhone</h2>
+            <p>Generate CSV, clinician PDF, Obsidian Markdown, FIT workouts, or REST pushes directly on iPhone without a computer (Simple Health Export CSV, Heart Reports, Health Auto Export, Health.md, HealthFit).</p>
+          </div>
+          <a class="sg-outcome-link" href="#iphone-standalone">Jump to iPhone-Only Apps ↓</a>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:18px">
+        <a class="btn btn-primary" href="#app-table">Compare All 6 Apps in Table ↓</a>
+        <a class="btn btn-secondary" href="../apple-health-to-excel/">Excel &amp; CSV Import Guide →</a>
       </div>
     </section>
 
     <section class="section-block card">
-      <h2>Before Installing Anything: Apple's Built-In Free Export</h2>
+      <h2>Before Installing Anything — Apple's Built-In Free Export</h2>
       <p class="muted" style="margin:8px 0 0">
-        If you only need a one-time spreadsheet or backup, you do not have to install an app from the App Store:
+        If you only need a one-time spreadsheet or backup, you do not have to install an app from the App Store.
       </p>
       <ol style="padding-left:20px;margin:10px 0 0;display:grid;gap:8px;font-size:14.5px;color:var(--ink2)">
         <li>Open the <strong>Health</strong> app on your iPhone and tap your profile picture in the top-right corner.</li>
         <li>Scroll to the bottom and tap <strong>Export All Health Data → Export</strong> (<a href="https://support.apple.com/guide/iphone/share-your-health-data-iph5ede58c3d/ios" target="_blank" rel="noopener noreferrer">Apple's iPhone User Guide</a>).</li>
-        <li>Save or AirDrop the resulting <code>export.zip</code>, then drop it into HealthDock's <a href="../tools/xml-to-csv/">free browser-local XML → CSV &amp; JSON tool</a> (or <a href="../../">AI context.md converter</a>) to turn raw XML into clean daily tables with zero upload. (See <a href="../open-apple-health-export-zip-mac/">what's inside export.zip</a> for details.)</li>
+        <li>Save or AirDrop the resulting <code>export.zip</code>, then drop it into HealthDock's <a href="../tools/xml-to-csv/#dropzone">free browser-local XML to CSV converter</a> (or <a href="../../">AI context.md converter</a>) to turn raw XML into clean daily tables with zero upload. (See <a href="../open-apple-health-export-zip-mac/">what's inside export.zip</a> for details.)</li>
       </ol>
       <p class="small" style="margin:12px 0 0">
-        Install one of the six apps below when you want scheduled background exports, direct on-phone CSV/PDF generation without unpacking large XML archives, <code>.fit</code> training files, or automatic daily iPhone-to-Mac sync.
+        Install one of the six apps below when you want scheduled background exports, direct on-phone CSV or PDF generation without unpacking large XML archives, <code>.fit</code> training files, or automatic daily iPhone-to-Mac sync.
       </p>
     </section>
 
@@ -217,45 +241,45 @@
       </div>
     </section>
 
-    <section class="section-block">
+    <section id="iphone-standalone" class="section-block">
       <h2>How to Pick Based on What You Want to Do</h2>
       <div class="grid-2" style="margin-top:14px">
         <div class="card">
           <h3>Automations, Self-Hosted Dashboards &amp; iOS MCP</h3>
           <p class="muted" style="margin:6px 0 0">
-            <strong>Health Auto Export</strong> covers the widest set of destinations—scheduled pushes to REST APIs, MQTT, Home Assistant, Google Drive, Dropbox, and iCloud Drive, an open-source Node.js + Grafana dashboard stack, and a built-in MCP server that runs on iPhone/iPad as well as Mac. See our <a href="../health-auto-export-alternative/">Health Auto Export vs. HealthDock comparison</a>.
+            <strong>Health Auto Export</strong> runs directly on iPhone and iPad and covers the widest set of destinations, including scheduled pushes to REST APIs, MQTT, Home Assistant, Google Drive, Dropbox, and iCloud Drive, an open-source Node.js + Grafana dashboard stack, and a built-in MCP server on iOS/iPadOS and Mac. See our <a href="../health-auto-export-alternative/">Health Auto Export vs. HealthDock comparison</a>.
           </p>
         </div>
 
         <div class="card">
           <h3>Obsidian Vaults, Markdown &amp; Cross-Platform CLI</h3>
           <p class="muted" style="margin:6px 0 0">
-            <strong>Health.md</strong> is purpose-built for scheduled Apple Health exports into Obsidian vaults with YAML frontmatter and Obsidian Bases properties, CSV, or JSON—and its documentation now includes a preview CLI (macOS, Linux, Windows) with direct phone pairing and a local stdio MCP helper.
+            <strong>Health.md</strong> exports directly from iPhone into Obsidian vaults with YAML frontmatter and Obsidian Bases properties, CSV, or JSON, and its documentation includes a preview CLI (macOS, Linux, Windows) with direct phone pairing and a local stdio MCP helper.
           </p>
         </div>
 
         <div class="card">
           <h3>Endurance Workouts, Strava &amp; FIT Files</h3>
           <p class="muted" style="margin:6px 0 0">
-            <strong>HealthFit</strong> ($6.99 one-time on iPhone and iPad) focuses on endurance athletes: it reads Apple Watch workouts from HealthKit, generates <code>.fit</code>, <code>.gpx</code>, CSV, Markdown workout reports, and Google Sheets exports, computes training load, and syncs with Intervals.icu, TrainingPeaks, Strava, and Runalyze.
+            <strong>HealthFit</strong> ($6.99 one-time on iPhone and iPad) focuses on endurance athletes. It reads Apple Watch workouts from HealthKit, generates <code>.fit</code>, <code>.gpx</code>, CSV, Markdown workout reports, and Google Sheets exports, computes training load, and syncs with Intervals.icu, TrainingPeaks, Strava, and Runalyze.
           </p>
         </div>
 
-        <div class="card">
+        <div id="on-phone-csv-pdf" class="card">
           <h3>Quick On-Phone CSV or Printable Vitals PDF</h3>
           <p class="muted" style="margin:6px 0 0">
-            <strong>Simple Health Export CSV</strong> offers a free way on iPhone to export selected HealthKit types to CSV. If you want a formatted clinician-ready PDF of blood pressure, heart rate, or blood glucose on iPhone (plus CSV/JSON and optional iCloud Drive auto-save), <strong>Heart Reports</strong> generates PDFs on device—a format HealthDock's apps do not produce.
+            <strong>Simple Health Export CSV</strong> offers a free way on iPhone to export selected HealthKit types straight to CSV without a computer. If you want a formatted clinician-ready PDF of blood pressure, heart rate, or blood glucose on iPhone (plus CSV/JSON and optional iCloud Drive auto-save), <strong>Heart Reports</strong> generates PDFs on device, a format HealthDock's apps do not produce.
           </p>
         </div>
       </div>
 
       <div class="card" style="margin-top:18px">
-        <h3>Local Mac Archive Folder &amp; Desktop AI (HealthDock)</h3>
+        <h3>Local Mac Archive Folder &amp; Desktop AI (HealthDock — Our App)</h3>
         <p class="muted" style="margin:6px 0 0">
-          <strong>HealthDock</strong> syncs iPhone to Mac directly over Bluetooth and local Wi-Fi into ordinary Finder files—no iCloud required (to keep files on local disk only, choose a local folder such as <code>~/HealthDock/</code> that is not synced by iCloud Drive—including Desktop &amp; Documents sync—Dropbox, or other cloud storage). Trade-offs: the Mac menu bar app has <strong>no chart dashboard</strong> and <strong>no in-app PDF export</strong>, the 7-day trial syncs your last 14 days (paid unlocks full available history), and the App Store apps are not available in the EU (our <a href="../apple-health-to-excel/">free browser CSV converter</a> works worldwide). HealthDock focuses on keeping <code>context.md</code>, daily JSON, <code>CLAUDE.md</code> / <code>AGENTS.md</code>, and a <a href="../apple-health-mcp/">local Mac MCP server</a> ready for Claude Code, Claude Desktop, Codex, Antigravity, and Cursor.
+          <strong>HealthDock</strong> syncs iPhone to Mac directly over Bluetooth and local Wi-Fi into ordinary Finder files with no iCloud required (to keep files on local disk only, choose a local folder such as <code>~/HealthDock/</code> that is not synced by iCloud Drive, including Desktop &amp; Documents sync, Dropbox, or other cloud storage). Trade-offs include that the iPhone app requires a Mac companion rather than exporting standalone CSVs on the phone, the Mac menu bar app has <strong>no chart dashboard</strong> and <strong>no in-app PDF export</strong>, the 7-day trial syncs your last 14 days (paid unlocks full available history), and the App Store apps are not available in the EU (our <a href="../tools/xml-to-csv/#dropzone">free browser CSV converter</a> works worldwide). HealthDock focuses on keeping <code>context.md</code>, daily JSON, <code>CLAUDE.md</code> / <code>AGENTS.md</code>, and a <a href="../apple-health-mcp/">local Mac MCP server</a> ready for Claude Code, Claude Desktop, Codex, Antigravity, and Cursor.
         </p>
         <p class="small" style="margin:10px 0 0">
-          <strong>Privacy reminder for AI workflows:</strong> HealthDock itself runs no servers and never uploads your health data; once an AI tool sends queried data to a cloud model, that provider's privacy policy applies (<a href="../privacy.html">Privacy Policy</a>).
+          <strong>Privacy reminder for AI workflows</strong> — HealthDock itself runs no servers and never uploads your health data; once an AI tool sends queried data to a cloud model, that provider's privacy policy applies (<a href="../privacy.html">Privacy Policy</a>).
         </p>
       </div>
     </section>
@@ -302,7 +326,7 @@
       </details>
       <details class="faq-item">
         <summary>Which Apple Health export apps work without a subscription?</summary>
-        <p>All six offer a free tier or a one-time purchase option (checked December 21, 2026, US App Store): Simple Health Export CSV is free with optional in-app purchases; Heart Reports unlocks unlimited exports for $3.99 once; HealthFit is a $6.99 one-time download; Health Auto Export offers $2.99 Basic (manual) or $24.99 Premium lifetime; Health.md offers a $49.99 Personal lifetime option alongside $2.99/week and $29.99/year subscriptions; and HealthDock offers a $24.99 one-time option alongside $9.99/year.</p>
+        <p>All six offer a free tier or a one-time purchase option (checked December 21, 2026, US App Store). Simple Health Export CSV is free with optional in-app purchases; Heart Reports unlocks unlimited exports for $3.99 once; HealthFit is a $6.99 one-time download; Health Auto Export offers $2.99 Basic (manual) or $24.99 Premium lifetime; Health.md offers a $49.99 Personal lifetime option alongside $2.99/week and $29.99/year subscriptions; and HealthDock offers a $24.99 one-time option alongside $9.99/year.</p>
       </details>
       <details class="faq-item">
         <summary>Which app is best for exporting Apple Watch workouts to FIT or GPX?</summary>

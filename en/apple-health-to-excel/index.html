@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Apple Health XML to Excel &amp; Google Sheets (Step-by-Step)</title>
-  <meta name="description" content="Convert Apple Health export.xml to clean daily CSV locally in your browser for Excel and Google Sheets. Reduce memory load, fix dates, and build PivotTables.">
+  <title>Apple Health XML to Excel — Open Your Data With a Free CSV</title>
+  <meta name="description" content="Convert Apple Health export.zip or export.xml to a clean .csv in your browser without unzipping, select metrics, import into Excel to save as .xlsx, and build PivotTables.">
   <link rel="canonical" href="https://gethealthdock.com/en/apple-health-to-excel/">
   <link rel="alternate" hreflang="en" href="https://gethealthdock.com/en/apple-health-to-excel/">
   <link rel="alternate" hreflang="x-default" href="https://gethealthdock.com/en/apple-health-to-excel/">
@@ -12,24 +12,25 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/spreadsheet-guide.css?v=20261228-seo1">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Apple Health XML to Excel &amp; Google Sheets (Step-by-Step)">
-  <meta property="og:description" content="Convert Apple Health export.xml to clean daily CSV locally in your browser for Excel and Google Sheets. Reduce memory load, fix dates, and build PivotTables.">
+  <meta property="og:title" content="Apple Health XML to Excel — Open Your Data With a Free CSV">
+  <meta property="og:description" content="Convert Apple Health export.zip or export.xml to a clean .csv in your browser without unzipping, select metrics, import into Excel to save as .xlsx, and build PivotTables.">
   <meta property="og:url" content="https://gethealthdock.com/en/apple-health-to-excel/">
   <meta property="og:image" content="https://gethealthdock.com/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Apple Health XML to Excel &amp; Google Sheets (Step-by-Step)">
-  <meta name="twitter:description" content="Convert Apple Health export.xml to clean daily CSV locally in your browser for Excel and Google Sheets. Reduce memory load, fix dates, and build PivotTables.">
+  <meta name="twitter:title" content="Apple Health XML to Excel — Open Your Data With a Free CSV">
+  <meta name="twitter:description" content="Convert Apple Health export.zip or export.xml to a clean .csv in your browser without unzipping, select metrics, import into Excel to save as .xlsx, and build PivotTables.">
   <meta name="twitter:image" content="https://gethealthdock.com/og.png">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "How to Open Apple Health XML in Excel and Google Sheets",
+    "headline": "Apple Health XML to Excel — Open Your Data With a Free CSV",
     "datePublished": "2026-12-21",
-    "dateModified": "2026-12-21",
+    "dateModified": "2026-12-28",
     "author": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
     "publisher": { "@type": "Organization", "name": "HealthDock", "url": "https://gethealthdock.com/" },
     "mainEntityOfPage": "https://gethealthdock.com/en/apple-health-to-excel/",
@@ -54,7 +55,7 @@
         "name": "Can I import Apple Health data into Google Sheets?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Not as a large raw export.xml. Google's official Drive limits cap Google Sheets spreadsheets at up to 20 million cells or 100 MB, and Google Sheets does not natively flatten multi-hundred-megabyte HealthKit XML exports. Convert export.zip into a Daily Summary CSV first using HealthDock's free local CSV converter: three years of 15 daily metrics take roughly 1,100 rows and under 100KB, which imports cleanly."
+          "text": "Not as a large raw export.xml. Google's official Drive limits cap Google Sheets spreadsheets at up to 20 million cells or 100 MB, and Google Sheets does not natively flatten multi-hundred-megabyte HealthKit XML exports. Convert export.zip into a Daily Summary CSV first using HealthDock's free local CSV converter, since three years of 15 daily metrics take roughly 1,100 rows and under 100KB, which imports cleanly."
         }
       },
       {
@@ -116,14 +117,53 @@
   <main class="container container-narrow">
     <section class="hero" style="padding-bottom:24px">
       <div class="eyebrow"><span class="dot"></span>Excel &amp; Google Sheets Guide · Free Local CSV Converter · Zero Upload</div>
-      <h1>How to Open Apple Health XML in Excel and Google Sheets</h1>
+      <h1>Apple Health XML to Excel — Open Your Data With a Free CSV</h1>
       <p class="lead">
-        Apple Health exports your history as <code>export.zip</code> containing one large <code>export.xml</code> file. Importing a multi-year XML directly into Excel or Google Sheets often hits worksheet limits or heavy memory usage. Converting it to a deduplicated daily CSV first reduces hundreds of megabytes into a compact table that imports cleanly into Excel or Google Sheets.
+        Drop <code>export.zip</code> into our browser converter without unzipping, pick your metrics, and download a deduplicated <code>.csv</code> to import into Excel and save as an <code>.xlsx</code> workbook.
       </p>
-      <div class="btn-row" style="margin-top:20px">
-        <a class="btn btn-primary" href="../tools/xml-to-csv/">Convert XML to CSV (Free) →</a>
-        <a class="btn btn-secondary" href="../../#app-sync">Automatic Mac Sync ↓</a>
+      <div class="btn-row" style="margin-top:18px">
+        <a class="btn btn-primary" href="../tools/xml-to-csv/#dropzone">Convert export.zip to CSV →</a>
+        <a class="btn btn-secondary" href="../../samples/sample-daily-summary.csv" download="sample-daily-summary.csv">Download 60-Row Sample CSV</a>
       </div>
+      <div class="sg-table-wrap" aria-label="Synthetic sample CSV preview">
+        <div class="sg-sample-bar">
+          <span><code>samples/sample-daily-summary.csv</code> (first 3 rows, 4 of 18 columns)</span>
+          <span class="sg-badge">100% synthetic sample data</span>
+        </div>
+        <table class="sg-sample-table">
+          <thead>
+            <tr>
+              <th>date</th>
+              <th>steps</th>
+              <th>sleep_min</th>
+              <th>weight_kg</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2026-09-30</td>
+              <td>9140</td>
+              <td>446</td>
+              <td><span class="sg-cell-empty" title="Empty CSV cell (no reading logged)">(empty)</span></td>
+            </tr>
+            <tr>
+              <td>2026-10-01</td>
+              <td>7763</td>
+              <td>411</td>
+              <td><span class="sg-cell-empty" title="Empty CSV cell (no reading logged)">(empty)</span></td>
+            </tr>
+            <tr>
+              <td>2026-10-02</td>
+              <td>9396</td>
+              <td>442</td>
+              <td>71.4</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small" style="margin:8px 0 0">
+        Missing readings leave blank cells. Days with no data may be omitted. Blank cells are used instead of <code>0</code> so Excel <code>AVERAGE()</code> formulas are not skewed downward. The converter outputs standard <code>.csv</code> (not a binary <code>.xlsx</code> file); save as <code>.xlsx</code> inside Excel after importing. Need automatic updates? <a href="#app-sync">See Mac sync below</a>.
+      </p>
       <div class="trust-strip">
         <span>🔒 100% browser-local CSV conversion</span>
         <span>📊 Deduplicates Watch + iPhone steps</span>
@@ -159,48 +199,49 @@
     </section>
 
     <section class="section-block">
-      <h2>Step 1: Convert <code>export.zip</code> to a Clean CSV for Free</h2>
+      <h2>Step 1 — Convert <code>export.zip</code> to a Clean <code>.csv</code> Without Unzipping</h2>
       <p class="muted" style="margin:6px 0 14px">
-        You do not need to install an app or upload health data to a server to get spreadsheet-ready tables. Export your archive from your iPhone (<strong>Health → Profile picture → Export All Health Data</strong>; see our <a href="../open-apple-health-export-zip-mac/">guide to opening export.zip on Mac</a> if you haven't exported yet), then convert it locally in your browser:
+        You do not need to install an app or upload health data to a server to get spreadsheet-ready tables. Export your archive from your iPhone (<strong>Health → Profile picture → Export All Health Data</strong>; see our <a href="../open-apple-health-export-zip-mac/">guide to opening export.zip on Mac</a> if you haven't exported yet), then convert it locally in your browser.
       </p>
       <div class="card">
         <ol style="padding-left:20px;margin:0;display:grid;gap:9px;font-size:14.5px;color:var(--ink2)">
-          <li>Open HealthDock's free <a href="../tools/xml-to-csv/">Apple Health XML to CSV &amp; JSON Converter</a> in Chrome, Safari, Edge, or Firefox (works worldwide, including the EU).</li>
-          <li>Drag <code>export.zip</code> straight onto the dropzone—you do not need to unzip it first. If your archive is 500MB to 2GB+ and you only want one calendar year per spreadsheet, use the <a href="../tools/apple-health-export-xml-too-large/">Large export.xml Slicer</a> instead.</li>
-          <li>Choose <strong>Daily Summary CSV</strong> (one row per calendar day across up to 15 metrics) or <strong>Workouts CSV</strong> (one row per recorded workout with duration, active kcal, average heart rate, and distance).</li>
+          <li>Open HealthDock's free <a href="../tools/xml-to-csv/#dropzone">Apple Health XML to CSV Converter</a> in Chrome, Safari, Edge, or Firefox (works worldwide, including the EU).</li>
+          <li>Select or drag <code>export.zip</code> (or an unzipped <code>export.xml</code>) straight onto the dropzone without unzipping first. If your archive is 500MB to 2GB+ and you only want one calendar year per spreadsheet, use the <a href="../tools/apple-health-export-xml-too-large/">Large export.xml Slicer</a> instead.</li>
+          <li>Choose <strong>Daily Summary CSV</strong> (one row per recorded day, where you can check or uncheck specific metric columns to include) or <strong>Workouts CSV</strong> (one row per recorded workout with 8 fixed columns: <code>date</code>, <code>start</code>, <code>activity_type</code>, <code>duration_min</code>, <code>active_kcal</code>, <code>avg_hr_bpm</code>, <code>distance_km</code>, and <code>source</code>).</li>
           <li>Pick your date window (Last 30d, Last 90d, Last 1 year, or All time) and click <strong>Download CSV</strong>. The converter streams the archive locally in a Web Worker without loading the entire XML into memory, so zero bytes leave your computer.</li>
         </ol>
+        <div class="sg-format-note">
+          <strong>Difference between <code>.csv</code> and <code>.xlsx</code></strong> — The browser tool outputs a plain-text comma-separated <code>.csv</code> file rather than a native binary <code>.xlsx</code> workbook. A <code>.csv</code> opens in any spreadsheet app, database, or script, and does not store Excel formulas, charts, or PivotTables on its own. Once you import the <code>.csv</code> into Excel in Step 2, use <strong>File → Save As → Excel Workbook (.xlsx)</strong> so your formatting, helper columns, and PivotTables are preserved.
+        </div>
         <div class="code-window" style="margin-top:16px">
           <div class="code-window-bar">
             <span class="dots"><i></i><i></i><i></i></span>
-            <span>apple-health-daily-2026-11-10-to-2026-11-14.csv (synthetic sample)</span>
+            <span>samples/sample-daily-summary.csv (first 3 rows, 100% synthetic sample)</span>
           </div>
-          <pre class="code-body" style="font-size:12px">date,resting_hr_avg,hrv_sdnn_ms,sleep_min,deep_min,rem_min,steps,active_kcal,exercise_min,vo2max,weight_kg,workout_count,workout_min
-2026-11-10,58,61,448,82,98,9410,612,44,45.6,71.3,1,42.0
-2026-11-11,57,64,462,86,104,8120,520,35,,71.2,1,35.0
-2026-11-12,61,46,374,61,78,10840,695,52,45.7,,1,50.0
-2026-11-13,59,55,436,79,94,7650,488,28,,71.4,0,0
-2026-11-14,57,62,455,84,101,11320,710,56,45.8,71.2,1,54.0</pre>
+          <pre class="code-body" style="font-size:12px">date,resting_hr_avg,hrv_sdnn_ms,walking_hr_avg,sleep_min,deep_min,rem_min,steps,active_kcal,exercise_min,spo2_pct,resp_rate,vo2max,bp_sys,bp_dia,weight_kg,workout_count,workout_min
+2026-09-30,58,61,96,446,80,99,9140,636,50,97.8,14.2,45.1,,,,1,40.0
+2026-10-01,58,63,91,411,74,90,7763,543,45,97.3,14.4,,,,,1,47.0
+2026-10-02,58,54,92,442,80,97,9396,571,51,97.2,14.2,45.3,,,71.4,1,41.0</pre>
         </div>
         <p class="small" style="margin:10px 0 0">
-          Files download using the date range in the name (for example <code>apple-health-daily-YYYY-MM-DD-to-YYYY-MM-DD.csv</code>). Blank cells indicate no reading was logged that day rather than <code>0</code>, keeping <code>AVERAGE()</code> formulas accurate.
+          Files download using the date range in the name (for example <code>apple-health-daily-YYYY-MM-DD-to-YYYY-MM-DD.csv</code>). Consecutive commas such as <code>,,,,</code> represent blank cells when VO₂max, blood pressure, or weight was not recorded on that day, never <code>0</code> (days with no data across all tracked metrics may be omitted).
         </p>
       </div>
     </section>
 
     <section class="section-block">
-      <h2>Step 2: Open in Excel or Google Sheets &amp; Build a PivotTable</h2>
+      <h2>Step 2 — Import the CSV Into Excel (Save as <code>.xlsx</code>) or Google Sheets</h2>
       <div class="grid-2" style="margin-top:14px">
         <div class="card">
           <h3>In Microsoft Excel (Windows vs. Mac)</h3>
           <ol style="padding-left:18px;margin:10px 0 0;display:grid;gap:8px;font-size:14px;color:var(--ink2)">
-            <li>Open a blank workbook and import via Power Query rather than double-clicking, so Excel preserves ISO dates on non-US regional settings:
-              <br><strong>Windows:</strong> <strong>Data → From Text/CSV</strong> (or <strong>Data → Get Data → From File → From Text/CSV</strong>).
-              <br><strong>Mac:</strong> <strong>Data → Get Data (Power Query) → Text/CSV</strong>.
+            <li>Open a blank workbook and import via Power Query rather than double-clicking, so Excel preserves ISO dates on non-US regional settings.
+              <br><strong>Windows</strong> — <strong>Data → From Text/CSV</strong> (or <strong>Data → Get Data → From File → From Text/CSV</strong>).
+              <br><strong>Mac</strong> — <strong>Data → Get Data (Power Query) → Text/CSV</strong>.
             </li>
-            <li>Confirm File Origin is <strong>65001: Unicode (UTF-8)</strong> and Delimiter is <strong>Comma</strong>, then click <strong>Load</strong>.</li>
-            <li>Format the <code>date</code> column as <code>yyyy-mm-dd</code>. To convert sleep minutes to hours without turning blank days into <code>0</code>, add a table column with <code>=IF([@[sleep_min]]="","",[@[sleep_min]]/60)</code>.</li>
-            <li>Click anywhere inside the table and select <strong>Insert → PivotTable</strong>.</li>
+            <li>Confirm File Origin is <strong>65001 Unicode (UTF-8)</strong> and Delimiter is <strong>Comma</strong>, then click <strong>Load</strong>.</li>
+            <li>Format the <code>date</code> column as <code>yyyy-mm-dd</code>. To convert sleep minutes to hours without turning blank cells into <code>0</code>, add a table column with <code>=IF([@[sleep_min]]="","",[@[sleep_min]]/60)</code>.</li>
+            <li>Choose <strong>File → Save As</strong> and pick <strong>Excel Workbook (.xlsx)</strong>, then click inside the table and select <strong>Insert → PivotTable</strong>.</li>
           </ol>
         </div>
 
@@ -303,7 +344,7 @@
       </details>
       <details class="faq-item">
         <summary>Can I import Apple Health data into Google Sheets?</summary>
-        <p>Not as a large raw <code>export.xml</code>. Google's official Drive limits cap Google Sheets spreadsheets at up to 20 million cells or 100 MB, and Google Sheets does not natively flatten multi-hundred-megabyte HealthKit XML exports. Convert <code>export.zip</code> into a Daily Summary CSV first using HealthDock's <a href="../tools/xml-to-csv/">free local CSV converter</a>: three years of 15 daily metrics take roughly 1,100 rows and under 100KB, which imports cleanly.</p>
+        <p>Not as a large raw <code>export.xml</code>. Google's official Drive limits cap Google Sheets spreadsheets at up to 20 million cells or 100 MB, and Google Sheets does not natively flatten multi-hundred-megabyte HealthKit XML exports. Convert <code>export.zip</code> into a Daily Summary CSV first using HealthDock's <a href="../tools/xml-to-csv/">free local CSV converter</a>, since three years of 15 daily metrics take roughly 1,100 rows and under 100KB, which imports cleanly.</p>
       </details>
       <details class="faq-item">
         <summary>Why are my daily step totals doubled when I convert raw Apple Health XML myself?</summary>
