@@ -1432,6 +1432,9 @@
       outputPanel.classList.add('visible');
       syncEntryControls();
       drawCard();
+      window.dispatchEvent(new CustomEvent('hd:year-card-ready', {
+        detail: { isSample: activeSource === 'sample' },
+      }));
       if (pendingScrollToCard) {
         pendingScrollToCard = false;
         outputPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
