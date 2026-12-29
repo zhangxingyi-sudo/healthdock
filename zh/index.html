@@ -51,7 +51,7 @@
         "name": "我的 Apple 健康数据会被上传到服务器吗？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "不会。健康导出文件的读取与解析全程在你电脑浏览器的 Web Worker 中本地离线完成（页面加载后断网也可转换），不设账号、零健康数据上传；页面仅做无 Cookie 的访问量统计，统计接触不到你的文件。仅在购买并解锁可选「完整报告」时，浏览器才会联网激活或校验授权码与本机随机设备标识（不含任何健康数据）。"
+          "text": "不会。健康导出文件的读取与解析全程在你电脑浏览器的 Web Worker 中本地离线完成（页面加载后断网也可转换），不设账号、零健康数据上传。网站无 Cookie 统计页面访问及关键操作次数，不发送文件、文件名或健康数值。仅在购买并解锁可选「完整报告」时，浏览器才会联网激活或校验授权码与本机随机设备标识（不含任何健康数据）。"
         }
       },
       {
@@ -306,7 +306,7 @@
         <div class="card">
           <h3>严格本地隐私，0 上传</h3>
           <p class="muted" style="margin:0">
-            健康文件解析纯在前端本地完成，无账号，页面打开后关掉 Wi-Fi 依然可离线解析导出文件；仅做无 Cookie 访问统计，可选完整报告仅在激活/校验授权码时联网（不含任何健康数据）。
+            健康文件解析纯在前端本地完成，无账号，页面打开后关掉 Wi-Fi 依然可离线解析导出文件。网站无 Cookie 统计页面访问及关键操作次数，不发送文件、文件名或健康数值，可选完整报告仅在激活/校验授权码时联网（不含任何健康数据）。
           </p>
         </div>
       </div>
@@ -327,7 +327,7 @@
       <h2>常见问题</h2>
       <details class="faq-item">
         <summary>我的健康数据真的完全不会离开我的电脑吗？</summary>
-        <p>是的。健康导出文件的读取与计算全程在浏览器本地 Web Worker 中离线完成，无用户账号，0 字节健康数据上传；页面仅做无 Cookie 的访问量统计，接触不到你的文件。仅在购买并解锁可选「完整报告」时，浏览器才会连接授权校验接口发送授权码和本机随机设备标识（不含任何健康数值或文件名）。</p>
+        <p>是的。健康导出文件的读取与计算全程在浏览器本地 Web Worker 中离线完成，无用户账号，0 字节健康数据上传。网站无 Cookie 统计页面访问及关键操作次数，不发送文件、文件名或健康数值。仅在购买并解锁可选「完整报告」时，浏览器才会连接授权校验接口发送授权码和本机随机设备标识（不含任何健康数值或文件名）。</p>
       </details>
       <details class="faq-item">
         <summary>支持解析哪些 Apple 健康指标？</summary>
@@ -689,6 +689,7 @@
     profileNotes.addEventListener('input', () => { clearTimeout(profileTimer); profileTimer = setTimeout(triggerRerender, 220); });
   })();
   </script>
+  <script src="../assets/funnel-count.js?v=20261229-a" defer></script>
   <script src="../assets/after-export.js?v=20261227" defer></script>
   <script src="../assets/year-review-core.js" defer></script>
   <script src="../assets/unlock.js" defer></script>

@@ -66,7 +66,7 @@
         "name": "Is any health data uploaded to a server?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Never. Your Apple Health export file is parsed 100% locally in a browser Web Worker and is never uploaded—you can disconnect from the internet after loading the page and the converter still runs offline. Page views are counted without cookies by Cloudflare Web Analytics, which never sees your file. Only if you purchase and unlock the optional Full Report does your browser contact the license server to activate or validate your license key and a random local device ID (containing zero health data)."
+          "text": "Never. Your Apple Health export file is parsed 100% locally in a browser Web Worker and is never uploaded—you can disconnect from the internet after loading the page and the converter still runs offline. Page visits and key action counts are measured without cookies, and never send your file, filename, or health numbers. Only if you purchase and unlock the optional Full Report does your browser contact the license server to activate or validate your license key and a random local device ID (containing zero health data)."
         }
       }
     ]
@@ -422,7 +422,7 @@
 
       <details class="faq-item">
         <summary>Does my Apple Health export.xml ever leave my computer?</summary>
-        <p>No. Parsing your health export runs 100% locally in a browser Web Worker on your device, with no user account and zero health data uploaded. Page views are counted without cookies by Cloudflare Web Analytics, which never sees your file. Only if you purchase and unlock the optional Full Report does your browser connect to the licensing endpoint to activate or validate your license key and a random local device ID—no health records, stats, or file names are ever sent.</p>
+        <p>No. Parsing your health export runs 100% locally in a browser Web Worker on your device, with no user account and zero health data uploaded. Page visits and key action counts are measured without cookies, and never send your file, filename, or health numbers. Only if you purchase and unlock the optional Full Report does your browser connect to the licensing endpoint to activate or validate your license key and a random local device ID—no health records, stats, or file names are ever sent.</p>
       </details>
 
       <details class="faq-item">
@@ -759,6 +759,7 @@
     });
   })();
   </script>
+  <script src="assets/funnel-count.js?v=20261229-a" defer></script>
   <script src="assets/after-export.js?v=20261227" defer></script>
   <script src="assets/year-review-core.js" defer></script>
   <script src="assets/unlock.js" defer></script>
