@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Export Apple Health Data to CSV on iPhone (Free, No Mac) — HealthDock</title>
+  <meta name="description" content="Export Apple Health data to a clean daily CSV on your iPhone for free. Pick 7, 30, or 90 complete days across 4 metrics—local, read-only, no Mac or account.">
+  <link rel="canonical" href="https://gethealthdock.com/en/tools/apple-health-csv-iphone/">
+  <link rel="icon" href="../../../icon.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../../assets/site.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Export Apple Health Data to CSV on iPhone (Free, No Mac) — HealthDock">
+  <meta property="og:description" content="Export the last 7, 30, or 90 complete days of Apple Health records to a one-row-per-day CSV on your iPhone. Free, local, and ready for Numbers or Excel.">
+  <meta property="og:url" content="https://gethealthdock.com/en/tools/apple-health-csv-iphone/">
+  <meta property="og:image" content="https://gethealthdock.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Export Apple Health Data to CSV on iPhone (Free, No Mac) — HealthDock">
+  <meta name="twitter:description" content="Free local CSV export on iPhone for the last 7, 30, or 90 complete days across 4 daily metrics. Read-only, no Mac or account required.">
+  <meta name="twitter:image" content="https://gethealthdock.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "HealthDock",
+        "operatingSystem": "iOS 17 or later",
+        "applicationCategory": "HealthApplication",
+        "softwareVersion": "1.4.0",
+        "dateModified": "2026-12-31",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free local CSV export, plain-text summary, and Year Card on iPhone. Optional Mac auto-sync is a separate paid upgrade."
+        },
+        "url": "https://gethealthdock.com/en/tools/apple-health-csv-iphone/",
+        "downloadUrl": "https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&ct=site-tools&mt=8"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why is today excluded from the 7, 30, or 90-day CSV export?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "HealthDock exports finished calendar days through yesterday so partial step, sleep, or workout counts from today do not skew daily averages. Sleep merges overlapping intervals from the previous noon to the current noon, workouts sum by start date (duplicate logs may stack), and missing or unauthorized readings stay blank."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if I live in the EU, already have export.zip, or need more days and columns?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use HealthDock’s free browser-based Apple Health XML to CSV Converter. It converts an Apple Health export.zip or export.xml locally in your browser without a Mac, supports multi-year history across 15 daily metrics plus workouts, and works worldwide—including in the EU, where the iPhone app is unavailable."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does HealthDock upload my health data or connect to AI automatically?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. HealthDock runs locally on your iPhone with no accounts, no servers, and no automatic AI connection. Files and plain-text summaries leave your device only when you actively share them via the iOS share sheet, at which point the recipient app or service handles what you shared."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is iPhone CSV export free, and can I preview the format without granting Health access?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Local CSV exports, plain-text summaries, and the Year Card (with 30+ step days) are free on iPhone with no subscription or trial required. You can tap Try Sample Data (No Permission Request) to test the 5-day preview, plain-text summary, and CSV share flow using synthetic data before authorizing Apple Health access. Only optional background auto-sync to a Mac requires a paid upgrade after its 7-day free trial ($9.99/year or $24.99 one-time, US prices)."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    .iphone-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+      padding: 20px 0 28px;
+    }
+    .hero-points {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      display: grid;
+      gap: 10px;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .hero-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .check-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--a) 18%, var(--bg-elev));
+      border: 1px solid color-mix(in srgb, var(--a) 45%, var(--line));
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .hero-cta-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .hero-shot-wrap {
+      display: flex;
+      justify-content: center;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 280px;
+      padding: 9px;
+      border-radius: 28px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .phone-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 20px;
+    }
+    .fallback-box {
+      width: 100%;
+      max-width: 500px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      font-size: 14px;
+      color: var(--ink2);
+    }
+    .fallback-box p { margin: 0 0 6px; }
+    .fallback-box a { font-weight: 600; }
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 18px;
+    }
+    .shot-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+    .shot-card .phone-frame {
+      max-width: 236px;
+      padding: 7px;
+      border-radius: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .shot-card .phone-frame img { border-radius: 17px; }
+    .step-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: color-mix(in srgb, var(--a) 16%, var(--bg-elev));
+      border: 1px solid color-mix(in srgb, var(--a) 35%, var(--line));
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .shot-card p { margin: 0; font-size: 14px; color: var(--ink2); }
+    .metric-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .metric-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .path-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .path-card.is-highlight {
+      border-color: color-mix(in srgb, var(--a) 55%, var(--b));
+    }
+    .path-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--ink2);
+    }
+    .synthetic-pill {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(20, 193, 178, 0.16);
+      color: #7eece2;
+    }
+    .card-subtle code,
+    .fallback-box code,
+    .faq-item code {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 860px) {
+      .iphone-hero { grid-template-columns: 1fr; gap: 24px; }
+      .hero-shot-wrap { display: none; }
+      .shots-grid { grid-template-columns: 1fr; }
+      .phone-frame { max-width: 260px; }
+    }
+  </style>
+  <script src="../../../assets/nav.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../../">
+        <img src="../../../icon.png" alt="HealthDock icon">
+        <span>HealthDock</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../apple-health-year-in-review/">Year in Review</a>
+        <details class="nav-menu">
+          <summary>AI Tools</summary>
+          <div class="nav-menu-list">
+            <a href="../apple-health-to-claude/">Apple Health to Claude</a>
+            <a href="../apple-health-to-chatgpt/">Apple Health to ChatGPT</a>
+            <a href="../apple-health-to-gemini/">Apple Health to Gemini</a>
+            <a href="../xml-to-csv/">XML → CSV</a>
+            <a href="../apple-health-hrv-sleep-analyzer/">HRV &amp; Sleep Analyzer</a>
+            <a href="../../../#all-tools">All tools</a>
+          </div>
+        </details>
+        <a href="../../apple-health-on-mac/">On Mac</a>
+        <a href="../../apple-health-mcp/">MCP</a>
+        <a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-tools&amp;mt=8" target="_blank" rel="noopener noreferrer">Get the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow">
+    <section class="iphone-hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>Free on iPhone · v1.4.0 · No Mac · No Cloud</div>
+        <h1>Export Apple Health Data to CSV on iPhone</h1>
+        <p class="lead">
+          Create a clean, one-row-per-day CSV directly on your iPhone—ready for Apple Numbers, Excel, or Google Sheets without exporting a full XML archive.
+        </p>
+        <ul class="hero-points">
+          <li><span class="check-dot" aria-hidden="true">✓</span><span>Last <strong>7, 30, or 90 complete days</strong> (today excluded).</span></li>
+          <li><span class="check-dot" aria-hidden="true">✓</span><span>Choose any of <strong>4 daily metrics</strong> (Steps, Sleep, Resting HR, Workouts) with a 5-day in-app preview.</span></li>
+          <li><span class="check-dot" aria-hidden="true">✓</span><span><strong>Strictly local &amp; read-only.</strong> No account, no servers, no analytics, and no automatic AI connection.</span></li>
+        </ul>
+
+        <div class="hero-cta-stack">
+          <div class="btn-row">
+            <a class="btn btn-primary" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-tools&amp;mt=8" target="_blank" rel="noopener noreferrer">Download on the App Store</a>
+            <a class="btn btn-secondary" href="#csv-format">See CSV Format</a>
+          </div>
+          <p class="small" style="margin:0">
+            Requires HealthDock 1.4.0 or later on iPhone (iOS 17+). The iPhone app is unavailable in the EU—if you are in the EU, use the free browser converter below.
+          </p>
+          <div class="fallback-box">
+            <p>If you live in the EU, already have <code>export.zip</code>, or need multi-year history across 15 daily metrics, convert locally in your browser without a Mac:</p>
+            <a href="../xml-to-csv/">Open the free Web XML to CSV Converter →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-shot-wrap">
+        <div class="phone-frame">
+          <img src="./fresh-config-en.png" width="1206" height="2622" fetchpriority="high" alt="HealthDock iPhone 1.4.0 Local Export screen showing 7d, 30d, and 90d options and four selectable Apple Health metrics">
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section-block">
+      <h2>Three Steps from Apple Health to Clean CSV</h2>
+      <p class="muted" style="margin:6px 0 0">Everything runs on your iPhone. You can try the built-in synthetic sample mode first without a Health permission prompt.</p>
+
+      <div class="shots-grid">
+        <article class="shot-card">
+          <div class="phone-frame">
+            <img src="./fresh-config-en.png" width="1206" height="2622" loading="lazy" alt="Pick 7, 30, or 90 complete days and toggle Steps, Sleep Duration, Resting Heart Rate, and Workout Duration">
+          </div>
+          <span class="step-pill">Step 1 · Configure</span>
+          <h3>Pick days &amp; metrics</h3>
+          <p>Choose 7, 30, or 90 complete days (excluding today) and toggle any of the 4 metrics—or tap <strong>Try Sample Data</strong> with no permission request.</p>
+        </article>
+
+        <article class="shot-card">
+          <div class="phone-frame">
+            <img src="./fresh-preview-en.png" width="1206" height="2622" loading="lazy" alt="Recent 5-day daily preview inside HealthDock showing synthetic sample Apple Health values before sharing CSV">
+          </div>
+          <span class="step-pill">Step 2 · Preview</span>
+          <h3>Check the 5-day preview</h3>
+          <p>Review recorded day counts per metric and the 5 most recent complete days on screen—with missing readings clearly marked—before you share.</p>
+        </article>
+
+        <article class="shot-card">
+          <div class="phone-frame">
+            <img src="./fresh-summary-en.png" width="1206" height="2622" loading="lazy" alt="Optional local plain-text health summary with recent 7-day vs prior 7-day comparison for 30- and 90-day exports">
+          </div>
+          <span class="step-pill">Step 3 · Share</span>
+          <h3>Save CSV or plain-text summary</h3>
+          <p>Share the CSV—or an optional plain-text summary (including a recent 7-day vs. prior 7-day comparison on 30- and 90-day ranges: daily averages plus workout totals)—via the iOS share sheet.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Built for Numbers and Excel—No Raw XML Cleanup</h2>
+      <p class="muted" style="margin:6px 0 16px">Apple’s built-in Health export packs every raw sensor sample into a large XML zip archive. HealthDock aggregates your recent daily records on device into one clean table.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>7, 30, or 90 complete days (today excluded)</h3>
+          <p class="muted" style="margin:0">Partial numbers from the current day skew daily averages. HealthDock exports only finished calendar days ending yesterday.</p>
+        </div>
+
+        <div class="card">
+          <h3>Four selectable daily metrics</h3>
+          <p class="muted" style="margin:0">Export all four columns or uncheck any metric to omit it from the file:</p>
+          <div class="metric-pills">
+            <span class="metric-pill">Steps</span>
+            <span class="metric-pill">Sleep Duration (Prev Noon–Current Noon)</span>
+            <span class="metric-pill">Resting Heart Rate</span>
+            <span class="metric-pill">Workout Duration (Summed by Start Date)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Clear aggregation rules</h3>
+          <p class="muted" style="margin:0">Sleep merges overlapping intervals from the previous noon to the current noon in minutes (unlike the browser converter’s 18:00–12:00 window). Workouts sum total minutes by start date (duplicate workouts logged by multiple apps may stack).</p>
+        </div>
+
+        <div class="card">
+          <h3>Blank cells stay honest</h3>
+          <p class="muted" style="margin:0">If a metric is unauthorized or has no reading for that day—such as a night without wearing your watch—HealthDock leaves the cell blank so missing days do not pull down averages as zeros.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="csv-format" class="section-block card">
+      <h2>Exact CSV Columns &amp; Sample Output</h2>
+      <p class="muted" style="margin:6px 0 14px">
+        Headers use fixed, lowercase names ready for formulas and scripts. Below is a <strong>synthetic sample</strong> matching the in-app preview above (no real health data).
+      </p>
+
+      <div class="code-window" role="region" aria-label="Synthetic CSV sample">
+        <div class="code-window-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>healthdock-iphone-sample.csv</span>
+          <span class="synthetic-pill">Synthetic Sample Data</span>
+        </div>
+        <pre class="code-body" style="font-size:13px">date,steps,sleep_minutes,resting_hr_bpm,workout_minutes
+2026-12-23,,448,59.9,0
+2026-12-24,9200,459,59.3,35
+2026-12-25,9080,,59.5,45
+2026-12-26,9500,449,,0
+2026-12-27,9920,460,59.1,65</pre>
+      </div>
+
+      <div class="grid-3" style="margin-top:16px">
+        <div class="card-subtle">
+          <h3>Fixed columns &amp; ISO dates</h3>
+          <p class="muted" style="margin:0">Dates use ISO <code>YYYY-MM-DD</code> and column order is fixed: <code>date,steps,sleep_minutes,resting_hr_bpm,workout_minutes</code> when all four metrics are checked (unchecked columns are omitted).</p>
+        </div>
+        <div class="card-subtle">
+          <h3>Missing vs. zero</h3>
+          <p class="muted" style="margin:0">Empty cells on <code>2026-12-23</code>, <code>2026-12-25</code>, and <code>2026-12-26</code> indicate missing or unauthorized readings. In real HealthKit exports, days with no logged workout also stay blank (the built-in sample preview above shows <code>0</code> on rest days).</p>
+        </div>
+        <div class="card-subtle">
+          <h3>5-day preview &amp; UTF-8 CSV</h3>
+          <p class="muted" style="margin:0">Preview the 5 most recent complete days in the app before sharing the full 7-, 30-, or 90-day CSV (encoded as UTF-8 with BOM and CRLF line endings for direct Excel &amp; Numbers import).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="section-block card">
+      <h2>Privacy Boundaries &amp; Pricing</h2>
+      <p class="muted" style="margin:6px 0 16px">HealthDock is a local data export and archiving tool on your device. It does not provide medical advice or diagnosis.</p>
+
+      <div class="grid-2">
+        <div class="card-subtle">
+          <h3>Strictly local &amp; read-only</h3>
+          <p class="muted" style="margin:0">HealthDock reads only the metrics you authorize in Apple Health and never writes back. No accounts, no servers, no ads, no analytics, and no third-party SDKs.</p>
+        </div>
+        <div class="card-subtle">
+          <h3>No automatic AI connection</h3>
+          <p class="muted" style="margin:0">HealthDock does not embed or automatically connect to any AI service. Nothing is sent to external tools unless you choose to share a file or summary yourself.</p>
+        </div>
+        <div class="card-subtle">
+          <h3>Share-sheet boundary</h3>
+          <p class="muted" style="margin:0">Exports remain on your iPhone until you actively tap Share. Once sent to Files, Mail, Excel, or another app, that recipient governs the shared copy. See our <a href="../../privacy.html">Privacy Policy</a>.</p>
+        </div>
+        <div class="card-subtle">
+          <h3>Free iPhone CSV · Paid Mac auto-sync</h3>
+          <p class="muted" style="margin:0">iPhone CSV exports, plain-text summaries, and the Year Card (requires 30+ days with steps) are completely free. Automatic Bluetooth/Wi-Fi sync to the free Mac companion app (macOS 14+) is a separate upgrade: 7-day free trial (syncs the last 14 days), then $9.99/year or $24.99 one-time (US prices).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <h2>Pick the Right Apple Health Export Workflow</h2>
+      <p class="muted" style="margin:6px 0 16px">Use the free iPhone exporter for fast recent check-ins, the free web converter for full multi-year archives or EU access, or Mac sync for daily local backups.</p>
+
+      <div class="grid-3">
+        <div class="card path-card is-highlight">
+          <div>
+            <span class="step-pill">Free on iPhone</span>
+            <h3>HealthDock iPhone CSV</h3>
+            <p class="muted" style="margin:0">Export recent daily numbers directly on your phone without a computer.</p>
+            <ul class="path-list">
+              <li>Last 7, 30, or 90 complete days (excl. today)</li>
+              <li>4 daily metrics, 5-day preview &amp; sample mode</li>
+              <li>CSV + optional plain-text summary</li>
+              <li>iOS 17+, v1.4.0+ (outside EU; use Web tool in EU)</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/apple-store/id6835269846?pt=129807629&amp;ct=site-tools&amp;mt=8" target="_blank" rel="noopener noreferrer">Download on the App Store</a>
+        </div>
+
+        <div class="card path-card">
+          <div>
+            <span class="step-pill">Free in Browser · Works in EU</span>
+            <h3>Web XML to CSV Tool</h3>
+            <p class="muted" style="margin:0">Best when you live in the EU, already have <code>export.zip</code>, or need multi-year history and more metrics.</p>
+            <ul class="path-list">
+              <li>Multi-year history &amp; 15 daily metrics</li>
+              <li>Daily CSV, Workouts CSV &amp; JSON outputs</li>
+              <li>100% browser-local, works worldwide (incl. EU)</li>
+            </ul>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="../xml-to-csv/">Open XML to CSV Tool →</a>
+        </div>
+
+        <div class="card path-card">
+          <div>
+            <span class="step-pill">Optional Paid Sync</span>
+            <h3>Mac Background Sync</h3>
+            <p class="muted" style="margin:0">Hands-free daily archiving of heart rate, sleep, ECG, workouts, and GPS routes to a Mac folder.</p>
+            <ul class="path-list">
+              <li>Direct encrypted iPhone-to-Mac sync (macOS 14+)</li>
+              <li>Plain local files, trend summaries &amp; MCP</li>
+              <li>7-day free trial (syncs last 14d), then $9.99/yr or $24.99 once (US prices)</li>
+            </ul>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="../../apple-health-on-mac/">See Apple Health on Mac →</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section-block">
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq-item">
+        <summary>Why is today excluded from the 7, 30, or 90-day CSV export?</summary>
+        <p>HealthDock exports finished calendar days through yesterday so partial step, sleep, or workout counts from today do not skew daily averages. Sleep merges overlapping intervals from the previous noon to the current noon, workouts sum by start date (duplicate logs may stack), and missing or unauthorized readings stay blank.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What if I live in the EU, already have export.zip, or need more days and columns?</summary>
+        <p>Use HealthDock’s free browser-based <a href="../xml-to-csv/">Apple Health XML to CSV Converter</a>. It converts an Apple Health <code>export.zip</code> or <code>export.xml</code> locally in your browser without a Mac, supports multi-year history across 15 daily metrics plus workouts, and works worldwide—including in the EU, where the iPhone app is unavailable.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does HealthDock upload my health data or connect to AI automatically?</summary>
+        <p>No. HealthDock runs locally on your iPhone with no accounts, no servers, and no automatic AI connection. Files and plain-text summaries leave your device only when you actively share them via the iOS share sheet, at which point the recipient app or service handles what you shared.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is iPhone CSV export free, and can I preview the format without granting Health access?</summary>
+        <p>Yes. Local CSV exports, plain-text summaries, and the Year Card (with 30+ step days) are free on iPhone with no subscription or trial required. You can tap <strong>Try Sample Data (No Permission Request)</strong> to test the 5-day preview, plain-text summary, and CSV share flow using synthetic data before authorizing Apple Health access. Only optional background auto-sync to a Mac requires a paid upgrade after its 7-day free trial ($9.99/year or $24.99 one-time, US prices).</p>
+      </details>
+    </section>
+
+    <section class="section-block">
+      <h2>Related guides</h2>
+      <ul class="muted" style="margin:8px 0 0;padding-left:18px;display:grid;gap:6px">
+        <li><a href="../xml-to-csv/">Apple Health XML to CSV &amp; JSON Converter (Browser, Worldwide)</a></li>
+        <li><a href="../../apple-health-to-excel/">Open Apple Health data in Excel or Google Sheets</a></li>
+        <li><a href="../../best-apple-health-export-apps/">6 Apple Health export apps compared</a></li>
+        <li><a href="../../apple-health-ai-outside-us/">Using Apple Health data with AI outside the US</a></li>
+      </ul>
+    </section>
+
+    <footer class="site-footer">
+      <div>© 2026 HealthDock · Local Apple Health export &amp; archiving tools</div>
+      <div class="footer-disclaimer">HealthDock is a data export and archiving tool and does not provide medical advice or diagnosis. Not affiliated with Apple Inc. Apple Health and iPhone are trademarks of Apple Inc.</div>
+      <div class="footer-links">
+        <a href="../../../">Home</a>
+        <a href="../../apple-health-on-mac/">On Mac</a>
+        <a href="../xml-to-csv/">XML → CSV</a>
+        <a href="../apple-health-year-in-review/">Year in Review</a>
+        <a href="../../apple-health-to-excel/">Excel Guide</a>
+        <a href="../../apple-health-ai-outside-us/">AI Outside US</a>
+        <a href="../../methodology/">Methodology</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../terms.html">Terms</a>
+        <a href="../../refund.html">Refunds</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
